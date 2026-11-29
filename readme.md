@@ -591,7 +591,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - TA-Lib: RSI(14) y ATR(14) contra los valores de referencia publicados por StockCharts ChartSchool con tolerancia de 1e-6, más una implementación mínima de Wilder **solo en los tests** como oráculo independiente.
 - Reconstrucción del cierre sin ajustar con un split 10:1 el 2024-06-10: cierre ajustado 120,00 el 2024-06-07 → 1.200,00 sin ajustar.
 
-**Integración:** API + PostgreSQL con Testcontainers (igual en local y en CI) y el proveedor de ficheros; un test por escenario HTTP de cada spec (subida del XLSX → persistencia → `GET /api/cartera/posiciones`, segunda importación que sustituye a la primera, códigos `409`/`422`/`503`…). Además, casos de arquitectura que no salen de ningún escenario:
+**Integración:** API + PostgreSQL con Testcontainers (igual en local y en CI) y el proveedor de ficheros; los tests de una ruta usan la app real con el repositorio en la transacción del test, que se revierte, y el reloj fijo, y los de atomicidad y concurrencia una base de datos propia del contenedor con `COMMIT` reales (más un test que exige el bloqueo consultivo, porque el upsert de `CARTERA_VIGENTE` ya serializa por sí solo dos importaciones simultáneas); un test por escenario HTTP de cada spec (subida del XLSX → persistencia → `GET /api/cartera/posiciones`, segunda importación que sustituye a la primera, códigos `409`/`422`/`503`…). Además, casos de arquitectura que no salen de ningún escenario:
 - atomicidad de la sustitución, forzando un error a mitad de la inserción;
 - concurrencia: dos importaciones simultáneas dejan exactamente una importación;
 - un `IntegrityError` por cada CHECK del esquema (cantidad 0, precio −1, venta sin precio, venta anterior a la compra, fila 1, ticker `aapl$` en `POSICION` y en `PRECIO_DIARIO`, `maximo < minimo`, `fuente` desconocida, `hasta < desde`), una segunda fila en `CARTERA_VIGENTE` y el borrado de la importación vigente (`RESTRICT`); 0,1 se guarda y se lee como `Decimal('0.100000')`;
@@ -877,11 +877,11 @@ El `429` lleva además la cabecera `Retry-After: 42`.
 
 Códigos específicos de un endpoint:
 - `POST /cartera/importacion` (multipart con el campo `fichero`), siempre sin modificar la cartera existente:
-  - **temporal hasta BE-01b:** `501 Not Implemented` cuando el fichero supera todas las validaciones del contenedor, porque el análisis de la hoja y el `201` llegan con BE-01b;
+  - `201 Created` con `posiciones_importadas`, `abiertas` y `cerradas` cuando todas las filas son válidas; la importación sustituye a la anterior en una única transacción;
   - `400` si el cuerpo no es `multipart/form-data`, falta el campo `fichero` o se envía más de uno;
   - `413` si el fichero supera 5 MB o si su índice ZIP declara más de 50 MB descomprimidos, una proporción mayor de 100:1 o más de 1.000 entradas;
   - `415` si no es una hoja `.xlsx` estándar según su contenido: no es un ZIP, es OLE (`.xls` antiguo o cifrado), contiene macros, objetos incrustados o vínculos externos, o tiene declaraciones DTD o entidades XML;
-  - `422` si falta una columna obligatoria, hay filas no válidas (incluidos un ticker que no cumple `^[A-Z.\-]{1,10}$` y precios no positivos), hay más de 10.000 filas de datos o el análisis supera 10 segundos. Los mensajes repiten como mucho 20 caracteres del valor de una celda.
+  - `422` en `application/problem+json` con la lista `errores: [{fila, columna, mensaje}]` (`fila` y `columna` vacías si el error es del fichero entero) si falta una columna obligatoria o está repetida, hay filas no válidas (incluidos un ticker que no cumple `^[A-Z.\-]{1,10}$` y precios no positivos), hay más de 10.000 filas de datos o el análisis supera 10 segundos. Se listan todos los errores, ordenados por fila y columna, y los mensajes repiten como mucho 20 caracteres del valor de una celda.
 - `GET /cartera/rentabilidad/twr`: `422` si el proveedor no tiene ningún precio histórico para algún ticker de la cartera, indicando los tickers sin histórico.
 - `GET /estrategias/{id}/senales/{ticker}/historico`: `404` si el ticker no tiene posición abierta en la cartera.
 - `GET /recomendaciones`: `400` si no se indica la estrategia, si `riesgo` está fuera de 0,1-5 o si `antiguedad_max` está fuera de 0-250.
@@ -995,7 +995,7 @@ paths:
         '422':
           description: "Faltan columnas obligatorias, hay filas no válidas (ticker fuera de ^[A-Z.\\-]{1,10}$, precios no positivos, etc.), más de 10.000 filas de datos o análisis de más de 10 s; no se importa ninguna posición. Los mensajes repiten como mucho 20 caracteres de una celda"
           content:
-            application/json:
+            application/problem+json:
               schema:
                 type: object
                 properties:
@@ -1416,8 +1416,10 @@ Cada ticket añade solo su DoD específica.
 - **Criterios de aceptación** (tests trazados):
   - `importacion-cartera::Formato del fichero de posiciones::*`;
   - `importacion-cartera::Rechazo de ficheros no válidos::{Falta una columna obligatoria, Filas con datos incoherentes, Venta incompleta, Fechas futuras}`;
-  - `importacion-cartera::Sustitución de la cartera::Segunda importación`;
-  - `importacion-cartera::{Tipos de celda admitidos, Cantidades fraccionarias, Columnas adicionales y filas vacías, Precisión de los precios, Fichero sin filas de datos, Límites de filas y de tiempo de análisis, Formato del ticker y de los precios}::*`;
+  - `importacion-cartera::{Tipos de celda admitidos, Columnas adicionales y filas vacías, Precisión de los precios, Fichero sin filas de datos, Límites de filas y de tiempo de análisis, Formato del ticker y de los precios}::*`;
+  - `importacion-cartera::Cantidades fraccionarias::Demasiados decimales`;
+  - `seguridad-api::Origen de las peticiones que envían datos::Importación desde la propia aplicación` y `seguridad-api::Límite de frecuencia de las operaciones caras::Sexta importación en un minuto`;
+  - los escenarios cuyo THEN es "la posición se importa con…" se comprueban leyendo las posiciones guardadas; "Sustitución de la cartera::Segunda importación" y "Cantidades fraccionarias::Fracción de acción" pasan a BE-07, porque necesitan `GET /api/cartera/posiciones` y el rendimiento;
   - `importacion-cartera::Mensajes de error sin eco del contenido::Valor largo en un error`;
   - **test de concurrencia:** dos importaciones simultáneas dejan exactamente una importación;
   - **test de atomicidad:** un error forzado a mitad de la inserción deja intacta la cartera anterior.

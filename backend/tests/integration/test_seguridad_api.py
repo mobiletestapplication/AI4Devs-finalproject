@@ -17,7 +17,6 @@ from pydantic import BaseModel, ConfigDict, SecretStr
 from app.api.errores import CSP_JSON, MEDIA_PROBLEMA
 from app.api.seguridad import LIMITES
 from app.domain.errores import (
-    AnalisisNoDisponible,
     ErrorDeDominio,
     FicheroDemasiadoGrande,
     FicheroNoAdmitido,
@@ -299,11 +298,6 @@ def test_host_se_comprueba_antes_que_el_origen(cliente: TestClient) -> None:
             "fichero-demasiado-grande",
         ),
         (FicheroNoAdmitido("el fichero no es un XLSX estándar"), 415, "fichero-no-admitido"),
-        (
-            AnalisisNoDisponible("El análisis del contenido llega con BE-01b"),
-            501,
-            "importacion-no-disponible",
-        ),
         (ErrorDeDominio("sin traducción"), 500, "error-interno"),
     ],
 )

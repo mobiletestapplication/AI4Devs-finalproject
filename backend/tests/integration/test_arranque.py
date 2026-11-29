@@ -46,3 +46,16 @@ def test_no_arranca_si_openpyxl_no_usa_defusedxml(monkeypatch: pytest.MonkeyPatc
 
     with pytest.raises(RuntimeError, match="defusedxml"):
         crear_app(Ajustes(database_url="postgresql+psycopg://traide@localhost:5432/traide_tests"))
+
+
+def test_openapi_de_la_importacion_documenta_201_y_422(cliente: TestClient) -> None:
+    """DoD específica del ticket 2: el 422 documentado con un ejemplo (be-01b-importacion)."""
+    operacion = cliente.get("/api/openapi.json").json()["paths"]["/api/cartera/importacion"]["post"]
+
+    assert set(operacion["responses"]) == {"201", "400", "413", "415", "422"}
+    ejemplo = operacion["responses"]["422"]["content"]["application/problem+json"]["example"]
+    assert ejemplo["errores"][0] == {
+        "fila": 4,
+        "columna": "Cantidad",
+        "mensaje": "La cantidad debe ser mayor que 0",
+    }

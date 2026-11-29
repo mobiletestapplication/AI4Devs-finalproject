@@ -4,6 +4,8 @@ Cada error lleva un ``motivo`` fijo, escrito por la aplicación: nunca contiene 
 recibidos del cliente ni de terceros.
 """
 
+from app.domain.modelos import ErrorDeFila
+
 
 class ErrorDeDominio(Exception):
     """Base de los errores del dominio, con un motivo legible y seguro de mostrar."""
@@ -21,5 +23,9 @@ class FicheroNoAdmitido(ErrorDeDominio):
     """El fichero no es una hoja .xlsx estándar según su contenido (415)."""
 
 
-class AnalisisNoDisponible(ErrorDeDominio):
-    """Temporal hasta BE-01b: el contenedor es válido pero aún no se analiza (501)."""
+class FicheroNoValido(ErrorDeDominio):
+    """El contenido del fichero tiene errores; ninguno se importa (422)."""
+
+    def __init__(self, errores: list[ErrorDeFila]) -> None:
+        super().__init__("el fichero tiene errores de contenido")
+        self.errores = errores

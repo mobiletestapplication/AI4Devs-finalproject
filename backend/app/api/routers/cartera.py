@@ -4,29 +4,59 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
 
-from app.api.dependencias import obtener_lector
+from app.api.dependencias import obtener_lector, obtener_reloj, obtener_repositorio
 from app.api.subida import CAMPO, leer_fichero_multipart
 from app.application.importar_cartera import importar_cartera, registrar_rechazo
-from app.application.puertos import LectorCartera
+from app.application.puertos import LectorCartera, Reloj, RepositorioCartera
 from app.domain.errores import FicheroDemasiadoGrande
 
 router = APIRouter(prefix="/api/cartera", tags=["cartera"])
 
-_PROBLEMA: dict[str, Any] = {
-    "application/problem+json": {
-        "schema": {
-            "type": "object",
-            "required": ["type", "title", "status"],
-            "properties": {
-                "type": {"type": "string", "example": "urn:traide:error:fichero-no-admitido"},
-                "title": {"type": "string"},
-                "status": {"type": "integer"},
-                "detail": {"type": "string"},
-            },
-        }
+
+class RespuestaImportacion(BaseModel):
+    posiciones_importadas: int
+    abiertas: int
+    cerradas: int
+
+    model_config = {
+        "json_schema_extra": {"example": {"posiciones_importadas": 3, "abiertas": 2, "cerradas": 1}}
     }
+
+
+def _problema(ejemplo: dict[str, Any] | None = None) -> dict[str, Any]:
+    esquema: dict[str, Any] = {
+        "type": "object",
+        "required": ["type", "title", "status"],
+        "properties": {
+            "type": {"type": "string"},
+            "title": {"type": "string"},
+            "status": {"type": "integer"},
+            "detail": {"type": "string"},
+        },
+    }
+    contenido: dict[str, Any] = {"schema": esquema}
+    if ejemplo is not None:
+        contenido["example"] = ejemplo
+    return {"application/problem+json": contenido}
+
+
+EJEMPLO_422 = {
+    "type": "urn:traide:error:fichero-no-valido",
+    "title": "Contenido no válido",
+    "status": 422,
+    "detail": "El fichero tiene 2 errores; no se ha importado ninguna posición",
+    "errores": [
+        {"fila": 4, "columna": "Cantidad", "mensaje": "La cantidad debe ser mayor que 0"},
+        {
+            "fila": 7,
+            "columna": "Fecha de venta",
+            "mensaje": "La fecha de venta es anterior a la fecha de compra",
+        },
+    ],
 }
+
 _CUERPO_MULTIPART: dict[str, Any] = {
     "requestBody": {
         "required": True,
@@ -45,32 +75,47 @@ _CUERPO_MULTIPART: dict[str, Any] = {
 
 @router.post(
     "/importacion",
-    summary="Importa la cartera desde un XLSX",
+    summary="Importa la cartera desde un XLSX y sustituye la anterior",
     status_code=201,
+    response_model=RespuestaImportacion,
     openapi_extra=_CUERPO_MULTIPART,
     responses={
-        400: {"description": "Petición sin el campo fichero o no multipart", "content": _PROBLEMA},
+        400: {
+            "description": "Petición sin el campo fichero o no multipart",
+            "content": _problema(),
+        },
         413: {
             "description": "Fichero de más de 5 MB o contenedor ZIP peligroso",
-            "content": _PROBLEMA,
+            "content": _problema(),
         },
         415: {
             "description": "No es una hoja .xlsx estándar según su contenido",
-            "content": _PROBLEMA,
+            "content": _problema(),
         },
-        501: {
-            "description": "Temporal hasta BE-01b: el contenedor es válido pero aún no se analiza",
-            "content": _PROBLEMA,
+        422: {
+            "description": (
+                "Faltan columnas obligatorias, hay filas no válidas, más de 10.000 filas o el "
+                "análisis supera 10 s; no se importa ninguna posición"
+            ),
+            "content": _problema(EJEMPLO_422),
         },
     },
 )
 async def importar(
-    request: Request, lector: Annotated[LectorCartera, Depends(obtener_lector)]
-) -> None:
+    request: Request,
+    lector: Annotated[LectorCartera, Depends(obtener_lector)],
+    reloj: Annotated[Reloj, Depends(obtener_reloj)],
+    repositorio: Annotated[RepositorioCartera, Depends(obtener_repositorio)],
+) -> RespuestaImportacion:
     try:
         contenido = await leer_fichero_multipart(request)
     except FicheroDemasiadoGrande as error:
         declarado = request.headers.get("content-length", "")
         registrar_rechazo(error, int(declarado) if declarado.isdigit() else None)
         raise
-    await run_in_threadpool(importar_cartera, contenido, lector)
+    resultado = await run_in_threadpool(importar_cartera, contenido, lector, reloj, repositorio)
+    return RespuestaImportacion(
+        posiciones_importadas=resultado.posiciones,
+        abiertas=resultado.abiertas,
+        cerradas=resultado.cerradas,
+    )

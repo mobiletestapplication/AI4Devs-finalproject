@@ -40,10 +40,51 @@ def _aleatorio(n: int, semilla: int = 0) -> bytes:
 
 def xlsx_valido(filas: Iterable[Sequence[object]] = FILAS_POR_DEFECTO) -> bytes:
     """Libro estándar escrito con openpyxl, con las cabeceras de referencia."""
+    return _libro([CABECERAS, *filas])
+
+
+def xlsx_con(filas: Iterable[Sequence[object]], cabeceras: Sequence[object] = CABECERAS) -> bytes:
+    """Libro con cabeceras y celdas de cualquier tipo: fechas, números, textos o fórmulas.
+
+    openpyxl guarda las fórmulas (textos que empiezan por ``=``) sin valor calculado, de
+    modo que al leerlas con ``data_only=True`` llegan vacías.
+    """
+    return xlsx_valido(filas) if cabeceras is CABECERAS else _libro([cabeceras, *filas])
+
+
+def xlsx_de_n_filas(n: int) -> bytes:
+    """Libro con ``n`` posiciones abiertas válidas (para los límites de filas)."""
+    fila = ("AAPL", "2024-03-15", 1, 100)
+    return _libro_rapido([CABECERAS, *(fila for _ in range(n))])
+
+
+class Texto(str):
+    """Fuerza una celda de texto aunque empiece por ``=`` (openpyxl la guardaría como fórmula)."""
+
+    __slots__ = ()
+
+
+def _libro(filas: Iterable[Sequence[object]]) -> bytes:
     libro = openpyxl.Workbook()
     hoja = libro.active
     assert hoja is not None
-    hoja.append(CABECERAS)
+    for numero, fila in enumerate(filas, start=1):
+        for columna, valor in enumerate(fila, start=1):
+            if valor is None:
+                continue
+            celda = hoja.cell(
+                row=numero, column=columna, value=str(valor) if isinstance(valor, Texto) else valor
+            )
+            if isinstance(valor, Texto):
+                celda.data_type = "s"
+    salida = io.BytesIO()
+    libro.save(salida)
+    return salida.getvalue()
+
+
+def _libro_rapido(filas: Iterable[Sequence[object]]) -> bytes:
+    libro = openpyxl.Workbook(write_only=True)
+    hoja = libro.create_sheet()
     for fila in filas:
         hoja.append(list(fila))
     salida = io.BytesIO()

@@ -17,10 +17,10 @@ from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.errores import (
-    AnalisisNoDisponible,
     ErrorDeDominio,
     FicheroDemasiadoGrande,
     FicheroNoAdmitido,
+    FicheroNoValido,
 )
 
 MEDIA_PROBLEMA = "application/problem+json"
@@ -44,7 +44,6 @@ TITULOS = {
     422: "Contenido no válido",
     429: "Demasiadas peticiones",
     500: "Error interno",
-    501: "Importación no disponible",
     503: "Servicio no disponible",
 }
 
@@ -178,11 +177,22 @@ async def _http(_: Request, exc: Exception) -> JSONResponse:
 ERRORES_DE_DOMINIO: dict[type[ErrorDeDominio], tuple[int, str]] = {
     FicheroDemasiadoGrande: (413, "fichero-demasiado-grande"),
     FicheroNoAdmitido: (415, "fichero-no-admitido"),
-    AnalisisNoDisponible: (501, "importacion-no-disponible"),
+    FicheroNoValido: (422, "fichero-no-valido"),
 }
 
 
 async def _dominio(_: Request, exc: Exception) -> JSONResponse:
+    if isinstance(exc, FicheroNoValido):
+        n = len(exc.errores)
+        return respuesta_problema(
+            422,
+            "fichero-no-valido",
+            detalle=f"El fichero tiene {n} error{'es' if n != 1 else ''}; "
+            "no se ha importado ninguna posición",
+            errores=[
+                {"fila": e.fila, "columna": e.columna, "mensaje": e.mensaje} for e in exc.errores
+            ],
+        )
     for clase, (status, codigo) in ERRORES_DE_DOMINIO.items():
         if isinstance(exc, clase):
             return respuesta_problema(status, codigo, detalle=exc.motivo)

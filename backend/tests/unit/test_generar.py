@@ -98,3 +98,35 @@ def test_ningun_fichero_se_escribe_en_disco(
         getattr(generar, nombre)()
 
     assert list(tmp_path.iterdir()) == []
+
+
+def test_xlsx_de_n_filas() -> None:
+    libro = openpyxl.load_workbook(io.BytesIO(generar.xlsx_de_n_filas(10_001)), read_only=True)
+
+    assert sum(1 for _ in libro.worksheets[0].iter_rows(values_only=True)) == 10_002
+
+
+def test_formula_sin_valor_calculado() -> None:
+    datos = generar.xlsx_con([("AAPL", "2024-03-15", "=1+1", 100)])
+
+    libro = openpyxl.load_workbook(io.BytesIO(datos), read_only=True, data_only=True)
+    filas = list(libro.worksheets[0].iter_rows(values_only=True))
+
+    assert filas[1][2] is None
+
+
+def test_cabeceras_propias() -> None:
+    datos = generar.xlsx_con([("x",)], cabeceras=("ticker",))
+
+    libro = openpyxl.load_workbook(io.BytesIO(datos), read_only=True)
+
+    assert list(libro.worksheets[0].iter_rows(values_only=True)) == [("ticker",), ("x",)]
+
+
+def test_texto_que_empieza_por_igual_no_es_formula() -> None:
+    datos = generar.xlsx_con([(generar.Texto('=HYPERLINK("http://x","AAPL")'), "2024-03-15", 1, 1)])
+
+    libro = openpyxl.load_workbook(io.BytesIO(datos), read_only=True, data_only=True)
+    filas = list(libro.worksheets[0].iter_rows(values_only=True))
+
+    assert filas[1][0] == '=HYPERLINK("http://x","AAPL")'

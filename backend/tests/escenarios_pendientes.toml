@@ -11,28 +11,11 @@
 
 # --- Entrega 2: flujo principal ------------------------------------------------------
 
-[BE-01b]
-escenarios = [
-  "importacion-cartera::Formato del fichero de posiciones::*",
-  "importacion-cartera::Rechazo de ficheros no válidos::Falta una columna obligatoria",
-  "importacion-cartera::Rechazo de ficheros no válidos::Filas con datos incoherentes",
-  "importacion-cartera::Rechazo de ficheros no válidos::Venta incompleta",
-  "importacion-cartera::Rechazo de ficheros no válidos::Fechas futuras",
-  "importacion-cartera::Sustitución de la cartera::*",
-  "importacion-cartera::Límites de filas y de tiempo de análisis::*",
-  "importacion-cartera::Formato del ticker y de los precios::*",
-  "importacion-cartera::Mensajes de error sin eco del contenido::Valor largo en un error",
-  "importacion-cartera::Tipos de celda admitidos::*",
-  "importacion-cartera::Cantidades fraccionarias::*",
-  "importacion-cartera::Columnas adicionales y filas vacías::*",
-  "importacion-cartera::Precisión de los precios::*",
-  "importacion-cartera::Fichero sin filas de datos::*",
-  "seguridad-api::Origen de las peticiones que envían datos::Importación desde la propia aplicación",
-  "seguridad-api::Límite de frecuencia de las operaciones caras::Sexta importación en un minuto",
-]
-
 [BE-07]
 escenarios = [
+  # Su THEN necesita GET /api/cartera/posiciones o el rendimiento (be-01b-importacion).
+  "importacion-cartera::Sustitución de la cartera::Segunda importación",
+  "importacion-cartera::Cantidades fraccionarias::Fracción de acción",
   "importacion-cartera::Consulta de posiciones::*",
   "importacion-cartera::Precio de referencia::*",
   "importacion-cartera::Rendimiento total::*",

@@ -12,18 +12,12 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session, sessionmaker
 from starlette.requests import Request
 
 from app.api.subida import MAXIMO_CUERPO, leer_fichero_multipart
 from app.domain.errores import FicheroDemasiadoGrande
-from app.infrastructure.config import Ajustes
-from app.infrastructure.db.modelos import CarteraVigente, Importacion, Posicion
-from app.main import crear_app
-from app.scripts.seed import sembrar
 from tests.fixtures import generar
+from tests.integration.conftest import enviar
 
 RUTA = "/api/cartera/importacion"
 NO_VALIDOS = "importacion-cartera::Rechazo de ficheros no válidos::"
@@ -32,30 +26,8 @@ CONTENIDO_ACTIVO = "importacion-cartera::Rechazo de ficheros con contenido activ
 MIB = generar.MIB
 
 
-@pytest.fixture
-def cliente() -> TestClient:
-    ajustes = Ajustes(database_url=SecretStr("postgresql+psycopg://traide@localhost/traide"))
-    return TestClient(crear_app(ajustes), base_url="http://localhost:8080")
-
-
-@pytest.fixture
-def cartera(fabrica: sessionmaker[Session]) -> Callable[[], tuple[Any, ...]]:
-    """Siembra una cartera y devuelve una foto de su estado para compararla después."""
-    assert sembrar(fabrica), "la cartera de partida debe existir para que la comparación valga"
-
-    def foto() -> tuple[Any, ...]:
-        with fabrica() as sesion:
-            return (
-                sesion.scalar(select(CarteraVigente.importacion_id)),
-                sesion.scalar(select(func.count()).select_from(Importacion)),
-                sesion.scalars(select(Posicion.ticker).order_by(Posicion.fila)).all(),
-            )
-
-    return foto
-
-
 def _enviar(cliente: TestClient, datos: bytes, nombre: str = "cartera.xlsx") -> Any:
-    return cliente.post(RUTA, files={"fichero": (nombre, datos, "application/octet-stream")})
+    return enviar(cliente, datos, nombre)
 
 
 def _rechazo(respuesta: Any, status: int, motivo: str | None = None) -> None:
@@ -164,15 +136,10 @@ def test_vinculos_externos(cliente: TestClient, cartera: Callable[[], tuple[Any,
     assert cartera() == antes
 
 
-def test_xlsx_valido_responde_501_temporal(
-    cliente: TestClient, cartera: Callable[[], tuple[Any, ...]]
-) -> None:
-    antes = cartera()
-
+def test_un_xlsx_valido_supera_el_contenedor_y_se_importa(cliente: TestClient) -> None:
     respuesta = _enviar(cliente, generar.xlsx_valido())
 
-    _rechazo(respuesta, 501, "BE-01b")
-    assert cartera() == antes
+    assert respuesta.status_code == 201
 
 
 def test_origen_ajeno_sigue_rechazado_con_la_ruta_creada(cliente: TestClient) -> None:
@@ -251,7 +218,7 @@ def test_multipart_corrupto(cliente: TestClient) -> None:
 def test_el_nombre_del_fichero_se_ignora(cliente: TestClient) -> None:
     respuesta = _enviar(cliente, generar.xlsx_valido(), nombre="../../etc/passwd")
 
-    _rechazo(respuesta, 501)
+    assert respuesta.status_code == 201
     assert "passwd" not in respuesta.text
 
 

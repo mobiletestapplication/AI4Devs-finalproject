@@ -1,6 +1,7 @@
 """Punto de arranque: crea la aplicación FastAPI y conecta puertos y adaptadores."""
 
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from limits import RateLimitItem
@@ -16,6 +17,7 @@ from app.api.seguridad import (
     MiddlewareOrigen,
 )
 from app.infrastructure.config import Ajustes, obtener_ajustes
+from app.infrastructure.db.session import crear_fabrica_sesiones, crear_motor
 from app.infrastructure.registro import configurar_registro
 
 
@@ -30,7 +32,15 @@ def crear_app(
     comprobar_defusedxml()
     ajustes = ajustes or obtener_ajustes()
     configurar_registro(ajustes)
+    motor = crear_motor(ajustes)  # no conecta hasta la primera petición que lo usa
+
+    @asynccontextmanager
+    async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        motor.dispose()
+
     app = FastAPI(
+        lifespan=ciclo_de_vida,
         title="trAIde API",
         version="0.1.0",
         description=(
@@ -42,6 +52,8 @@ def crear_app(
         openapi_url="/api/openapi.json",
     )
     app.state.ajustes = ajustes
+    app.state.motor = motor
+    app.state.fabrica = crear_fabrica_sesiones(motor)
     registrar_manejadores(app)
     app.include_router(cartera.router)
     # El último añadido es el más externo (design S1 de sec-01-seguridad-api):
