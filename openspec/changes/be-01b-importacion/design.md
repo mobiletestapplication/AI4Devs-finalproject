@@ -149,6 +149,48 @@ Los recuentos del `201` se calculan sobre la lista ya validada que se inserta, e
 - **Rechazos `422`:** se registran con `resultado: fichero-no-valido`, el número de errores y su primer motivo sin valores de celda, es decir, el mensaje sin el extracto.
 - **Nunca** se registra el nombre del fichero ni el valor de una celda.
 
+### I10. Formulario de subida en el frontend: estructura y llamada a la API
+La feature `features/cartera/` (sección 2.3) contiene:
+- **`comprobarFichero.ts`**: función pura `comprobarFichero(fichero) -> string | null`. Devuelve el motivo si el nombre no termina en `.xlsx` (sin distinguir mayúsculas), "Solo se admiten ficheros .xlsx", o si pesa más de 5 MiB, "El fichero supera el tamaño máximo de 5 MB"; si no, `null`.
+- **`api.ts`**: `importarCartera(fichero)` envía un `FormData` con el campo `fichero` a `POST /api/cartera/importacion` con `fetch`, en la misma ruta relativa que sirve nginx y que reenvía el proxy de Vite. Devuelve un resultado discriminado: `importada` con los recuentos, o `rechazada` con el problema leído.
+- **`FormularioSubida.tsx`**: el componente, con su CSS.
+
+En `shared/api/problema.ts`, `leerProblema(respuesta)` lee el `application/problem+json` (`title`, `detail`, `errores`, `reintentar_en`, `incidencia`) y tolera cuerpos que no lo son (red o proxy) con un mensaje genérico.
+
+- **Tipos:** escritos a mano según la sección 4.
+- **Alternativa descartada:** TanStack Query y los tipos generados con openapi-typescript. Son la elección de la sección 2.7, pero no aportan nada a una sola petición sin caché, y llegan con FE-01 junto a la Watchlist, que sí los necesita.
+- **Sacrificio:** FE-01 sustituye los tipos manuales por los generados. La comprobación del CI de que están al día llega con ese ticket.
+
+### I11. Control de selección accesible
+- **Control:** `<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">`, visualmente oculto pero accesible, asociado a un `<label>` con aspecto de botón, "Seleccionar fichero". Es enfocable con el teclado y se activa con Enter o Espacio.
+- **`accept`:** filtra el explorador, pero no es una garantía, porque la persona puede elegir "todos los archivos". Por eso la comprobación de I10 se repite antes de enviar.
+- **Botón "Importar":** está deshabilitado hasta que hay un fichero que supera la comprobación, y durante el envío muestra "Importando…" y queda deshabilitado.
+- **Resultado:** se anuncia en una región `aria-live="polite"`, y los errores del `422` en una lista con fila, columna y motivo.
+
+**Alternativa descartada:** un `<button>` que llama a `input.click()`. El `<label>` nativo funciona sin JavaScript extra y con los lectores de pantalla.
+
+### I12. Mensajes del resultado, siempre como texto
+
+| Respuesta | Lo que ve la persona |
+|---|---|
+| `201` | "Cartera importada: 3 posiciones (2 abiertas, 1 cerrada)" |
+| `422` | "El fichero tiene N errores; no se ha importado ninguna posición" y la lista "Fila 4 · Cantidad: La cantidad debe ser mayor que 0" (sin fila ni columna si el error es del fichero) |
+| `413` y `415` | El `detail` del servidor, por ejemplo "no se admiten ficheros con macros" |
+| `429` | "Has hecho demasiadas importaciones seguidas. Vuelve a intentarlo en 42 s", con `reintentar_en` o, si falta, `Retry-After` |
+| `403`, `5xx`, red u otro | "No se ha podido importar el fichero. Inténtalo de nuevo." más la incidencia si la hay |
+
+Todo se pinta como texto de React (`{texto}`), nunca con `dangerouslySetInnerHTML` (fila 6 del mapa de amenazas). Un ticker con `<img src=x onerror=alert(1)>` se ve literal.
+
+### I13. Diseño visual con impeccable dentro de la CSP
+El diseño (jerarquía, estados vacío, seleccionado, enviando, éxito y error, foco y contraste) se trabaja con el skill impeccable durante el apply. Lo limita la CSP de nginx (`style-src 'self'`, `font-src 'self'`, `img-src 'self' data:`):
+- solo hojas de estilo empaquetadas por Vite, nunca atributos `style` en línea ni `<style>` insertado en tiempo de ejecución;
+- fuentes del sistema o servidas desde el propio origen, nunca de un CDN;
+- iconos en SVG en línea en el JSX o como fichero local.
+
+Si impeccable genera un `DESIGN.md`, se versiona en `frontend/` y el readme lo enlaza en la sección 1.3.
+
+**Sacrificio:** el diseño es solo del formulario. La identidad visual completa del dashboard se fijará cuando lleguen la Watchlist y los paneles (FE-01 en adelante).
+
 ## Ajustes durante la implementación
 
 - **El test de concurrencia no detectaba la ausencia del bloqueo (I6).** Con el orden insert → upsert → delete, el `ON CONFLICT` sobre la fila única de `CARTERA_VIGENTE` ya hace esperar a la segunda transacción hasta el `COMMIT` de la primera, así que dos importaciones simultáneas dejan una aunque no haya `pg_advisory_xact_lock`. Se comprobó quitando el bloqueo. El bloqueo se mantiene como defensa en profundidad (sección 3) y un test nuevo lo exige: mientras otra transacción lo tiene, la sustitución espera.
@@ -171,6 +213,8 @@ La BD repite las restricciones como segunda barrera (DB-01): si una validación 
 - **[Riesgo] Insertar 10.000 filas por ORM es lento** → `add_all` con el `insertmanyvalues` de SQLAlchemy 2. El escenario "Límite exacto" mide el tiempo del test, que debe quedar por debajo de 5 s en local.
 - **[Riesgo] openpyxl en `read_only` con `max_row` erróneo** en ficheros mal cerrados → no se usa `max_row`: se itera y se cuenta.
 - **[Sacrificio] Los dos escenarios movidos a BE-07** quedan pendientes un ticket más. La sustitución ya está probada en la BD en este ticket.
+- **[Riesgo] Escenarios de pantalla que dependen de la Watchlist:** "Extensión no admitida", "Fichero de más de 5 MB", "Rechazo del servidor tras la comprobación en pantalla" y "Carga con errores" terminan en "la Watchlist sigue mostrando la cartera anterior", y la Watchlist no existe todavía → su comportamiento se implementa y se prueba ahora sin citar el escenario, y FE-01 los cita cuando pueda comprobar también la Watchlist. Este change cierra "Selección con el explorador de archivos" y "Marcado en una celda", cuyo THEN no depende de ella.
+- **[Riesgo] Una regla de estilos en línea rota por la CSP** → la comprobación manual en compose (tarea 5.4) abre la página servida por nginx y busca errores de CSP en la consola.
 
 ## Migration Plan
 

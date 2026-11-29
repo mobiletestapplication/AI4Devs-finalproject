@@ -1,14 +1,17 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 import { App } from './App';
 
 describe('App', () => {
-  it('muestra el nombre de la aplicación y el aviso legal', () => {
+  it('muestra la marca, la sección actual, el aviso legal y el formulario de importación', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'trAIde' })).toBeInTheDocument();
+    const cabecera = screen.getByRole('banner');
+    expect(within(cabecera).getByText('trAIde')).toBeInTheDocument();
+    expect(within(cabecera).getByText('Cartera')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('note')).toHaveTextContent(
       'Las señales son orientativas y no constituyen asesoramiento financiero',
     );
+    expect(screen.getByRole('heading', { level: 1, name: 'Importar la cartera' })).toBeInTheDocument();
   });
 });

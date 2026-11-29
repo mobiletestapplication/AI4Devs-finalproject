@@ -85,28 +85,62 @@ Ticket BE-01b (ticket 2 de la sección 6, Entrega 2), feature F1 y HU-1. I1-I9 r
 
   Verificar con el script de trazabilidad en verde y sin pendientes en `[BE-01b]`.
 
-## 5. Calidad, CI y documentación (HU-1)
+## 5. Frontend: formulario mínimo de subida (HU-1)
 
-- [x] 5.1 Verificar la calidad completa en verde:
+- [x] 5.1 Crear `frontend/src/shared/api/problema.ts` (`leerProblema`) y `frontend/src/features/cartera/api.ts` (`importarCartera`), con los tipos de la sección 4 escritos a mano (I10). Verificar con tests de Vitest con `fetch` simulado:
+  - el `201` devuelve los recuentos;
+  - el `422` devuelve los errores con fila, columna y mensaje;
+  - el `429` devuelve `reintentar_en` (y `Retry-After` si falta);
+  - un cuerpo que no es `problem+json` da el mensaje genérico;
+  - la petición es `POST` multipart con el campo `fichero`.
+- [x] 5.2 Crear `frontend/src/features/cartera/comprobarFichero.ts` (I10). Verificar con tests:
+  - `cartera.csv` → "Solo se admiten ficheros .xlsx";
+  - `CARTERA.XLSX` → válido;
+  - 5 MiB + 1 byte → "El fichero supera el tamaño máximo de 5 MB";
+  - 5 MiB exactos → válido.
+- [x] 5.3 Diseñar con el skill impeccable y crear `FormularioSubida.tsx` y su CSS (I11-I13), sin estilos en línea. Verificar con tests de componente (Vitest + Testing Library):
+  - `importacion-cartera::Carga del fichero en pantalla::Selección con el explorador de archivos`: el control acepta solo `.xlsx`, muestra el nombre elegido y habilita "Importar";
+  - `importacion-cartera::Mensajes de error sin eco del contenido::Marcado en una celda`: un error del `422` con `<img src=x onerror=alert(1)>` se ve como texto literal y no crea ningún elemento `img`;
+  - sin citar escenario, porque dependen de la Watchlist (FE-01): `.csv` y 6 MB rechazados sin llamar a la API; el `201` con el mensaje de recuentos; el `422` con la lista; el `413` y el `415` con el motivo; el `429` con los segundos; "Importando…" durante el envío;
+  - el control se maneja solo con el teclado (Tab hasta "Seleccionar fichero" y Enter).
+- [x] 5.4 Montar `FormularioSubida` en `src/app/App.tsx`, manteniendo el aviso legal. Verificar con:
+  - `npm run lint`, `npm run typecheck`, `npx vitest run` y `npm run build` en verde;
+  - en `docker compose -f compose.yaml up -d --build`, la página de `http://localhost:8080` importa un XLSX válido y muestra los errores de uno no válido, sin errores de CSP en la consola del navegador. Esta comprobación la hace el usuario o se revisa con las cabeceras y el HTML servido.
+- [x] 5.5 Actualizar `backend/tests/escenarios_pendientes.toml`:
+  - en `[FE-01]`, sustituir `importacion-cartera::Carga del fichero en pantalla::*` por sus 4 escenarios explícitos ("Pantalla sin cartera", "Carga correcta", "Carga con errores" y "Confirmación de sustitución"), para que tras archivar el patrón no cubra el escenario nuevo, que ya tiene test;
+  - quitar "Mensajes de error sin eco del contenido::Marcado en una celda".
+
+  Verificar con `uv run python tests/trazabilidad.py --vitest <json de vitest list>` en verde.
+- [ ] 5.6 Actualizar el readme:
+  - **Sección 1.3:** el formulario de subida y lo que queda para FE-01.
+  - **Sección 2.3:** los ficheros de `features/cartera/` y `shared/api/`.
+  - **Sección 2.6:** tests de componente del formulario.
+  - **Sección 6:** en el ticket 3 y en la fila FE-01 del backlog, lo que ya adelanta be-01b.
+
+  Si impeccable genera un `DESIGN.md`, enlazarlo desde la sección 1.3. Verificar que el readme no contradice las specs.
+
+## 6. Calidad, CI y documentación (HU-1)
+
+- [x] 6.1 Verificar la calidad completa en verde:
   - ruff, format, mypy e import-linter;
   - `pytest --cov=app --cov-fail-under=85` y cobertura de `app/domain` ≥ 95 %;
   - bandit;
   - pip-audit;
   - trazabilidad.
-- [x] 5.2 Con `docker compose -f compose.yaml up -d --build`, comprobar a mano a través de nginx:
+- [x] 6.2 Con `docker compose -f compose.yaml up -d --build`, comprobar a mano a través de nginx:
   - un XLSX válido de 3 posiciones da `201` con los recuentos;
   - en la BD hay exactamente esas 3 posiciones;
   - un XLSX con errores da `422` con la lista y no toca la cartera;
   - el log muestra "importación aceptada" con el SHA-256 y sin el nombre del fichero.
-- [x] 5.3 Actualizar el readme:
+- [x] 6.3 Actualizar el readme:
   - **Sección 4:** `422` en `problem+json` con `errores`, sin el `501` temporal; la descripción del `201`.
   - **Sección 6:** criterios del ticket 2, con los dos escenarios movidos a BE-07.
   - **Sección 2.6:** tests de contenido e integración.
 
   Verificar que el readme no contradice las specs y con `openspec validate be-01b-importacion --strict`.
-- [ ] 5.4 Hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
+- [ ] 6.4 Repetir la calidad de 6.1 con el frontend en verde (`npm run lint`, `npm run typecheck`, `npx vitest run`, `npm run build`), hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
 
 ## Workflow follow-up
 
-- Archivar con `/opsx:archive`. Al no tener deltas, no modifica las specs vivas.
+- Archivar con `/opsx:archive`, que sincroniza el delta de `importacion-cartera` (escenario "Selección con el explorador de archivos") con la spec viva.
 - Siguiente ticket: BE-02 (`be-02-datos-mercado`), que debe usar el validador de SEC-01 para los datos del proveedor.
