@@ -68,7 +68,7 @@ Ticket BE-01a (Entrega 2), feature F1 y HU-1. C1-C10 remiten a design.md. Las ta
   - **Sección 4:** el `501` temporal de `POST /cartera/importacion` hasta BE-01b.
 
   Verificar que el readme no contradice las specs y con `openspec validate be-01a-contenedor-seguro --strict`.
-- [ ] 5.4 Hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
+- [x] 5.4 Hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
 
 ## Workflow follow-up
 
