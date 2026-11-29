@@ -12,6 +12,9 @@ dependencies = [
     "alembic>=1.14",
     "psycopg[binary]>=3.2",
     "limits>=5.0",
+    "python-multipart>=0.0.20",
+    "openpyxl>=3.1.5",
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]
@@ -25,6 +28,8 @@ dev = [
     "pip-audit>=2.7",
     "bandit>=1.8",
     "testcontainers[postgres]>=4.9",
+    "types-openpyxl>=3.1.5.20261122",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.uv]

@@ -16,6 +16,12 @@ from pydantic import BaseModel, ConfigDict, SecretStr
 
 from app.api.errores import CSP_JSON, MEDIA_PROBLEMA
 from app.api.seguridad import LIMITES
+from app.domain.errores import (
+    AnalisisNoDisponible,
+    ErrorDeDominio,
+    FicheroDemasiadoGrande,
+    FicheroNoAdmitido,
+)
 from app.infrastructure.config import Ajustes
 from app.main import crear_app
 
@@ -279,3 +285,39 @@ def test_host_se_comprueba_antes_que_el_origen(cliente: TestClient) -> None:
     respuesta = cliente.post("/prueba/libre", headers={"Host": "atacante.example", **ORIGEN_AJENO})
 
     assert respuesta.status_code == 400
+
+
+# --- Errores de dominio (tarea 3.1 de be-01a-contenedor-seguro) ----------------------
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "tipo"),
+    [
+        (
+            FicheroDemasiadoGrande("el fichero supera el máximo de 5 MB"),
+            413,
+            "fichero-demasiado-grande",
+        ),
+        (FicheroNoAdmitido("el fichero no es un XLSX estándar"), 415, "fichero-no-admitido"),
+        (
+            AnalisisNoDisponible("El análisis del contenido llega con BE-01b"),
+            501,
+            "importacion-no-disponible",
+        ),
+        (ErrorDeDominio("sin traducción"), 500, "error-interno"),
+    ],
+)
+def test_errores_de_dominio_en_problem_json(
+    app: FastAPI, cliente: TestClient, error: Exception, status: int, tipo: str
+) -> None:
+    @app.get("/prueba/dominio", include_in_schema=False)
+    def lanzar() -> None:
+        raise error
+
+    respuesta = cliente.get("/prueba/dominio")
+
+    cuerpo = _es_problema(respuesta, status)
+    assert cuerpo["type"] == f"urn:traide:error:{tipo}"
+    if status != 500:
+        assert cuerpo["detail"] == str(error)
+    assert respuesta.headers["x-content-type-options"] == "nosniff"

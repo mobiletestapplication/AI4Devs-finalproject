@@ -11,14 +11,6 @@
 
 # --- Entrega 2: flujo principal ------------------------------------------------------
 
-[BE-01a]
-escenarios = [
-  "importacion-cartera::Rechazo de ficheros no válidos::Fichero que no es XLSX",
-  "importacion-cartera::Rechazo de ficheros no válidos::Fichero demasiado grande",
-  "importacion-cartera::Rechazo de ficheros comprimidos peligrosos::*",
-  "importacion-cartera::Rechazo de ficheros con contenido activo o no estándar::*",
-]
-
 [BE-01b]
 escenarios = [
   "importacion-cartera::Formato del fichero de posiciones::*",

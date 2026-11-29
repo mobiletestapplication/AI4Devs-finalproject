@@ -17,7 +17,17 @@ from app.infrastructure.config import Ajustes
 LOGGER_APP = "app"
 NOMBRE_MANEJADOR = "traide-json"
 OCULTO = "***"
-CAMPOS_EXTRA = ("incidencia", "metodo", "ruta", "estado", "ticker", "fecha", "motivo")
+CAMPOS_EXTRA = (
+    "incidencia",
+    "metodo",
+    "ruta",
+    "estado",
+    "resultado",
+    "tamano",
+    "ticker",
+    "fecha",
+    "motivo",
+)
 
 registro_mercado = logging.getLogger(f"{LOGGER_APP}.mercado")
 

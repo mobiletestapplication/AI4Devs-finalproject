@@ -478,10 +478,10 @@ El vector de ataque principal es la **subida de un fichero XLSX**, y la aplicaci
 
 | # | Amenaza | OWASP 2025 | Control | Rechazo |
 |---|---|---|---|---|
-| 1 | Fichero demasiado grande | A06 | Lectura en streaming con corte al superar 5 MB; nginx admite hasta 6 MB (`client_max_body_size 6m`) para que llegue al frontend el `413` en JSON de la API y no el de nginx en HTML | `413` |
+| 1 | Fichero demasiado grande | A06 | Lectura del multipart en streaming (python-multipart, sin `UploadFile` ni ficheros temporales) con corte al superar 5 MB (5 MiB) y rechazo previo por `Content-Length`; nginx admite hasta 6 MB (`client_max_body_size 6m`) para que llegue al frontend el `413` en JSON de la API y no el de nginx en HTML | `413` |
 | 2 | Zip bomb | A06 · A10 | Inspección del índice ZIP antes de descomprimir: ≤ 50 MB descomprimidos, proporción ≤ 100:1, ≤ 1.000 entradas; ≤ 10.000 filas de datos y ≤ 10 s de análisis | `413` · `422` |
-| 3 | `.xlsm`, `.xlsb`, `.xls` OLE o cifrado | A08 | Firma `PK\x03\x04`; tipo de contenido principal de una hoja `.xlsx` normal en `[Content_Types].xml`; sin `vbaProject.bin`, `embeddings/`, `activeX/` ni `externalLinks/`; se ignoran la extensión y el `Content-Type` | `415` |
-| 4 | XXE y entidades XML | A05 · A02 | defusedxml, comprobado al arrancar; cualquier `<!DOCTYPE` → rechazo | `415` |
+| 3 | `.xlsm`, `.xlsb`, `.xls` OLE o cifrado | A08 | Firma `PK\x03\x04` y rechazo de OLE (`D0 CF 11 E0`) y de entradas ZIP cifradas; tipo de contenido principal de una hoja `.xlsx` normal en `[Content_Types].xml`; sin `vbaProject.bin`, `embeddings/`, `activeX/` ni `externalLinks/`; se ignoran la extensión y el `Content-Type` | `415` |
+| 4 | XXE y entidades XML | A05 · A02 | Cada parte XML se lee en bloques (como mucho 50 MB en total) buscando `<!DOCTYPE` y `<!ENTITY`, y solo se admite en UTF-8, porque una parte en UTF-16 escondería la declaración; defusedxml, comprobado al arrancar, como segunda barrera | `415` |
 | 5 | Inyección de fórmulas | A05 | `data_only=True`; ticker con el patrón `^[A-Z.\-]{1,10}$` tras normalizarlo a mayúsculas; precios > 0; una futura exportación CSV (S2) antepone `'` a `= + - @` | `422` |
 | 6 | XSS reflejado desde el contenido | A05 | Los errores repiten como mucho 20 caracteres de una celda, seguidos de `…`, y siempre como texto, nunca HTML; React sin `dangerouslySetInnerHTML`; CSP en nginx | — |
 | 7 | Path traversal | A01 | El nombre del fichero se ignora; procesamiento en memoria; solo se guarda el SHA-256; nginx no lista directorios; el endpoint de ejemplo no recibe ninguna entrada (sin rutas variables ni nombres de fichero del cliente), sirve un fichero fijo como adjunto (`Content-Disposition: attachment`) con `X-Content-Type-Options: nosniff`, y ese fichero, sin fórmulas, macros ni vínculos, pasa en CI por la misma validación que una subida | — |
@@ -615,7 +615,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 
 Traza, vídeo y capturas se guardan como artefactos del CI cuando falla.
 
-**Seguridad: fixtures maliciosos**, generados en tiempo de test por `tests/fixtures/generar.py` (no se versionan binarios, que los antivirus del CI marcarían). Cada rechazo deja la cartera anterior intacta:
+**Seguridad: fixtures maliciosos**, generados en memoria en tiempo de test por `backend/tests/fixtures/generar.py` (no se versionan binarios, que los antivirus del CI marcarían): un XLSX base escrito con openpyxl y variantes que reescriben su ZIP. La zip bomb se construye reescribiendo el índice para que unos 200 KB declaren 2 GB, que es lo que ve el validador sin descomprimir, y un test comprueba con `tracemalloc` que rechazarla usa menos de 100 MB. Los rechazos del contenedor (`413` y `415`) se prueban desde BE-01a; los que dependen del contenido de la hoja (`422`), con BE-01b. Cada rechazo deja la cartera anterior intacta:
 
 | Fixture | Respuesta esperada |
 |---|---|
@@ -876,7 +876,9 @@ Códigos de seguridad, en todos los endpoints (spec `seguridad-api`):
 El `429` lleva además la cabecera `Retry-After: 42`.
 
 Códigos específicos de un endpoint:
-- `POST /cartera/importacion`, siempre sin modificar la cartera existente:
+- `POST /cartera/importacion` (multipart con el campo `fichero`), siempre sin modificar la cartera existente:
+  - **temporal hasta BE-01b:** `501 Not Implemented` cuando el fichero supera todas las validaciones del contenedor, porque el análisis de la hoja y el `201` llegan con BE-01b;
+  - `400` si el cuerpo no es `multipart/form-data`, falta el campo `fichero` o se envía más de uno;
   - `413` si el fichero supera 5 MB o si su índice ZIP declara más de 50 MB descomprimidos, una proporción mayor de 100:1 o más de 1.000 entradas;
   - `415` si no es una hoja `.xlsx` estándar según su contenido: no es un ZIP, es OLE (`.xls` antiguo o cifrado), contiene macros, objetos incrustados o vínculos externos, o tiene declaraciones DTD o entidades XML;
   - `422` si falta una columna obligatoria, hay filas no válidas (incluidos un ticker que no cumple `^[A-Z.\-]{1,10}$` y precios no positivos), hay más de 10.000 filas de datos o el análisis supera 10 segundos. Los mensajes repiten como mucho 20 caracteres del valor de una celda.

@@ -36,3 +36,13 @@ def test_crear_app_sin_ajustes_usa_los_del_entorno() -> None:
     app = crear_app()
 
     assert isinstance(app.state.ajustes, Ajustes)
+
+
+def test_no_arranca_si_openpyxl_no_usa_defusedxml(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sección 2.5 del readme; design C7 de be-01a-contenedor-seguro."""
+    import openpyxl.xml
+
+    monkeypatch.setattr(openpyxl.xml, "DEFUSEDXML", False)
+
+    with pytest.raises(RuntimeError, match="defusedxml"):
+        crear_app(Ajustes(database_url="postgresql+psycopg://traide@localhost:5432/traide_tests"))

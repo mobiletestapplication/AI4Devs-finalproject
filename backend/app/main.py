@@ -5,7 +5,9 @@ from collections.abc import Mapping
 from fastapi import FastAPI
 from limits import RateLimitItem
 
+from app.adapters.xlsx.lector_xlsx import comprobar_defusedxml
 from app.api.errores import registrar_manejadores
+from app.api.routers import cartera
 from app.api.seguridad import (
     LIMITES,
     MiddlewareCabeceras,
@@ -25,6 +27,7 @@ def crear_app(
 
     ``limites`` solo se sustituye en los tests, para probar el límite sin las rutas reales.
     """
+    comprobar_defusedxml()
     ajustes = ajustes or obtener_ajustes()
     configurar_registro(ajustes)
     app = FastAPI(
@@ -40,6 +43,7 @@ def crear_app(
     )
     app.state.ajustes = ajustes
     registrar_manejadores(app)
+    app.include_router(cartera.router)
     # El último añadido es el más externo (design S1 de sec-01-seguridad-api):
     # cabeceras → Host → origen → límite → aplicación.
     app.add_middleware(MiddlewareLimite, limites=limites)

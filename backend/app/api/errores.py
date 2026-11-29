@@ -16,6 +16,13 @@ from fastapi.responses import JSONResponse
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.domain.errores import (
+    AnalisisNoDisponible,
+    ErrorDeDominio,
+    FicheroDemasiadoGrande,
+    FicheroNoAdmitido,
+)
+
 MEDIA_PROBLEMA = "application/problem+json"
 PREFIJO_TIPO = "urn:traide:error:"
 
@@ -37,6 +44,7 @@ TITULOS = {
     422: "Contenido no válido",
     429: "Demasiadas peticiones",
     500: "Error interno",
+    501: "Importación no disponible",
     503: "Servicio no disponible",
 }
 
@@ -78,6 +86,9 @@ MOTIVOS = {
     "model_attributes_type": "debe ser un objeto JSON",
     "dict_type": "debe ser un objeto JSON",
     "list_type": "debe ser una lista",
+    "multipart_requerido": "debe enviarse como multipart/form-data",
+    "multipart_no_valido": "el cuerpo multipart no es válido",
+    "fichero_repetido": "solo se admite un fichero",
 }
 MOTIVO_POR_DEFECTO = "valor no válido"
 
@@ -163,6 +174,21 @@ async def _http(_: Request, exc: Exception) -> JSONResponse:
     return respuesta_problema(status, codigo, cabeceras=exc.headers)
 
 
+# Errores de dominio → (status, código, título); el motivo va como ``detail``.
+ERRORES_DE_DOMINIO: dict[type[ErrorDeDominio], tuple[int, str]] = {
+    FicheroDemasiadoGrande: (413, "fichero-demasiado-grande"),
+    FicheroNoAdmitido: (415, "fichero-no-admitido"),
+    AnalisisNoDisponible: (501, "importacion-no-disponible"),
+}
+
+
+async def _dominio(_: Request, exc: Exception) -> JSONResponse:
+    for clase, (status, codigo) in ERRORES_DE_DOMINIO.items():
+        if isinstance(exc, clase):
+            return respuesta_problema(status, codigo, detalle=exc.motivo)
+    return respuesta_problema(500, "error-interno")
+
+
 async def _inesperado(request: Request, exc: Exception) -> JSONResponse:
     incidencia = uuid.uuid4().hex
     registro.error(
@@ -182,4 +208,5 @@ def registrar_manejadores(app: FastAPI) -> None:
     """Instala los manejadores de error de S5 en la aplicación."""
     app.add_exception_handler(RequestValidationError, _validacion)
     app.add_exception_handler(StarletteHTTPException, _http)
+    app.add_exception_handler(ErrorDeDominio, _dominio)
     app.add_exception_handler(Exception, _inesperado)
