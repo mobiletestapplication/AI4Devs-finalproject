@@ -111,7 +111,7 @@ Ticket BE-01b (ticket 2 de la sección 6, Entrega 2), feature F1 y HU-1. I1-I9 r
   - quitar "Mensajes de error sin eco del contenido::Marcado en una celda".
 
   Verificar con `uv run python tests/trazabilidad.py --vitest <json de vitest list>` en verde.
-- [ ] 5.6 Actualizar el readme:
+- [x] 5.6 Actualizar el readme:
   - **Sección 1.3:** el formulario de subida y lo que queda para FE-01.
   - **Sección 2.3:** los ficheros de `features/cartera/` y `shared/api/`.
   - **Sección 2.6:** tests de componente del formulario.
