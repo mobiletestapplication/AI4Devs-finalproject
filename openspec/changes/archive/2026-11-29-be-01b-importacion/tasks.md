@@ -138,7 +138,7 @@ Ticket BE-01b (ticket 2 de la sección 6, Entrega 2), feature F1 y HU-1. I1-I9 r
   - **Sección 2.6:** tests de contenido e integración.
 
   Verificar que el readme no contradice las specs y con `openspec validate be-01b-importacion --strict`.
-- [ ] 6.4 Repetir la calidad de 6.1 con el frontend en verde (`npm run lint`, `npm run typecheck`, `npx vitest run`, `npm run build`), hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
+- [x] 6.4 Repetir la calidad de 6.1 con el frontend en verde (`npm run lint`, `npm run typecheck`, `npx vitest run`, `npm run build`), hacer commit, subir la rama y comprobar que el CI queda en verde en GitHub. Verificar con `gh run view`.
 
 ## Workflow follow-up
 

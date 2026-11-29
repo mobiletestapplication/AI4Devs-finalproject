@@ -119,7 +119,7 @@ El sistema SHALL clasificar cada posición como Long-Term cuando entre la fecha 
 - **THEN** se clasifica como Short-Term si se vendió el 2024-02-28 y como Long-Term si se vendió el 2024-02-29
 
 ### Requirement: Carga del fichero en pantalla
-El sistema SHALL ofrecer a la persona un control para seleccionar o arrastrar un fichero `.xlsx`, mostrarle el resultado de la carga y, si ya existe una cartera, pedirle confirmación antes de sustituirla.
+El sistema SHALL ofrecer a la persona un control para seleccionar un fichero `.xlsx` con un botón que abre el explorador de archivos de su equipo, o para arrastrarlo, mostrarle el resultado de la carga y, si ya existe una cartera, pedirle confirmación antes de sustituirla.
 
 #### Scenario: Pantalla sin cartera
 - **WHEN** la persona abre el dashboard sin haber importado ninguna cartera
@@ -136,6 +136,10 @@ El sistema SHALL ofrecer a la persona un control para seleccionar o arrastrar un
 #### Scenario: Confirmación de sustitución
 - **WHEN** ya existe una cartera y la persona selecciona un nuevo fichero
 - **THEN** ve un aviso de que la cartera actual será sustituida y solo se importa el fichero si confirma
+
+#### Scenario: Selección con el explorador de archivos
+- **WHEN** la persona pulsa "Seleccionar fichero" y elige `cartera.xlsx` en el explorador de archivos de su equipo
+- **THEN** el explorador solo le propone ficheros `.xlsx`, la pantalla muestra el nombre `cartera.xlsx` y el botón "Importar" queda disponible para enviarlo
 
 ### Requirement: Tabla Watchlist
 El sistema SHALL mostrar la cartera en una tabla Watchlist con una fila por posición y las columnas ticker, estado, cantidad, precio de compra, precio de referencia, rendimiento total en USD y en porcentaje, y tipo de plusvalía, permitiendo ordenar por cualquier columna y filtrar por posiciones abiertas, cerradas o todas.
