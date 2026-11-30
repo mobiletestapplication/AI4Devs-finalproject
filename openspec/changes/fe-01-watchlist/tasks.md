@@ -62,8 +62,8 @@ Ticket FE-01 (ticket 3 del backlog de la sección 6, Entrega 2), feature F1 y HU
 
 ## 6. DevOps: CI (QA-01 parte 2)
 
-- [ ] 6.1 En el job `frontend`, exportar el OpenAPI con `uv`, regenerar los tipos y fallar con `git diff --exit-code` (W5). Verificar que un cambio de prueba en `PosicionRespuesta` sin regenerar hace fallar el paso (y revertirlo).
-- [ ] 6.2 Añadir el job `e2e` que depende de `backend-calidad`, `backend-tests` y `frontend`: compose de tests, Chromium de Playwright con caché, ejecución y subida de traza, vídeo y capturas si falla; y pasar la lista de Playwright al script de trazabilidad en `backend-calidad` (W8). Verificar con el CI en verde en el push de la rama.
+- [x] 6.1 En el job `frontend`, exportar el OpenAPI con `uv`, regenerar los tipos y fallar con `git diff --exit-code` (W5). Verificar que un cambio de prueba en `PosicionRespuesta` sin regenerar hace fallar el paso (y revertirlo).
+- [x] 6.2 Añadir el job `e2e` que depende de `backend-calidad`, `backend-tests` y `frontend`: compose de tests, Chromium de Playwright con caché, ejecución y subida de traza, vídeo y capturas si falla; y pasar la lista de Playwright al script de trazabilidad en `backend-calidad` (W8). Verificar con el CI en verde en el push de la rama.
 
 ## 7. Documentación
 
