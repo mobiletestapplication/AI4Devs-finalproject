@@ -55,7 +55,7 @@ describe('VistaRentabilidad', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Rentabilidad' })).toBeInTheDocument();
   });
 
-  it('sin cartera invita a cargar el fichero y no muestra ni tabla ni panel', async () => {
+  it('rentabilidad-twr::Rendimiento por posición con total en pantalla::Sin cartera en la vista de rentabilidad', async () => {
     simularRutas({
       '/api/cartera/posiciones': () => json([]),
       '/api/cartera/rentabilidad/twr': () => json({ title: 'Conflicto' }, 409, PROBLEMA),
