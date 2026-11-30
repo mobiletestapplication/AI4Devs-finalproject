@@ -242,7 +242,7 @@ flowchart LR
 - **Dos series de precios:** cierre sin ajustar para valorar posiciones (Watchlist, rendimiento, TWR), coherente con los precios del XLSX, y OHLC ajustado por splits para indicadores, ATR, backtest e histórico de señales, para que un split no genere señales falsas. La reconstrucción está en la sección 3.2.
 - **Fecha actual inyectada** con el puerto `Reloj` (zona de Nueva York), fija en los tests: `hoy()` para las fechas de negocio y `ahora()` para la barra del día (16:15 ET) y el refresco de 6 horas.
 - **Errores de dominio traducidos a HTTP en un único manejador** (`409`, `422`, `503`, `404`, `400`; ver sección 4).
-- **`Decimal` frente a float:** `Decimal`/`NUMERIC` para importes, cantidades, precios almacenados, rendimiento por posición, stop-loss y objetivo; float64 (pandas) para las series de rentabilidades, la TWR y los indicadores. Redondeo explícito al serializar: 6 decimales en las rentabilidades y 2 en los importes.
+- **`Decimal` frente a float:** `Decimal`/`NUMERIC` para importes, cantidades, precios almacenados, rendimiento por posición, stop-loss y objetivo; `Decimal` también para la rentabilidad diaria, la TWR y la curva base 100 (be-03-twr); float64 (pandas) para los indicadores. Redondeo explícito al serializar: 6 decimales en las rentabilidades y 2 en los importes.
 
 **Por qué:** alcance de MVP, una sola persona desarrollando, un solo `docker compose` y máxima testabilidad de la lógica financiera, que es el núcleo de valor.
 
@@ -264,7 +264,7 @@ flowchart LR
 | Casos de uso | Python | Un caso de uso por operación; orquestan dominio y puertos; transacción de la importación |
 | Servicio de datos de mercado | Python · pandas | Precios de los tickers de la cartera y, en una llamada separada, del índice de referencia (`BENCHMARK_TICKER`); rango con calentamiento, calendario, cobertura y refresco, barra del día, invalidación por split, normalización a dos series y caché desactualizada |
 | Dominio · posiciones | Python · `Decimal` | Precio de referencia, rendimiento, días de tenencia y ST/LT; resumen de la cartera y ganancias por año fiscal como agregación pura que reutiliza el cálculo de posiciones, para que resumen y Watchlist no se contradigan |
-| Dominio · TWR | pandas (float64) | Valoración diaria sin ajustar, rentabilidad con flujos, TWR acumulada, anualizada, mensual y semanal, curva base 100; TWR del índice en las mismas sesiones y diferencia en pp; sin datos del índice, campos vacíos con motivo en lugar de error |
+| Dominio · TWR | `Decimal` (28 dígitos), sin pandas | Valoración diaria sin ajustar, rentabilidad con flujos, TWR acumulada, anualizada, mensual y semanal, curva base 100; TWR del índice en las mismas sesiones y diferencia en pp; sin datos del índice, campos vacíos con motivo en lugar de error |
 | Dominio · indicadores | Python, sobre el puerto `IndicadoresTecnicos` | Histórico mínimo, "Sin datos suficientes" y alineación de series |
 | Dominio · estrategias | Python | Catálogo, validación de parámetros, reglas, intensidad y fecha de inicio de la señal |
 | Dominio · backtest | pandas | Simulación sin sesgo de anticipación, métricas, comparativa y mejoras; líneas base `buy-hold` e índice simuladas con el mismo motor mediante una señal constante (Compra en la primera sesión, Mantener después), registradas aparte del catálogo; sin datos del índice, esa línea base se marca como no disponible; métricas de riesgo (volatilidad, Sharpe, Calmar, exposición, número de operaciones) como funciones puras sobre las rentabilidades diarias, la curva y las operaciones ya calculadas; criterio de ordenación que solo reordena la comparativa (las propuestas de mejora siguen comparando TWR); aviso de sesgo de selección |
@@ -609,6 +609,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - la caché evita una segunda llamada al proveedor, y dos peticiones simultáneas hacen una sola;
 - con el proveedor caído, se sirve la caché si cubre el rango (aunque esté desactualizada) y `503` con `Retry-After` si no lo cubre (desde be-02 con rutas de prueba; por endpoint, en los tickets que los añaden);
 - la barra del día en curso no se guarda;
+- `GET /api/cartera/rentabilidad/twr` (be-03-twr) con un proveedor de dobles: 21 % de la cartera frente a 10 % de `SPY` y +11 pp, una compra en sábado como aportación del lunes, `409` sin cartera o sin sesiones cerradas que valorar, `422` con los tickers sin histórico, `503` con `Retry-After`, índice sin datos con el motivo y una excepción forzada → `500` sin traza. El dominio (`rentabilidad.py`, cobertura del 100 %) se prueba aparte con los ejemplos de la spec y con 10.000 posiciones sobre 1.000 sesiones en menos de 2 s;
 - `GET /api/cartera/posiciones` con un proveedor de dobles que devuelve barras no válidas, de otro ticker o falla: cada escenario de "Datos del proveedor de mercado como entrada no confiable", y con el proveedor caído y sin caché, `200` con las abiertas sin precio y su motivo;
 - dos exclusivas sobre los mismos tickers en distinto orden no se interbloquean;
 - `GET /api/cartera/ejemplo` → `200` con el tipo y el adjunto `cartera-ejemplo.xlsx`; importarlo → `201` con al menos 8 posiciones, abiertas y cerradas; descargarlo con una cartera de 5 posiciones → siguen las 5; `GET /api/cartera/resumen` sin cartera → `200` con ceros, y con el proveedor caído → `200` con el realizado y el motivo;
@@ -830,7 +831,7 @@ Ejemplo:
 - **Wash sale (simplificada):** aviso en una Compra si el ticker tiene una posición cerrada vendida con pérdida en los 30 días naturales anteriores a la sesión usada; la compra deja de afectar el día 31 tras la venta. Ejemplo: venta con pérdida el 2025-03-03 y sesión del 2025-03-20 → aviso hasta el 2025-04-03.
 - **Cierre sin ajustar:** `cierre_sin_ajustar = cierre × F(fecha)`, donde `F(fecha)` es el producto de las proporciones de los splits posteriores a esa fecha. Ejemplo: split 10:1 el 2024-06-10; el cierre ajustado del 2024-06-07 es 120,00, luego el sin ajustar es 1.200,00. Después del último split las dos series coinciden.
 - **Serie que usa cada feature:** **cierre sin ajustar** en la Watchlist, el rendimiento y la TWR (F1, F2); **OHLC ajustado por splits** en los indicadores y las señales (F3), el backtest (F4) y el ATR de las recomendaciones (F5).
-- **TWR del índice de referencia:** rentabilidad diaria `cierre_t ÷ cierre_{t−1} − 1` (cierre ajustado por splits, porque el índice no tiene cantidades del XLSX que valorar), encadenada **solo en las sesiones incluidas en la TWR de la cartera**; los periodos sin inversión lo son también para el índice. Ejemplo: cierres 400 → 440 → 396 en dos sesiones incluidas → 10 % y −10 % → TWR del índice −1 %.
+- **TWR del índice de referencia:** el índice se pide aparte con 5 sesiones de calentamiento (el rango son ⌈sesiones × 1,5⌉ días naturales, así que 1 sesión no alcanzaría el viernes anterior a un lunes); rentabilidad diaria `cierre_t ÷ cierre_{t−1} − 1` (cierre ajustado por splits, porque el índice no tiene cantidades del XLSX que valorar), encadenada **solo en las sesiones incluidas en la TWR de la cartera**; los periodos sin inversión lo son también para el índice. Ejemplo: cierres 400 → 440 → 396 en dos sesiones incluidas → 10 % y −10 % → TWR del índice −1 %.
 - **Diferencia frente al índice:** `TWR_cartera − TWR_índice` en puntos porcentuales, para la acumulada, la anualizada (no aplicable si D < 365) y cada periodo. Ejemplo: 21 % − 10 % = +11,00 pp.
 - **Curva de valor base 100:** vale 100 antes de la primera sesión incluida; cada sesión incluida multiplica el valor anterior por `(1 + r_t)` y cada sesión excluida lo repite. Ejemplo: 10 % y −10 % → 110 y 99.
 - **Líneas base del backtest:** `buy-hold` compra cada ticker con todo su capital asignado a la apertura de la sesión siguiente a la primera compra real y no vende nunca (10.000 USD en 4 tickers y `AAPL` abre a 125 USD → 20 acciones); la del índice invierte todo el capital en el índice en esa misma apertura (`SPY` a 500 USD → 20 participaciones). Sus posiciones se valoran al último cierre, sin operaciones cerradas.
@@ -939,6 +940,28 @@ Las excepciones de dominio se traducen a HTTP en un único manejador: `CarteraNo
 ]
 ```
 `estado` es `abierta` o `cerrada`, y `plusvalia` es `Short-Term` o `Long-Term`. `rendimiento_usd` y `rendimiento_pct` (en porcentaje) van redondeados a 2 decimales; la cantidad y los precios, con los 6 decimales guardados. En una cerrada, el precio de referencia es el de venta, con su fecha. Una abierta sin cotización va con `precio_referencia`, `fecha_referencia` y el rendimiento a `null` y un `motivo` fijo: "precio no disponible: el proveedor no tiene cotizaciones del ticker" o "precio no disponible: datos de mercado no disponibles".
+
+**`GET /cartera/rentabilidad/twr`.** Responde `200` con las proporciones decimales de la TWR (0.21 es un 21 %, con 6 decimales como mucho), las del índice de referencia y su diferencia, las series mensual (`AAAA-MM`) y semanal ISO (`AAAA-Www`) y las curvas base 100 desde la primera sesión incluida. Ejemplo reducido (la curva y los periodos de la respuesta real son más largos):
+
+```json
+{
+  "fecha_inicio": "2025-03-03",
+  "fecha_fin": "2025-03-04",
+  "twr_acumulada": 0.21,
+  "twr_anualizada": null,
+  "motivo_no_aplicable": "periodo inferior a un año",
+  "indice": { "ticker": "SPY", "twr_acumulada": 0.1, "twr_anualizada": null,
+              "diferencia_acumulada": 0.11, "diferencia_anualizada": null },
+  "motivo_indice": null,
+  "curva": [{ "fecha": "2025-03-03", "valor": 110.0 }, { "fecha": "2025-03-04", "valor": 121.0 }],
+  "curva_indice": [{ "fecha": "2025-03-03", "valor": 105.0 }, { "fecha": "2025-03-04", "valor": 110.0 }],
+  "mensual": [{ "periodo": "2025-03", "twr": 0.21, "twr_indice": 0.1, "diferencia": 0.11,
+                "parcial": true, "sin_inversion": false }],
+  "semanal": [{ "periodo": "2025-W10", "twr": 0.21, "twr_indice": 0.1, "diferencia": 0.11,
+                "parcial": true, "sin_inversion": false }]
+}
+```
+`fecha_inicio` es la fecha de la primera compra y `fecha_fin` la última sesión incluida. Sin datos del índice, `indice` y `curva_indice` van a `null` y `motivo_indice` vale "datos del índice de referencia no disponibles". Un periodo es `parcial` si el primero o el último no cubren sus días laborables (lunes a viernes; no se usa un calendario bursátil con festivos) y `sin_inversion` si no tiene sesiones incluidas. Si todas las compras son posteriores a la última sesión cerrada responde `409`, porque no hay sesiones que valorar.
 
 **`GET /cartera/resumen`.** Ejemplo de respuesta `200`:
 
@@ -1496,7 +1519,7 @@ Cada ticket añade solo su DoD específica.
 | FE-01 | Frontend | Carga y Watchlist (ticket 3); el formulario mínimo de subida ya llega con be-01b | HU-1 | 5 | BE-01b, BE-07, SEC-01 | 2 |
 | QA-01 | Test | Script de trazabilidad, E2E del flujo principal (8 pasos) y uso del generador de fixtures en los tests de seguridad | todas | 3 | OPS-01 | 2-3 (incremental) |
 | BE-08 | Backend | `GET /api/cartera/resumen` y `GET /api/cartera/ejemplo` | HU-1 | 3 | BE-07 | 3 |
-| BE-03 | Backend | TWR con flujos en días sin sesión, curva base 100 e índice de referencia | HU-2 | 5 | BE-02, BE-07 | 2 |
+| BE-03 | Backend | TWR con flujos en días sin sesión, curva base 100 e índice de referencia (`Decimal`, sin pandas; `GET /api/cartera/rentabilidad/twr`) | HU-2 | 5 | BE-02, BE-07 | 2 |
 | FE-02 | Frontend | Panel de rentabilidad con comparación con el índice y curvas base 100 | HU-2 | 5 | BE-03 | 3 |
 | BE-04 | Backend | Puerto `IndicadoresTecnicos` con TA-Lib, histórico mínimo, señales e histórico | HU-3 | 5 | BE-02 | 2 |
 | FE-03 | Frontend | Selector de estrategia compartido, señales y gráfico | HU-3 | 5 | BE-04 | 2 |

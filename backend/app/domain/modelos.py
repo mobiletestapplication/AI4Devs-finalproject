@@ -202,3 +202,58 @@ class PosicionValorada:
     rendimiento_pct: Decimal | None
     plusvalia: Plusvalia
     motivo: str | None = None
+
+
+# --- Rentabilidad (be-03-twr, design T1-T7) ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class PeriodoTwr:
+    """TWR de un mes (``AAAA-MM``) o de una semana ISO (``AAAA-Www``).
+
+    ``sin_inversion``: el periodo no tiene sesiones incluidas y no hay valor. ``parcial``: solo
+    puede serlo el primero o el último, si no cubren el periodo entero.
+    """
+
+    periodo: str
+    twr: Decimal | None
+    twr_indice: Decimal | None
+    diferencia: Decimal | None
+    parcial: bool
+    sin_inversion: bool
+
+
+@dataclass(frozen=True)
+class PuntoCurva:
+    """Valor de una curva con base 100 en una sesión."""
+
+    fecha: datetime.date
+    valor: Decimal
+
+
+@dataclass(frozen=True)
+class TwrIndice:
+    """TWR del índice de referencia en las sesiones incluidas de la cartera y su diferencia."""
+
+    ticker: str
+    twr_acumulada: Decimal
+    twr_anualizada: Decimal | None
+    diferencia_acumulada: Decimal
+    diferencia_anualizada: Decimal | None
+
+
+@dataclass(frozen=True)
+class ResultadoTwr:
+    """Resultado de ``calcular_twr``; ``indice`` y ``curva_indice`` van vacíos sin índice."""
+
+    fecha_inicio: datetime.date
+    fecha_fin: datetime.date
+    twr_acumulada: Decimal
+    twr_anualizada: Decimal | None
+    motivo_no_aplicable: str | None
+    curva: tuple[PuntoCurva, ...]
+    mensual: tuple[PeriodoTwr, ...]
+    semanal: tuple[PeriodoTwr, ...]
+    indice: TwrIndice | None = None
+    curva_indice: tuple[PuntoCurva, ...] | None = None
+    motivo_indice: str | None = None

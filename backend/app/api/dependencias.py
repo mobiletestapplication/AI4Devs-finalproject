@@ -55,3 +55,9 @@ def obtener_servicio_mercado(
         reloj,
         registrar_descartes,
     )
+
+
+def obtener_ticker_indice(request: Request) -> str:
+    """Índice de referencia de la TWR y del backtest (``BENCHMARK_TICKER``, ``SPY`` por defecto)."""
+    ticker: str = request.app.state.ajustes.benchmark_ticker
+    return ticker.strip().upper()

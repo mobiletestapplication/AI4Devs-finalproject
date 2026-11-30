@@ -11,21 +11,6 @@
 
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
-[BE-03]
-escenarios = [
-  "rentabilidad-twr::Flujos de caja de la cartera::*",
-  "rentabilidad-twr::Valoración diaria de la cartera::*",
-  "rentabilidad-twr::Rentabilidad diaria::*",
-  "rentabilidad-twr::TWR acumulada::*",
-  "rentabilidad-twr::TWR anualizada::*",
-  "rentabilidad-twr::TWR mensual y semanal::*",
-  "rentabilidad-twr::Consulta de la TWR por HTTP::*",
-  "rentabilidad-twr::Flujos en días sin sesión::*",
-  "rentabilidad-twr::TWR del índice de referencia::*",
-  "rentabilidad-twr::Curva de valor base 100::*",
-  "seguridad-api::Errores inesperados sin detalles internos::Excepción no controlada",
-]
-
 [BE-04]
 escenarios = [
   "estrategias-indicador::Catálogo de estrategias::*",

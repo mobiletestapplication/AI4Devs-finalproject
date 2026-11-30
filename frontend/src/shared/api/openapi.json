@@ -204,10 +204,231 @@
           }
         }
       }
+    },
+    "/api/cartera/rentabilidad/twr": {
+      "get": {
+        "tags": [
+          "rentabilidad"
+        ],
+        "summary": "TWR acumulada, anualizada, mensual y semanal de la cartera y del índice",
+        "operationId": "twr_api_cartera_rentabilidad_twr_get",
+        "responses": {
+          "200": {
+            "description": "Rentabilidades como proporciones decimales (0.21 es un 21 %). Sin datos del índice, `indice` y `curva_indice` van vacíos y `motivo_indice` explica por qué.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwrRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada, o ninguna compra tiene una sesión cerrada que valorar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "El proveedor no tiene precios históricos de algún ticker",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "IndiceRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "twr_acumulada": {
+            "type": "number",
+            "title": "Twr Acumulada"
+          },
+          "twr_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Anualizada"
+          },
+          "diferencia_acumulada": {
+            "type": "number",
+            "title": "Diferencia Acumulada"
+          },
+          "diferencia_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferencia Anualizada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "twr_acumulada",
+          "twr_anualizada",
+          "diferencia_acumulada",
+          "diferencia_anualizada"
+        ],
+        "title": "IndiceRespuesta"
+      },
+      "PeriodoRespuesta": {
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "twr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr"
+          },
+          "twr_indice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Indice"
+          },
+          "diferencia": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferencia"
+          },
+          "parcial": {
+            "type": "boolean",
+            "title": "Parcial"
+          },
+          "sin_inversion": {
+            "type": "boolean",
+            "title": "Sin Inversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "twr",
+          "twr_indice",
+          "diferencia",
+          "parcial",
+          "sin_inversion"
+        ],
+        "title": "PeriodoRespuesta"
+      },
       "PosicionRespuesta": {
         "properties": {
           "ticker": {
@@ -359,6 +580,25 @@
           "ticker": "AAPL"
         }
       },
+      "PuntoRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "valor"
+        ],
+        "title": "PuntoRespuesta"
+      },
       "RespuestaImportacion": {
         "properties": {
           "posiciones_importadas": {
@@ -385,6 +625,168 @@
           "abiertas": 2,
           "cerradas": 1,
           "posiciones_importadas": 3
+        }
+      },
+      "TwrRespuesta": {
+        "properties": {
+          "fecha_inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Inicio"
+          },
+          "fecha_fin": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Fin"
+          },
+          "twr_acumulada": {
+            "type": "number",
+            "title": "Twr Acumulada"
+          },
+          "twr_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Anualizada"
+          },
+          "motivo_no_aplicable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo No Aplicable"
+          },
+          "indice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndiceRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivo_indice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Indice"
+          },
+          "curva": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoRespuesta"
+            },
+            "type": "array",
+            "title": "Curva"
+          },
+          "curva_indice": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PuntoRespuesta"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curva Indice"
+          },
+          "mensual": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoRespuesta"
+            },
+            "type": "array",
+            "title": "Mensual"
+          },
+          "semanal": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoRespuesta"
+            },
+            "type": "array",
+            "title": "Semanal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha_inicio",
+          "fecha_fin",
+          "twr_acumulada",
+          "twr_anualizada",
+          "motivo_no_aplicable",
+          "indice",
+          "motivo_indice",
+          "curva",
+          "curva_indice",
+          "mensual",
+          "semanal"
+        ],
+        "title": "TwrRespuesta",
+        "example": {
+          "curva": [
+            {
+              "fecha": "2025-03-03",
+              "valor": 110.0
+            },
+            {
+              "fecha": "2025-03-04",
+              "valor": 121.0
+            }
+          ],
+          "curva_indice": [
+            {
+              "fecha": "2025-03-03",
+              "valor": 105.0
+            },
+            {
+              "fecha": "2025-03-04",
+              "valor": 110.0
+            }
+          ],
+          "fecha_fin": "2025-03-04",
+          "fecha_inicio": "2025-03-03",
+          "indice": {
+            "diferencia_acumulada": 0.11,
+            "ticker": "SPY",
+            "twr_acumulada": 0.1
+          },
+          "mensual": [
+            {
+              "diferencia": 0.11,
+              "parcial": true,
+              "periodo": "2025-03",
+              "sin_inversion": false,
+              "twr": 0.21,
+              "twr_indice": 0.1
+            }
+          ],
+          "motivo_no_aplicable": "periodo inferior a un año",
+          "semanal": [
+            {
+              "diferencia": 0.11,
+              "parcial": true,
+              "periodo": "2025-W10",
+              "sin_inversion": false,
+              "twr": 0.21,
+              "twr_indice": 0.1
+            }
+          ],
+          "twr_acumulada": 0.21
         }
       }
     }

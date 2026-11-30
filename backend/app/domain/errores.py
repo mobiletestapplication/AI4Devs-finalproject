@@ -71,3 +71,17 @@ class TickersSinHistorico(ErrorDeDominio):
     def __init__(self, tickers: Iterable[str]) -> None:
         super().__init__("no hay precios históricos para algún ticker de la cartera")
         self.tickers = sorted(set(tickers))
+
+
+class CarteraNoImportada(ErrorDeDominio):
+    """No hay ninguna cartera vigente (409)."""
+
+    def __init__(self) -> None:
+        super().__init__("no hay cartera importada")
+
+
+class SinSesionesValoradas(ErrorDeDominio):
+    """Ninguna compra tiene una sesión cerrada en su fecha o después (409)."""
+
+    def __init__(self) -> None:
+        super().__init__("no hay sesiones de mercado cerradas que valorar")

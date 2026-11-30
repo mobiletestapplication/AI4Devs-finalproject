@@ -17,11 +17,13 @@ from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.errores import (
+    CarteraNoImportada,
     ErrorDeDominio,
     FicheroDemasiadoGrande,
     FicheroNoAdmitido,
     FicheroNoValido,
     ProveedorNoDisponible,
+    SinSesionesValoradas,
     TickersSinHistorico,
 )
 
@@ -180,6 +182,8 @@ ERRORES_DE_DOMINIO: dict[type[ErrorDeDominio], tuple[int, str]] = {
     FicheroDemasiadoGrande: (413, "fichero-demasiado-grande"),
     FicheroNoAdmitido: (415, "fichero-no-admitido"),
     FicheroNoValido: (422, "fichero-no-valido"),
+    CarteraNoImportada: (409, "cartera-no-importada"),
+    SinSesionesValoradas: (409, "sin-sesiones-valoradas"),
 }
 
 

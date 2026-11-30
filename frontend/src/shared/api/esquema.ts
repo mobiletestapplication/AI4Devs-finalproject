@@ -38,10 +38,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cartera/rentabilidad/twr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TWR acumulada, anualizada, mensual y semanal de la cartera y del índice */
+        get: operations["twr_api_cartera_rentabilidad_twr_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** IndiceRespuesta */
+        IndiceRespuesta: {
+            /** Ticker */
+            ticker: string;
+            /** Twr Acumulada */
+            twr_acumulada: number;
+            /** Twr Anualizada */
+            twr_anualizada: number | null;
+            /** Diferencia Acumulada */
+            diferencia_acumulada: number;
+            /** Diferencia Anualizada */
+            diferencia_anualizada: number | null;
+        };
+        /** PeriodoRespuesta */
+        PeriodoRespuesta: {
+            /** Periodo */
+            periodo: string;
+            /** Twr */
+            twr: number | null;
+            /** Twr Indice */
+            twr_indice: number | null;
+            /** Diferencia */
+            diferencia: number | null;
+            /** Parcial */
+            parcial: boolean;
+            /** Sin Inversion */
+            sin_inversion: boolean;
+        };
         /**
          * PosicionRespuesta
          * @example {
@@ -97,6 +142,16 @@ export interface components {
             /** Motivo */
             motivo: string | null;
         };
+        /** PuntoRespuesta */
+        PuntoRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Valor */
+            valor: number;
+        };
         /**
          * RespuestaImportacion
          * @example {
@@ -112,6 +167,89 @@ export interface components {
             abiertas: number;
             /** Cerradas */
             cerradas: number;
+        };
+        /**
+         * TwrRespuesta
+         * @example {
+         *       "curva": [
+         *         {
+         *           "fecha": "2025-03-03",
+         *           "valor": 110
+         *         },
+         *         {
+         *           "fecha": "2025-03-04",
+         *           "valor": 121
+         *         }
+         *       ],
+         *       "curva_indice": [
+         *         {
+         *           "fecha": "2025-03-03",
+         *           "valor": 105
+         *         },
+         *         {
+         *           "fecha": "2025-03-04",
+         *           "valor": 110
+         *         }
+         *       ],
+         *       "fecha_fin": "2025-03-04",
+         *       "fecha_inicio": "2025-03-03",
+         *       "indice": {
+         *         "diferencia_acumulada": 0.11,
+         *         "ticker": "SPY",
+         *         "twr_acumulada": 0.1
+         *       },
+         *       "mensual": [
+         *         {
+         *           "diferencia": 0.11,
+         *           "parcial": true,
+         *           "periodo": "2025-03",
+         *           "sin_inversion": false,
+         *           "twr": 0.21,
+         *           "twr_indice": 0.1
+         *         }
+         *       ],
+         *       "motivo_no_aplicable": "periodo inferior a un año",
+         *       "semanal": [
+         *         {
+         *           "diferencia": 0.11,
+         *           "parcial": true,
+         *           "periodo": "2025-W10",
+         *           "sin_inversion": false,
+         *           "twr": 0.21,
+         *           "twr_indice": 0.1
+         *         }
+         *       ],
+         *       "twr_acumulada": 0.21
+         *     }
+         */
+        TwrRespuesta: {
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /**
+             * Fecha Fin
+             * Format: date
+             */
+            fecha_fin: string;
+            /** Twr Acumulada */
+            twr_acumulada: number;
+            /** Twr Anualizada */
+            twr_anualizada: number | null;
+            /** Motivo No Aplicable */
+            motivo_no_aplicable: string | null;
+            indice: components["schemas"]["IndiceRespuesta"] | null;
+            /** Motivo Indice */
+            motivo_indice: string | null;
+            /** Curva */
+            curva: components["schemas"]["PuntoRespuesta"][];
+            /** Curva Indice */
+            curva_indice: components["schemas"]["PuntoRespuesta"][] | null;
+            /** Mensual */
+            mensual: components["schemas"]["PeriodoRespuesta"][];
+            /** Semanal */
+            semanal: components["schemas"]["PeriodoRespuesta"][];
         };
     };
     responses: never;
@@ -241,6 +379,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosicionRespuesta"][];
+                };
+            };
+        };
+    };
+    twr_api_cartera_rentabilidad_twr_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rentabilidades como proporciones decimales (0.21 es un 21 %). Sin datos del índice, `indice` y `curva_indice` van vacíos y `motivo_indice` explica por qué. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwrRespuesta"];
+                };
+            };
+            /** @description No hay cartera importada, o ninguna compra tiene una sesión cerrada que valorar */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description El proveedor no tiene precios históricos de algún ticker */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Datos de mercado no disponibles; reintentar tras `Retry-After` */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
                 };
             };
         };
