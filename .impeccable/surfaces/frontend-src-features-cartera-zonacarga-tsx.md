@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "frontend-src-features-cartera-formulariosubida-tsx"
-primary_target: "frontend/src/features/cartera/FormularioSubida.tsx"
+slug: "frontend-src-features-cartera-zonacarga-tsx"
+primary_target: "frontend/src/features/cartera/ZonaCarga.tsx"
 related_targets: ["frontend/src/app/App.tsx"]
 ---
 
@@ -9,7 +9,7 @@ related_targets: ["frontend/src/app/App.tsx"]
 
 ## Scope
 
-Modo: Operate. Formulario mínimo de importación del XLSX de la feature Cartera (be-01b-importacion): selección con el explorador, nombre del fichero, comprobación en pantalla (.xlsx, 5 MB), envío y resultado (201, 422, 413, 415, 429, otros). Sin Watchlist, sin arrastrar y soltar, sin confirmación de sustitución (FE-01).
+Modo: Operate. Formulario mínimo de importación del XLSX de la feature Cartera (be-01b-importacion): selección con el explorador, nombre del fichero, comprobación en pantalla (.xlsx, 5 MB), envío y resultado (201, 422, 413, 415, 429, otros). Desde fe-01-watchlist incluye arrastrar y soltar, confirmación de sustitución (dialog nativo) y la Watchlist (WatchlistTable.tsx), con verde para el rendimiento positivo y rojo para el negativo, siempre con signo.
 
 ## Audience and task
 
@@ -26,4 +26,4 @@ RAISES: estado nunca solo por color (texto y forma); códigos de fila y columna 
 
 ## Unresolved
 
-- Identidad completa del dashboard (Watchlist y paneles) al llegar FE-01.
+- Identidad completa de los demás paneles (Rentabilidad, Estrategias, Backtesting, Recomendaciones) al llegar sus tickets.

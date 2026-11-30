@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { FormularioSubida } from './FormularioSubida';
+import { renderConConsultas } from '../../test/consultas';
+import { ZonaCarga } from './ZonaCarga';
 
 const PROBLEMA = { 'content-type': 'application/problem+json' };
 const MIB = 1024 * 1024;
@@ -20,9 +21,9 @@ function fichero(nombre = 'cartera.xlsx', bytes = 48 * 1024) {
   });
 }
 
-function montar() {
+function montar(hayCartera = false) {
   const usuario = userEvent.setup({ applyAccept: false });
-  render(<FormularioSubida />);
+  renderConConsultas(<ZonaCarga hayCartera={hayCartera} />);
   return {
     usuario,
     control: screen.getByLabelText('Seleccionar fichero') as HTMLInputElement,
@@ -32,7 +33,7 @@ function montar() {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('FormularioSubida', () => {
+describe('ZonaCarga', () => {
   it('importacion-cartera::Carga del fichero en pantalla::Selección con el explorador de archivos', async () => {
     const { usuario, control, importar } = montar();
     expect(control).toHaveAttribute('type', 'file');
@@ -212,5 +213,138 @@ describe('FormularioSubida', () => {
 
     await waitFor(() => expect(screen.queryByText('posiciones importadas')).toBeNull());
     expect(screen.getByText('otra.xlsx')).toBeInTheDocument();
+  });
+
+  // --- Arrastrar y soltar y confirmación de sustitución (fe-01-watchlist, W2 y W3) ---------
+
+  function soltar(zona: HTMLElement, ...ficheros: File[]) {
+    fireEvent.drop(zona, { dataTransfer: { files: ficheros } });
+  }
+
+  const zona = () => screen.getByRole('form', { name: 'Zona de carga' });
+
+  it('importacion-cartera::Carga del fichero en pantalla::Carga correcta', async () => {
+    let terminar: (r: Response) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>((resolver) => (terminar = resolver))),
+    );
+    montar();
+
+    soltar(zona(), fichero());
+
+    expect(await screen.findByText('Analizando cartera.xlsx…')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Importando' })).toBeInTheDocument();
+    terminar(
+      new Response(JSON.stringify({ posiciones_importadas: 3, abiertas: 2, cerradas: 1 }), {
+        status: 201,
+      }),
+    );
+    expect(await screen.findByText('posiciones importadas')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+  });
+
+  it('importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Extensión no admitida', () => {
+    const simulado = responder(201, {});
+    montar();
+
+    soltar(zona(), fichero('cartera.csv'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Solo se admiten ficheros .xlsx');
+    expect(simulado).not.toHaveBeenCalled();
+  });
+
+  it('importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Fichero de más de 5 MB', () => {
+    const simulado = responder(201, {});
+    montar();
+
+    soltar(zona(), fichero('cartera.xlsx', 6 * MIB));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'El fichero supera el tamaño máximo de 5 MB',
+    );
+    expect(simulado).not.toHaveBeenCalled();
+  });
+
+  it('importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Rechazo del servidor tras la comprobación en pantalla', async () => {
+    responder(
+      415,
+      { title: 'Tipo no admitido', detail: 'no se admiten ficheros con macros' },
+      PROBLEMA,
+    );
+    montar();
+
+    soltar(zona(), fichero());
+
+    expect(await screen.findByText(/no se admiten ficheros con macros/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('al soltar varios ficheros toma solo el primero', async () => {
+    const simulado = responder(201, { posiciones_importadas: 1, abiertas: 1, cerradas: 0 });
+    montar();
+
+    soltar(zona(), fichero('primero.xlsx'), fichero('segundo.xlsx'));
+
+    await screen.findByText('posición importada');
+    const cuerpo = (simulado.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData;
+    expect((cuerpo.get('fichero') as File).name).toBe('primero.xlsx');
+  });
+
+  it('importacion-cartera::Carga del fichero en pantalla::Confirmación de sustitución', async () => {
+    const simulado = responder(201, { posiciones_importadas: 2, abiertas: 1, cerradas: 1 });
+    const { usuario, control, importar } = montar(true);
+    await usuario.upload(control, fichero());
+
+    await usuario.click(importar);
+
+    const dialogo = screen.getByRole('dialog');
+    expect(within(dialogo).getByText(/La cartera actual será sustituida/)).toBeInTheDocument();
+    expect(simulado).not.toHaveBeenCalled();
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect(simulado).not.toHaveBeenCalled();
+
+    await usuario.click(importar);
+    await usuario.keyboard('{Escape}');
+    expect(simulado).not.toHaveBeenCalled();
+
+    await usuario.click(importar);
+    await usuario.click(screen.getByRole('button', { name: 'Sustituir' }));
+    await waitFor(() => expect(simulado).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('posiciones importadas')).toBeInTheDocument();
+  });
+
+  it('sin cartera, Importar envía sin pedir confirmación', async () => {
+    const simulado = responder(201, { posiciones_importadas: 1, abiertas: 1, cerradas: 0 });
+    const { usuario, control, importar } = montar(false);
+    await usuario.upload(control, fichero());
+
+    await usuario.click(importar);
+
+    await waitFor(() => expect(simulado).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('con cartera, soltar un fichero también pide confirmación', () => {
+    const simulado = responder(201, {});
+    montar(true);
+
+    soltar(zona(), fichero());
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(simulado).not.toHaveBeenCalled();
+  });
+
+  it('mientras no se sabe si hay cartera, Importar queda deshabilitado y soltar no envía', async () => {
+    const simulado = responder(201, {});
+    const usuario = userEvent.setup({ applyAccept: false });
+    renderConConsultas(<ZonaCarga hayCartera={false} esperandoCartera />);
+
+    await usuario.upload(screen.getByLabelText('Seleccionar fichero'), fichero());
+    soltar(zona(), fichero());
+
+    expect(screen.getByRole('button', { name: 'Importar' })).toBeDisabled();
+    expect(simulado).not.toHaveBeenCalled();
   });
 });

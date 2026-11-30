@@ -1,25 +1,21 @@
-import { type ChangeEvent, type FormEvent, useId, useState } from 'react';
+import { type ChangeEvent, type DragEvent, type FormEvent, useId, useState } from 'react';
 
 import type { ErrorDeFila, Problema } from '../../shared/api/problema';
-import { importarCartera, type Recuentos } from './api';
 import { comprobarFichero } from './comprobarFichero';
+import { useImportar } from './consultas';
+import { DialogoSustitucion } from './DialogoSustitucion';
 import { entero, plural, tamanoLegible } from './formato';
-import './FormularioSubida.css';
+import './ZonaCarga.css';
 
 /**
- * Formulario mínimo de subida de la cartera (be-01b-importacion, design I10-I13).
+ * Zona de carga de la cartera (be-01b-importacion, design I10-I13; fe-01-watchlist, W1-W3).
  *
- * Todo lo que llega de la API o del fichero se pinta como texto de React, nunca como HTML.
- * Arrastrar y soltar, la Watchlist y la confirmación de sustitución llegan con FE-01.
+ * El fichero se elige con el explorador y se envía con "Importar", o se arrastra y se envía
+ * al soltarlo. Si ya hay cartera, se pide confirmación antes de sustituirla. Todo lo que
+ * llega de la API o del fichero se pinta como texto de React, nunca como HTML.
  */
 
 const TIPOS_ACEPTADOS = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-type Estado =
-  | { fase: 'inicial' }
-  | { fase: 'enviando' }
-  | { fase: 'importada'; recuentos: Recuentos }
-  | { fase: 'rechazada'; problema: Problema };
 
 const FORMATO: readonly (readonly [string, string, string])[] = [
   ['Ticker', 'Sí', 'Texto, p. ej. AAPL o BRK.B'],
@@ -119,35 +115,73 @@ function TablaErrores({ errores }: { errores: ErrorDeFila[] }) {
   );
 }
 
-export function FormularioSubida() {
+export function ZonaCarga({
+  hayCartera,
+  esperandoCartera = false,
+}: {
+  hayCartera: boolean;
+  /** Mientras no se sabe si hay cartera no se envía nada: no se podría pedir confirmación. */
+  esperandoCartera?: boolean;
+}) {
   const idControl = useId();
   const [fichero, setFichero] = useState<File | null>(null);
   const [motivoLocal, setMotivoLocal] = useState<string | null>(null);
-  const [estado, setEstado] = useState<Estado>({ fase: 'inicial' });
+  const [confirmando, setConfirmando] = useState(false);
+  const [arrastrando, setArrastrando] = useState(false);
+  const importar = useImportar();
 
-  const enviando = estado.fase === 'enviando';
+  const enviando = importar.isPending;
+  const bloqueada = enviando || esperandoCartera;
+  const resultado = importar.data;
   const erroresDeFila =
-    estado.fase === 'rechazada' && estado.problema.errores.length > 0
-      ? estado.problema.errores
+    resultado?.tipo === 'rechazada' && resultado.problema.errores.length > 0
+      ? resultado.problema.errores
       : null;
 
-  function alElegir(evento: ChangeEvent<HTMLInputElement>) {
-    const elegido = evento.target.files?.[0] ?? null;
+  /** Toma el fichero y devuelve si ha pasado la comprobación en pantalla. */
+  function elegir(elegido: File | null): boolean {
+    const motivo = elegido ? comprobarFichero(elegido) : null;
     setFichero(elegido);
-    setMotivoLocal(elegido ? comprobarFichero(elegido) : null);
-    setEstado({ fase: 'inicial' });
+    setMotivoLocal(motivo);
+    importar.reset();
+    return elegido !== null && motivo === null;
   }
 
-  async function alEnviar(evento: FormEvent<HTMLFormElement>) {
+  function solicitarEnvio(elegido: File) {
+    if (hayCartera) {
+      setConfirmando(true);
+    } else {
+      importar.mutate(elegido);
+    }
+  }
+
+  function confirmar() {
+    setConfirmando(false);
+    if (fichero) importar.mutate(fichero);
+  }
+
+  function alElegir(evento: ChangeEvent<HTMLInputElement>) {
+    elegir(evento.target.files?.[0] ?? null);
+  }
+
+  function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (!fichero || motivoLocal || enviando) return;
-    setEstado({ fase: 'enviando' });
-    const resultado = await importarCartera(fichero);
-    setEstado(
-      resultado.tipo === 'importada'
-        ? { fase: 'importada', recuentos: resultado.recuentos }
-        : { fase: 'rechazada', problema: resultado.problema },
-    );
+    if (!fichero || motivoLocal || bloqueada) return;
+    solicitarEnvio(fichero);
+  }
+
+  function alArrastrar(evento: DragEvent<HTMLElement>) {
+    evento.preventDefault();
+    if (!bloqueada) setArrastrando(true);
+  }
+
+  function alSoltar(evento: DragEvent<HTMLElement>) {
+    evento.preventDefault();
+    setArrastrando(false);
+    if (bloqueada) return;
+    // Solo se toma el primer fichero (design W2).
+    const soltado = evento.dataTransfer.files[0] ?? null;
+    if (soltado && elegir(soltado)) solicitarEnvio(soltado);
   }
 
   return (
@@ -159,7 +193,16 @@ export function FormularioSubida() {
           cartera anterior.
         </p>
 
-        <form className="subida__formulario" onSubmit={alEnviar} noValidate>
+        <form
+          className={`subida__formulario zona${arrastrando ? ' zona--activa' : ''}`}
+          onSubmit={alEnviar}
+          onDragOver={alArrastrar}
+          onDragLeave={() => setArrastrando(false)}
+          onDrop={alSoltar}
+          noValidate
+          aria-label="Zona de carga"
+        >
+          <p className="zona__pista">Arrastra aquí el fichero .xlsx o elígelo en tu equipo.</p>
           <div className="subida__controles">
             <span className="subida__selector">
               <input
@@ -179,7 +222,7 @@ export function FormularioSubida() {
             <button
               type="submit"
               className="boton boton--principal"
-              disabled={!fichero || motivoLocal !== null || enviando}
+              disabled={!fichero || motivoLocal !== null || bloqueada}
             >
               {enviando ? 'Importando…' : 'Importar'}
             </button>
@@ -203,36 +246,45 @@ export function FormularioSubida() {
         </form>
 
         <div className="subida__resultado" aria-live="polite">
-          {estado.fase === 'enviando' && fichero && (
-            <p className="subida__enviando">Analizando {fichero.name}…</p>
+          {enviando && fichero && (
+            <p className="subida__enviando" role="status">
+              <progress className="subida__progreso" aria-label="Importando" />
+              Analizando {fichero.name}…
+            </p>
           )}
-          {estado.fase === 'importada' && (
+          {resultado?.tipo === 'importada' && (
             <>
               <p className="titular">
                 <span className="titular__cifra">
-                  {entero(estado.recuentos.posiciones)}
+                  {entero(resultado.recuentos.posiciones)}
                 </span>
-                {estado.recuentos.posiciones === 1 ? 'posición importada' : 'posiciones importadas'}
+                {resultado.recuentos.posiciones === 1 ? 'posición importada' : 'posiciones importadas'}
               </p>
               <p className="subida__pie">
-                {plural(estado.recuentos.abiertas, 'abierta', 'abiertas')} y{' '}
-                {plural(estado.recuentos.cerradas, 'cerrada', 'cerradas')}. La cartera anterior se
+                {plural(resultado.recuentos.abiertas, 'abierta', 'abiertas')} y{' '}
+                {plural(resultado.recuentos.cerradas, 'cerrada', 'cerradas')}. La cartera anterior se
                 ha sustituido.
               </p>
             </>
           )}
-          {estado.fase === 'rechazada' && (
+          {resultado?.tipo === 'rechazada' && (
             <>
               <p className="aviso-error">
                 <IconoAviso />
-                <span>{mensajeDeRechazo(estado.problema)}</span>
+                <span>{mensajeDeRechazo(resultado.problema)}</span>
               </p>
-              {estado.problema.incidencia && (
-                <p className="subida__pie">Incidencia {estado.problema.incidencia}</p>
+              {resultado.problema.incidencia && (
+                <p className="subida__pie">Incidencia {resultado.problema.incidencia}</p>
               )}
             </>
           )}
         </div>
+        <DialogoSustitucion
+          abierto={confirmando}
+          nombreFichero={fichero?.name ?? ''}
+          onConfirmar={confirmar}
+          onCancelar={() => setConfirmando(false)}
+        />
       </section>
 
       <section className="subida__columna" aria-labelledby={`${idControl}-columna`}>

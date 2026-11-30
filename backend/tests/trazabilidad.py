@@ -6,9 +6,12 @@ un escenario inexistente.
 
 Uso, desde ``backend/``::
 
-    uv run python tests/trazabilidad.py [--vitest FICHERO] [--pendientes FICHERO]
+    uv run python tests/trazabilidad.py [--vitest FICHERO] [--playwright FICHERO] \
+        [--pendientes FICHERO]
 
 ``--vitest`` es el JSON de ``npx vitest list --json=FICHERO``; el CI siempre lo pasa.
+``--playwright`` es el de ``npx playwright test --list --reporter=json`` (no abre el
+navegador); el CI también lo pasa (fe-01-watchlist, design W8).
 """
 
 from __future__ import annotations
@@ -300,6 +303,35 @@ def extraer_citas_vitest(datos: Any) -> tuple[Citas, list[str]]:
     return citas, errores
 
 
+def _specs_de_playwright(suite: Any) -> Iterator[dict[str, Any]]:
+    if not isinstance(suite, dict):
+        return
+    for spec in suite.get("specs", []):
+        if isinstance(spec, dict):
+            yield spec
+    for hija in suite.get("suites", []):
+        yield from _specs_de_playwright(hija)
+
+
+def extraer_citas_playwright(datos: Any) -> tuple[Citas, list[str]]:
+    """Citas al principio del título de cada test de ``playwright test --list --reporter=json``."""
+    citas: Citas = defaultdict(list)
+    if not isinstance(datos, dict) or not isinstance(datos.get("suites"), list):
+        return citas, ["el JSON de Playwright no tiene la lista 'suites'"]
+    errores: list[str] = []
+    for suite in datos["suites"]:
+        for spec in _specs_de_playwright(suite):
+            titulo = spec.get("title")
+            if not isinstance(titulo, str):
+                errores.append(f"test de Playwright sin 'title': {spec!r}")
+                continue
+            if SEPARADOR not in titulo:
+                continue
+            fichero = Path(str(spec.get("file", ""))).name
+            citas[titulo.split(SEPARADOR_DETALLE)[0].strip()].append(f"{fichero} > {titulo}")
+    return citas, errores
+
+
 def fusionar(*grupos: Citas) -> Citas:
     total: Citas = defaultdict(list)
     for grupo in grupos:
@@ -416,6 +448,11 @@ def formatear(resultado: Resultado) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--vitest", type=Path, help="JSON de 'npx vitest list --json=FICHERO'")
+    parser.add_argument(
+        "--playwright",
+        type=Path,
+        help="JSON de 'npx playwright test --list --reporter=json'",
+    )
     parser.add_argument("--pendientes", type=Path, default=FICHERO_PENDIENTES)
     args = parser.parse_args(argv)
 
@@ -435,8 +472,23 @@ def main(argv: list[str] | None = None) -> int:
         datos = json.loads(args.vitest.read_text(encoding="utf-8"))
         citas_vitest, errores_vitest = extraer_citas_vitest(datos)
 
-    resultado = comprobar(escenarios, de_deltas, fusionar(citas_pytest, citas_vitest), pendientes)
-    resultado.informe.anadir_todos(6, errores_pendientes + errores_pytest + errores_vitest)
+    citas_playwright: Citas = {}
+    errores_playwright: list[str] = []
+    if args.playwright is None:
+        print(
+            "Aviso: sin --playwright no se leen los E2E; "
+            "los escenarios que solo prueba Playwright saldrán como sin test.",
+            file=sys.stderr,
+        )
+    else:
+        datos_e2e = json.loads(args.playwright.read_text(encoding="utf-8"))
+        citas_playwright, errores_playwright = extraer_citas_playwright(datos_e2e)
+
+    citas = fusionar(citas_pytest, citas_vitest, citas_playwright)
+    resultado = comprobar(escenarios, de_deltas, citas, pendientes)
+    resultado.informe.anadir_todos(
+        6, errores_pendientes + errores_pytest + errores_vitest + errores_playwright
+    )
     resultado.informe.anadir_todos(7, errores_specs + errores_deltas)
     print(formatear(resultado))
     return 0 if resultado.informe.correcto else 1

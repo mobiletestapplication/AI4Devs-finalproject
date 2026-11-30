@@ -1,4 +1,11 @@
-import { CAMPO_FICHERO, importarCartera, RUTA_IMPORTACION } from './api';
+import { ErrorApi } from '../../shared/api/cliente';
+import {
+  CAMPO_FICHERO,
+  importarCartera,
+  obtenerPosiciones,
+  RUTA_IMPORTACION,
+  RUTA_POSICIONES,
+} from './api';
 
 const PROBLEMA = { 'content-type': 'application/problem+json' };
 
@@ -110,5 +117,41 @@ describe('importarCartera', () => {
     const resultado = await importarCartera(fichero());
 
     expect(resultado.tipo === 'rechazada' && resultado.problema.status).toBe(0);
+  });
+});
+
+describe('obtenerPosiciones', () => {
+  const posicion = {
+    ticker: 'AAPL',
+    estado: 'abierta',
+    cantidad: 10,
+    fecha_compra: '2024-01-02',
+    precio_compra: 100,
+    fecha_venta: null,
+    precio_venta: null,
+    precio_referencia: 120,
+    fecha_referencia: '2025-03-07',
+    dias_tenencia: 430,
+    rendimiento_usd: 200,
+    rendimiento_pct: 20,
+    plusvalia: 'Long-Term',
+    motivo: null,
+  };
+
+  it('devuelve las posiciones del 200 con un GET', async () => {
+    const simulado = simularFetch(respuesta(200, [posicion]));
+
+    expect(await obtenerPosiciones()).toEqual([posicion]);
+    const [url] = simulado.mock.calls[0] as unknown as [string];
+    expect(url).toBe(RUTA_POSICIONES);
+  });
+
+  it('un error lanza ErrorApi con el problema', async () => {
+    simularFetch(respuesta(503, { title: 'Servicio no disponible', reintentar_en: 60 }, PROBLEMA));
+
+    const error = await obtenerPosiciones().catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ErrorApi);
+    expect((error as ErrorApi).problema).toMatchObject({ status: 503, reintentarEn: 60 });
   });
 });

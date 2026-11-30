@@ -9,23 +9,6 @@
 # Formatos: "capability::Requirement::Scenario", "capability::Requirement::*" y
 # "capability::*".
 
-# --- Entrega 2: flujo principal ------------------------------------------------------
-
-[FE-01]
-escenarios = [
-  # Explícitos y no "::*": el escenario "Selección con el explorador de archivos" ya tiene test
-  # (be-01b-importacion).
-  "importacion-cartera::Carga del fichero en pantalla::Pantalla sin cartera",
-  "importacion-cartera::Carga del fichero en pantalla::Carga correcta",
-  "importacion-cartera::Carga del fichero en pantalla::Carga con errores",
-  "importacion-cartera::Carga del fichero en pantalla::Confirmación de sustitución",
-  "importacion-cartera::Tabla Watchlist::*",
-  # Comprobación en pantalla antes de enviar (sec-01-seguridad-api).
-  "importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Extensión no admitida",
-  "importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Fichero de más de 5 MB",
-  "importacion-cartera::Comprobación del fichero en pantalla antes de enviarlo::Rechazo del servidor tras la comprobación en pantalla",
-]
-
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
 [BE-03]

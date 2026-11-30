@@ -10,6 +10,7 @@ colors:
   filete: "#a8876f"
   filete-fino: "#cfac95"
   baja: "#9c2a1d"
+  sube: "#1d6b3a"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"
@@ -172,7 +173,7 @@ Una paleta de papel y tinta con un único acento funcional: el rojo de la baja.
 - **Filete fino** (filete-fino): separación entre filas de tabla y sobre la zona de resultado.
 
 ### Named Rules
-**La regla del rojo a la baja.** `baja` solo marca errores (mensaje de rechazo, motivo de fila, comprobación local del fichero). Nunca para decorar, enlazar ni enfatizar, y nunca como única señal: siempre acompaña a un texto explícito y, en los avisos, al icono de triángulo.
+**La regla del rojo a la baja.** `baja` solo marca errores (mensaje de rechazo, motivo de fila, comprobación local del fichero) y, desde la Watchlist, el rendimiento negativo; `sube` (verde) marca solo el rendimiento positivo. Nunca para decorar, enlazar ni enfatizar, y nunca como única señal: siempre acompaña a un texto explícito (el signo `+` o `−` en los rendimientos) y, en los avisos, al icono de triángulo.
 
 **La regla del papel sin blanco.** No hay `#fff` en el sistema. La superficie más clara es `papel-claro` y solo vive en controles; las secciones se asientan directamente sobre el papel.
 
@@ -266,7 +267,7 @@ El resultado correcto: número en Display, etiqueta en Headline-result y pie en 
 - **Do** mantener el aviso legal visible bajo la cabecera en todas las pantallas.
 
 ### Don't:
-- **Don't** usar `baja` (el rojo) para nada que no sea un error.
+- **Don't** usar `baja` (el rojo) para nada que no sea un error o un rendimiento negativo, ni `sube` (el verde) para nada que no sea un rendimiento positivo.
 - **Don't** usar estilos en línea (`style=`), fuentes, scripts ni imágenes de otro origen.
 - **Don't** usar la serif en datos, tablas, botones o avisos, ni en redonda por debajo de 600.
 - **Don't** introducir tarjetas, sombras, fondos de sección, radios mayores de 2px ni blanco puro.

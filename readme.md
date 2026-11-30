@@ -101,7 +101,13 @@ Cada funcionalidad tiene su especificación viva en `openspec/specs/<capability>
 
 Dashboard de una sola página con secciones (wireframes a generar en la Entrega 2):
 
-**Mundo visual.** "Páginas salmón" de la prensa económica, elegido en una ronda de diseño con impeccable: papel salmón, tinta casi negra, rojo solo para errores, serif de prensa autoalojada (Source Serif 4) en la marca, títulos y cifras titulares, y la sans del sistema con cifras tabulares en datos y controles; sin estilos en línea ni recursos externos por la CSP de nginx. El sistema de diseño está en [DESIGN.md](DESIGN.md) y el contexto de producto que lo guía en [PRODUCT.md](PRODUCT.md). Hoy está construido el formulario de subida (be-01b); el resto de secciones lo hereda.
+**Mundo visual.** "Páginas salmón" de la prensa económica, elegido en una ronda de diseño con impeccable: papel salmón, tinta casi negra, rojo solo para errores, serif de prensa autoalojada (Source Serif 4) en la marca, títulos y cifras titulares, y la sans del sistema con cifras tabulares en datos y controles; sin estilos en línea ni recursos externos por la CSP de nginx. El sistema de diseño está en [DESIGN.md](DESIGN.md) y el contexto de producto que lo guía en [PRODUCT.md](PRODUCT.md). Hoy están construidas la carga del fichero y la Watchlist (be-01b y fe-01); el resto de secciones las hereda. En la Watchlist, el verde (`sube`) marca solo el rendimiento positivo y el rojo (`baja`) los errores y el rendimiento negativo, siempre con el signo `+` o `−`.
+
+![Pantalla sin cartera](docs/capturas/cartera-vacia.png)
+![Pantalla con cartera y Watchlist](docs/capturas/cartera-cartera.png)
+![Carga con errores: la Watchlist sigue con la cartera anterior](docs/capturas/cartera-errores.png)
+
+*Capturas de la pila de los E2E (proveedor de ficheros y fecha fija 2026-11-27); los precios son sintéticos.*
 
 1. **Carga y Watchlist (F1)** — sin cartera, mensaje de bienvenida y control para seleccionar o arrastrar el `.xlsx`, con el enlace "Descargar cartera de ejemplo" (también junto al control de carga). Sobre la Watchlist, cabecera de resumen con valor actual, capital invertido y P&L no realizado (también en %) y realizado, en verde con `+` o rojo con `−`; desplegable "Resultado realizado por año" con ganancias, pérdidas y neto para Short-Term y Long-Term; "Datos de mercado a" con la fecha y hora, visible en todas las secciones y resaltada con "Datos desactualizados" si tiene más de 5 días; la cabecera se recalcula tras importar sin recargar. El botón "Seleccionar fichero" abre el explorador de archivos del equipo limitado a `.xlsx` y la pantalla muestra el nombre y el tamaño del fichero elegido antes de "Importar". Antes de enviar, la pantalla comprueba que el fichero es `.xlsx` y no supera 5 MB y, si no, muestra el motivo sin enviarlo (el servidor sigue validando el contenido). Con cartera, aviso de sustitución antes de importar otro fichero, que solo se importa si se confirma. Durante la carga, indicador de progreso y después mensaje de éxito con el número de posiciones importadas. Si hay errores de validación, lista con número de fila y motivo, y la Watchlist sigue mostrando la cartera anterior. Tabla ordenable por cualquier columna y filtrable (abiertas / cerradas / todas): Ticker, Estado, Cantidad, Precio de compra, Precio de referencia, Rendimiento USD, Rendimiento %, Plusvalía (etiqueta `Short-Term`/`Long-Term`). Rendimientos en verde con `+` o en rojo con `−`; `—` con el motivo al pasar el cursor si no hay cotización.
 2. **Rentabilidad (F2)** — TWR acumulada y anualizada (o "No aplicable (periodo inferior a un año)") en porcentaje con dos decimales, con las fechas de inicio y fin y una ayuda sobre qué mide la TWR; junto a la TWR de la cartera, la del índice ("SPY: 10,00 %") y la diferencia ("+11,00 pp" en verde o con `−` en rojo); gráfico de líneas con la curva base 100 de la cartera y la del índice; selector Mensual/Semanal con gráfico de barras (verde/rojo, marca en periodos parciales) y tabla con las columnas del índice y de la diferencia. Si no hay datos del índice, "Índice de referencia no disponible" en lugar de sus valores. Tras importar una nueva cartera, el panel se recalcula sin recargar la página.
@@ -336,14 +342,14 @@ Contrato del puerto `ProveedorPrecios`:
 |   |   |   +-- precios/yfinance.py, ficheros.py   # traducción de símbolos en precios/__init__.py
 |   |   |   +-- indicadores/talib.py
 |   |   |   +-- llm/cliente_llm.py         # S1 (opcional)
-|   |   |   +-- reloj.py
+|   |   |   +-- reloj.py                   # RelojNuevaYork y RelojFijo (FECHA_ACTUAL_FIJA)
 |   |   +-- infrastructure/     # persistencia y configuración
 |   |   |   +-- config.py       #   ajustes por entorno (BENCHMARK_TICKER, proveedor, BD)
 |   |   |   +-- db/             #   session.py, modelos ORM, repositorio_cartera.py, cache_precios.py
 |   |   +-- recursos/           # ficheros incluidos en la imagen
 |   |   |   +-- cartera-ejemplo.xlsx   # GET /api/cartera/ejemplo, seed y tests
 |   |   |   +-- precios-demo/          # CSV del proveedor de ficheros (demo sin conexión)
-|   |   +-- scripts/seed.py, generar_precios_demo.py   # CSV de demo anclados al XLSX
+|   |   +-- scripts/seed.py, generar_precios_demo.py, exportar_openapi.py   # CSV de demo anclados al XLSX; OpenAPI para los tipos del frontend
 |   +-- tests/
 |       +-- unit/               # dominio con los ejemplos numéricos de las specs; reloj fijo
 |       +-- contract/           # adaptadores de precios e indicadores (TA-Lib frente a StockCharts)
@@ -353,12 +359,12 @@ Contrato del puerto `ProveedorPrecios`:
 |   +-- src/
 |   |   +-- app/                # router, proveedores (TanStack Query), estrategia seleccionada
 |   |   +-- features/           # cartera/, rentabilidad/, estrategias/, backtesting/, recomendaciones/
-|   |   |                       #   cartera/: FormularioSubida.tsx (+ .css), api.ts, comprobarFichero.ts, formato.ts
+|   |   |                       #   cartera/: PantallaCartera, ZonaCarga y DialogoSustitucion (carga, arrastrar y confirmar), WatchlistTable (TanStack Table), consultas.ts (TanStack Query), api.ts, comprobarFichero.ts, formato.ts
 |   |   |                       #   cada una con api.ts, componentes y hooks propios
 |   |   +-- shared/
-|   |       +-- api/            # cliente HTTP y tipos generados desde el OpenAPI (openapi-typescript); hoy problema.ts lee los errores problem+json
+|   |       +-- api/            # cliente HTTP y tipos generados desde el OpenAPI (openapi-typescript); cliente.ts (fetch y errores), problema.ts (lee los errores problem+json) y esquema.ts + openapi.json generados con `npm run tipos`
 |   |       +-- ui/             # avisos legales, etiquetas de color, formato de USD y %; base.css (tokens) y fuentes/ autoalojadas
-|   +-- e2e/                    # Playwright
+|   +-- e2e/                    # Playwright (watchlist.spec.ts; preparar.ts genera los XLSX y vacía la BD); playwright.config.ts
 |   +-- Dockerfile  nginx.conf  # imagen web: build de Vite + nginx sin privilegios (proxy /api, CSP)
 |   +-- eslint.config.js        # fronteras entre features (import/no-restricted-paths)
 +-- docs/                       # wireframes y capturas
@@ -367,7 +373,7 @@ Contrato del puerto `ProveedorPrecios`:
 |   +-- specs/<capability>/spec.md   # verdad vigente
 |   +-- changes/<change>/       # proposal, specs (deltas), design, tasks
 |       +-- archive/            # changes aplicados; su design.md hace de ADR
-+-- compose.yaml  compose.override.yaml  .env.example  .gitignore  .gitleaksignore
++-- compose.yaml  compose.override.yaml  compose.e2e.yaml  .env.example  .gitignore  .gitleaksignore
 +-- datos-locales/              # XLSX de prueba manual; ignorado por git, nunca se versiona
 +-- CLAUDE.md  readme.md  prompts.md
 ```
@@ -453,14 +459,14 @@ flowchart LR
 | Job | Qué ejecuta |
 |---|---|
 | `openspec` | `openspec validate --changes --strict` y validación de las specs vivas |
-| `backend-calidad` | `uv sync --frozen`, `uv run ruff check`, `uv run mypy`, `uv run lint-imports` (import-linter) y el script de trazabilidad escenario → test (`backend/tests/trazabilidad.py`, sección 2.6), que recibe la lista de tests del frontend de `npx vitest list --json` |
+| `backend-calidad` | `uv sync --frozen`, `uv run ruff check`, `uv run mypy`, `uv run lint-imports` (import-linter) y el script de trazabilidad escenario → test (`backend/tests/trazabilidad.py`, sección 2.6), que recibe la lista de tests del frontend de `npx vitest list --json` y la de los E2E de `npx playwright test --list --reporter=json` |
 | `backend-tests` | `uv run pytest`: unit, contract (proveedor de ficheros y TA-Lib) e integración con Testcontainers; cobertura de líneas ≥ 95 % en `domain/` y ≥ 85 % en el resto; sin tests marcados `red`; incluye el test que importa `app/recursos/cartera-ejemplo.xlsx` y espera `201`, de modo que un cambio en las reglas de validación que rompa el ejemplo falla en CI |
-| `frontend` | eslint, `tsc`, vitest, build y comprobación de que los tipos generados desde el OpenAPI están al día |
+| `frontend` | eslint, `tsc`, vitest, build y comprobación de que los tipos generados desde el OpenAPI están al día (exporta el OpenAPI con `uv`, ejecuta `npm run tipos` y falla con `git diff --exit-code`) |
 | `seguridad` | pip-audit (sobre `uv export`), `npm audit --audit-level=high`, gitleaks, bandit |
-| `e2e` | compose de tests con `PROVEEDOR_PRECIOS=ficheros` y `FECHA_ACTUAL_FIJA` (variable que solo existe en ese compose), y Playwright; depende de los tres jobs de código |
+| `e2e` | `compose.e2e.yaml` con `PROVEEDOR_PRECIOS=ficheros` y `FECHA_ACTUAL_FIJA` (variable que solo existe en ese compose), y Playwright con Chromium; depende de los tres jobs de código y sube traza, vídeo y capturas si falla |
 | `release` | solo con etiquetas `v*` y todo lo anterior en verde |
 
-Desde OPS-01 se ejecutan `openspec`, `backend-calidad`, `backend-tests`, `frontend` y `seguridad`; el script de trazabilidad se añadió con la parte 1 de QA-01 y `e2e` llega con la parte 2 (junto a FE-01), la comprobación de los tipos generados desde el OpenAPI con FE-01 y `release` con REL-01. gitleaks usa `.gitleaksignore` para las excepciones revisadas a mano. Un fallo de cualquier job bloquea el merge. **Testcontainers**, en lugar de un servicio de Actions, para que los tests de integración se ejecuten igual en local y en CI; **E2E con el proveedor de ficheros** para que no dependa de Yahoo ni falle de forma intermitente.
+Desde OPS-01 se ejecutan `openspec`, `backend-calidad`, `backend-tests`, `frontend` y `seguridad`; el script de trazabilidad se añadió con la parte 1 de QA-01 y `e2e` y la comprobación de los tipos generados desde el OpenAPI llegaron con FE-01 (parte 2 de QA-01) y `release` llega con REL-01. gitleaks usa `.gitleaksignore` para las excepciones revisadas a mano. Un fallo de cualquier job bloquea el merge. **Testcontainers**, en lugar de un servicio de Actions, para que los tests de integración se ejecuten igual en local y en CI; **E2E con el proveedor de ficheros** para que no dependa de Yahoo ni falle de forma intermitente.
 
 **Publicación de imágenes:** el job `release` construye `api` y `web` con buildx para `linux/amd64` y `linux/arm64` y las publica en `ghcr.io/<owner>/traide-api` y `ghcr.io/<owner>/traide-web` con la versión y el SHA del commit, usando el `GITHUB_TOKEN` con `packages: write`. Los paquetes son públicos para que quien evalúe los descargue sin iniciar sesión. Cada servicio de `compose.yaml` declara `image:` y `build:`: `pull` usa lo publicado y `up --build` compila en local.
 
@@ -559,12 +565,12 @@ Estrategia planificada (no requerida en la Entrega 1; los tests se escriben a pa
 - en pytest, `@pytest.mark.escenario("importacion-cartera::Clasificación de la plusvalía::Compra un 29 de febrero")`;
 - en Vitest y Playwright, el mismo identificador al principio del título del test.
 
-El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py --vitest <json>`) lee `openspec/specs/**/spec.md` y la lista de tests recogidos (`pytest --collect-only` en el mismo proceso, `npx vitest list --json` y, desde la parte 2 de QA-01, el informe de Playwright), y **falla si un escenario no tiene test o si un test cita un escenario inexistente**. Exige al menos un test por escenario, porque los escenarios HTTP con cálculo se prueban en dos niveles. Se ejecuta en el job `backend-calidad` del CI. Al aplicar un change se añaden los tests de sus deltas (los escenarios `ADDED` y `MODIFIED` de los changes activos ya se pueden citar); al archivarlo, el script los exige. Si se renombra un escenario, el script indica el más parecido y el test se renombra en el mismo change.
+El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py --vitest <json> --playwright <json>`) lee `openspec/specs/**/spec.md` y la lista de tests recogidos (`pytest --collect-only` en el mismo proceso, `npx vitest list --json` y, desde la parte 2 de QA-01, el informe de Playwright), y **falla si un escenario no tiene test o si un test cita un escenario inexistente**. Exige al menos un test por escenario, porque los escenarios HTTP con cálculo se prueban en dos niveles. Se ejecuta en el job `backend-calidad` del CI. Al aplicar un change se añaden los tests de sus deltas (los escenarios `ADDED` y `MODIFIED` de los changes activos ya se pueden citar); al archivarlo, el script los exige. Si se renombra un escenario, el script indica el más parecido y el test se renombra en el mismo change.
 
 **Escenarios pendientes.** Mientras las specs vayan por delante del código, `backend/tests/escenarios_pendientes.toml` lista los escenarios sin test agrupados por el ticket que los cubrirá (`[BE-01b]`, `[FE-01]`…), con identificadores exactos o patrones `capability::Requirement::*` y `capability::*`. El script también falla si un escenario pendiente ya tiene test, si una entrada no coincide con ningún escenario o si un escenario está en dos tickets. Cada ticket quita sus escenarios de la lista en el mismo commit en que añade los tests; si solo cubre parte de un patrón, lo sustituye por los escenarios que siguen pendientes. Al cerrar la Entrega 2 solo quedan los de la Entrega 3 (BE-08, FE-06, FE-02, BE-06 y FE-05).
 
 **Determinismo:**
-- **Reloj:** el puerto `Reloj` va fijo en unitarios e integración. En E2E, la variable `FECHA_ACTUAL_FIJA` solo existe en el compose de tests; el adaptador del reloj la ignora fuera de ese entorno y la API no arranca si aparece en el modo demo.
+- **Reloj:** el puerto `Reloj` va fijo en unitarios e integración. En E2E, la variable `FECHA_ACTUAL_FIJA` solo existe en el compose de tests; sin ella el reloj es el de Nueva York, y con ella es esa fecha a las 17:00 (sesión cerrada). Una fecha mal formada impide arrancar la API. Ni `compose.yaml` ni `.env.example` la mencionan.
 - **Precios:** proveedor de ficheros CSV en integración y E2E. Para los errores, un proveedor *fake* con los modos `normal`, `caido` y `ticker_sin_datos`, que cuenta las llamadas para probar la caché.
 - **Tolerancias:** rentabilidades e indicadores con `pytest.approx(abs=1e-9)` (TA-Lib frente a referencias, 1e-6); importes `Decimal` comparados de forma exacta.
 - **Aislamiento de la BD:** un contenedor por sesión de pytest, migrado con `alembic upgrade head`, y cada test en una transacción que se revierte.
@@ -609,7 +615,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - `GET /api/recomendaciones` con `riesgo` 2 y `antiguedad_max` 5 → `200` con esos valores aplicados; `riesgo` 10 → `400`; `antiguedad_max` −1 → `400`;
 - sin datos del índice de referencia, `GET /api/cartera/rentabilidad/twr` responde `200` con la TWR de la cartera y el motivo "datos del índice de referencia no disponibles", y `POST /api/backtests` responde `200` con la línea base del índice no disponible; `POST /api/backtests` con la estrategia `buy-hold` → `404`.
 
-**Componente (Vitest + Testing Library)**, desde be-01b: el formulario de subida se prueba con `fetch` simulado y `user-event` (`upload` y teclado): selección con el explorador (`accept` limitado a `.xlsx`, nombre y tamaño del fichero, "Importar" habilitado), rechazo en pantalla de `.csv` y de 6 MB sin llamar a la API, "Importando…" durante el envío, recuentos del `201`, tabla del `422` con el número de fila (sin prefijo, para no confundirlo con la celda F4 de Excel) y la columna, y un marcado `<img onerror>` que se ve como texto sin crear ningún `img`, motivos del `413` y `415`, segundos del `429` y la incidencia de un `500`. Los escenarios de pantalla que terminan en "la Watchlist sigue mostrando la cartera anterior" se citan en FE-01.
+**Componente (Vitest + Testing Library)**, desde be-01b: el formulario de subida se prueba con `fetch` simulado y `user-event` (`upload` y teclado): selección con el explorador (`accept` limitado a `.xlsx`, nombre y tamaño del fichero, "Importar" habilitado), rechazo en pantalla de `.csv` y de 6 MB sin llamar a la API, "Importando…" durante el envío, recuentos del `201`, tabla del `422` con el número de fila (sin prefijo, para no confundirlo con la celda F4 de Excel) y la columna, y un marcado `<img onerror>` que se ve como texto sin crear ningún `img`, motivos del `413` y `415`, segundos del `429` y la incidencia de un `500`. Desde fe-01-watchlist se añaden: arrastrar y soltar (`drop` simulado), solo el primer fichero, confirmación de sustitución (`Cancelar`, `Escape` y `Sustituir`), "Importar" bloqueado mientras no se sabe si hay cartera, las consultas de TanStack Query (un `201` invalida `['cartera']` y un `422` no), el formato de USD y %, y la `WatchlistTable` (colores y signo, etiqueta ST/LT, `—` con el motivo en `title` y `aria-describedby`, ordenar, invertir, filtrar, `aria-sort`, flechas entre cabeceras y un ticker con marcado como texto).
 
 **E2E (Playwright)**, contra `docker compose` con `PROVEEDOR_PRECIOS=ficheros` y `FECHA_ACTUAL_FIJA`, un recorrido por historia de usuario:
 1. estado vacío;
@@ -622,6 +628,8 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 8. confirmación de sustitución.
 
 Traza, vídeo y capturas se guardan como artefactos del CI cuando falla.
+
+Desde fe-01-watchlist están automatizados los pasos 1, 2, 7 y 8, "Marcado en una celda" (sin ningún `alert`) y un recorrido solo con teclado (Tab, Enter y flechas en las cabeceras); el resto llega con sus tickets. En local: `POSTGRES_PASSWORD=e2e docker compose -p traide-e2e -f compose.yaml -f compose.e2e.yaml up -d --build --wait` (proyecto, BD sin volumen y puerto `127.0.0.1:8090` propios, sin tocar la pila de desarrollo) y `cd frontend && npx playwright install chromium && npm run e2e`. Antes de cada ejecución `preparar.ts` genera los XLSX con el generador de seguridad (`python -m tests.fixtures.e2e`), vacía la cartera y reinicia la API para vaciar su límite de 5 importaciones por minuto, que un recorrido completo agota.
 
 **Seguridad: fixtures maliciosos**, generados en memoria en tiempo de test por `backend/tests/fixtures/generar.py` (no se versionan binarios, que los antivirus del CI marcarían): un XLSX base escrito con openpyxl y variantes que reescriben su ZIP. La zip bomb se construye reescribiendo el índice para que unos 200 KB declaren 2 GB, que es lo que ve el validador sin descomprimir, y un test comprueba con `tracemalloc` que rechazarla usa menos de 100 MB. Los rechazos del contenedor (`413` y `415`) se prueban desde BE-01a; los que dependen del contenido de la hoja (`422`), con BE-01b. Cada rechazo deja la cartera anterior intacta:
 
@@ -1458,6 +1466,7 @@ Cada ticket añade solo su DoD específica.
 - **DoD específica:** el OpenAPI de `/api/cartera/importacion` documenta los casos de `422` con un ejemplo.
 
 **Ticket 3 — [FE-01] Carga del fichero y tabla Watchlist**
+- **Hecho en fe-01-watchlist** (con la parte 2 de QA-01): zona de carga con arrastrar y soltar, diálogo de sustitución, `PantallaCartera` con estado vacío, `WatchlistTable`, TanStack Query con la clave común `['cartera']`, tipos generados (`npm run tipos`) con su comprobación en CI, `FECHA_ACTUAL_FIJA`, `compose.e2e.yaml`, los E2E de Playwright y el job `e2e`. Se mantiene el reparto original de be-01b:
 - **Adelantado en be-01b-importacion:** el formulario mínimo de subida (botón "Seleccionar fichero" limitado a `.xlsx`, botón "Importar", comprobación en pantalla de `.xlsx` y 5 MB, y mensajes de `201`, `422`, `413`, `415` y `429` como texto) y los escenarios "Selección con el explorador de archivos" y "Marcado en una celda". FE-01 añade arrastrar y soltar, la Watchlist, la confirmación de sustitución, TanStack Query y los tipos generados.
 - **Tipo:** Frontend · **HU:** HU-1 · **Estimación:** 5 SP · **Depende de:** BE-01b, BE-07, SEC-01
 - **Descripción:** carga del XLSX con arrastrar y soltar y Watchlist de la cartera, en `features/cartera/`.

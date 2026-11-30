@@ -6,7 +6,7 @@ from fastapi import Depends, Request
 
 from app.adapters.precios.ficheros import ProveedorFicheros
 from app.adapters.precios.yfinance import ProveedorYfinance
-from app.adapters.reloj import RelojNuevaYork
+from app.adapters.reloj import RelojFijo, RelojNuevaYork
 from app.adapters.xlsx.lector_xlsx import LectorXlsx
 from app.application.mercado import ServicioMercado
 from app.application.puertos import LectorCartera, ProveedorPrecios, Reloj, RepositorioCartera
@@ -20,8 +20,16 @@ def obtener_lector() -> LectorCartera:
     return LectorXlsx()
 
 
-def obtener_reloj() -> Reloj:
+def crear_reloj(ajustes: Ajustes) -> Reloj:
+    """Reloj del sistema, o fijo con ``FECHA_ACTUAL_FIJA`` (design W7 de fe-01-watchlist)."""
+    if ajustes.fecha_actual_fija is not None:
+        return RelojFijo(ajustes.fecha_actual_fija)
     return RelojNuevaYork()
+
+
+def obtener_reloj(request: Request) -> Reloj:
+    reloj: Reloj = request.app.state.reloj
+    return reloj
 
 
 def obtener_repositorio(request: Request) -> RepositorioCartera:

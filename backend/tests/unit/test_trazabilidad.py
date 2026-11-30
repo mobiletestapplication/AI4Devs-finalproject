@@ -14,6 +14,7 @@ import pytest
 from tests.trazabilidad import (
     Pendiente,
     comprobar,
+    extraer_citas_playwright,
     extraer_citas_pytest,
     extraer_citas_vitest,
     formatear,
@@ -246,6 +247,40 @@ def test_citas_de_vitest() -> None:
 @pytest.mark.parametrize(("datos", "errores"), [({"no": "lista"}, 1), ([{"file": "x"}], 1)])
 def test_json_de_vitest_mal_formado(datos: Any, errores: int) -> None:
     assert len(extraer_citas_vitest(datos)[1]) == errores
+
+
+def test_citas_de_playwright_en_suites_anidadas() -> None:
+    datos = {
+        "suites": [
+            {
+                "title": "w.spec.ts",
+                "file": "w.spec.ts",
+                "specs": [
+                    {"title": "cap::Req::Esc", "file": "w.spec.ts"},
+                    {"title": "Teclado: sin cita", "file": "w.spec.ts"},
+                ],
+                "suites": [
+                    {"title": "grupo", "specs": [{"title": "cap::Req::Otro", "file": "w.spec.ts"}]}
+                ],
+            }
+        ]
+    }
+
+    citas, errores = extraer_citas_playwright(datos)
+
+    assert citas == {
+        "cap::Req::Esc": ["w.spec.ts > cap::Req::Esc"],
+        "cap::Req::Otro": ["w.spec.ts > cap::Req::Otro"],
+    }
+    assert errores == []
+
+
+@pytest.mark.parametrize(
+    ("datos", "errores"),
+    [({"no": "suites"}, 1), ([], 1), ({"suites": [{"specs": [{"file": "x"}]}]}, 1)],
+)
+def test_json_de_playwright_mal_formado(datos: Any, errores: int) -> None:
+    assert len(extraer_citas_playwright(datos)[1]) == errores
 
 
 # --- Reglas (tarea 1.4) ---------------------------------------------------------------

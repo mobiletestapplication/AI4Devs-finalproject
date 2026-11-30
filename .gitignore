@@ -39,3 +39,7 @@ blob-report/
 .vscode/
 .idea/
 .DS_Store
+
+# Playwright (artefactos del E2E, fe-01-watchlist)
+test-results/
+playwright-report/

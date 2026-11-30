@@ -1,5 +1,6 @@
 """Ajustes de la aplicación leídos del entorno (design O3 de ops-01-esqueleto)."""
 
+import datetime
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -24,6 +25,8 @@ class Ajustes(BaseSettings):
     proveedor_precios: Literal["yfinance", "ficheros"] = "yfinance"
     benchmark_ticker: str = Field(default="SPY", min_length=1)
     llm_api_key: SecretStr = SecretStr("")
+    # Solo la define el compose de los E2E (design W7 de fe-01-watchlist).
+    fecha_actual_fija: datetime.date | None = None
 
     @field_validator("hosts_admitidos", "origenes_admitidos", mode="before")
     @classmethod

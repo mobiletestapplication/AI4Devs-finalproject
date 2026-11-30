@@ -17,3 +17,22 @@ class RelojNuevaYork:
 
     def ahora(self) -> datetime.datetime:
         return datetime.datetime.now(ZONA_MERCADO)
+
+
+HORA_TRAS_EL_CIERRE = datetime.time(17)
+
+
+class RelojFijo:
+    """Implementa ``Reloj`` con una fecha fija, para los E2E (design W7 de fe-01-watchlist).
+
+    El instante es esa fecha a las 17:00 de Nueva York: la sesión del día ya ha cerrado.
+    """
+
+    def __init__(self, fecha: datetime.date) -> None:
+        self._fecha = fecha
+
+    def hoy(self) -> datetime.date:
+        return self._fecha
+
+    def ahora(self) -> datetime.datetime:
+        return datetime.datetime.combine(self._fecha, HORA_TRAS_EL_CIERRE, ZONA_MERCADO)

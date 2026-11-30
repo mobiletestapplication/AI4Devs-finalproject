@@ -1,0 +1,392 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "trAIde API",
+    "description": "API educativa sobre una cartera simulada. Las señales son orientativas y no constituyen asesoramiento financiero.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/cartera/importacion": {
+      "post": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Importa la cartera desde un XLSX y sustituye la anterior",
+        "operationId": "importar_api_cartera_importacion_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "fichero": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "fichero"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaImportacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición sin el campo fichero o no multipart",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Fichero de más de 5 MB o contenedor ZIP peligroso",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "No es una hoja .xlsx estándar según su contenido",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Faltan columnas obligatorias, hay filas no válidas, más de 10.000 filas o el análisis supera 10 s; no se importa ninguna posición",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                },
+                "example": {
+                  "type": "urn:traide:error:fichero-no-valido",
+                  "title": "Contenido no válido",
+                  "status": 422,
+                  "detail": "El fichero tiene 2 errores; no se ha importado ninguna posición",
+                  "errores": [
+                    {
+                      "fila": 4,
+                      "columna": "Cantidad",
+                      "mensaje": "La cantidad debe ser mayor que 0"
+                    },
+                    {
+                      "fila": 7,
+                      "columna": "Fecha de venta",
+                      "mensaje": "La fecha de venta es anterior a la fecha de compra"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartera/posiciones": {
+      "get": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Posiciones de la cartera con precio de referencia, rendimiento y plusvalía",
+        "operationId": "posiciones_api_cartera_posiciones_get",
+        "responses": {
+          "200": {
+            "description": "Una entrada por posición, en el orden del fichero; lista vacía sin cartera. Una posición abierta sin cotización va sin precio ni rendimiento y con el motivo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PosicionRespuesta"
+                  },
+                  "type": "array",
+                  "title": "Response Posiciones Api Cartera Posiciones Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PosicionRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "abierta",
+              "cerrada"
+            ],
+            "title": "Estado"
+          },
+          "cantidad": {
+            "type": "number",
+            "title": "Cantidad"
+          },
+          "fecha_compra": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Compra"
+          },
+          "precio_compra": {
+            "type": "number",
+            "title": "Precio Compra"
+          },
+          "fecha_venta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Venta"
+          },
+          "precio_venta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Venta"
+          },
+          "precio_referencia": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Referencia"
+          },
+          "fecha_referencia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Referencia"
+          },
+          "dias_tenencia": {
+            "type": "integer",
+            "title": "Dias Tenencia"
+          },
+          "rendimiento_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Usd"
+          },
+          "rendimiento_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Pct"
+          },
+          "plusvalia": {
+            "type": "string",
+            "enum": [
+              "Short-Term",
+              "Long-Term"
+            ],
+            "title": "Plusvalia"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "estado",
+          "cantidad",
+          "fecha_compra",
+          "precio_compra",
+          "fecha_venta",
+          "precio_venta",
+          "precio_referencia",
+          "fecha_referencia",
+          "dias_tenencia",
+          "rendimiento_usd",
+          "rendimiento_pct",
+          "plusvalia",
+          "motivo"
+        ],
+        "title": "PosicionRespuesta",
+        "example": {
+          "cantidad": 10,
+          "dias_tenencia": 357,
+          "estado": "abierta",
+          "fecha_compra": "2024-03-15",
+          "fecha_referencia": "2025-03-07",
+          "plusvalia": "Short-Term",
+          "precio_compra": 172.5,
+          "precio_referencia": 185.2,
+          "rendimiento_pct": 7.36,
+          "rendimiento_usd": 127.0,
+          "ticker": "AAPL"
+        }
+      },
+      "RespuestaImportacion": {
+        "properties": {
+          "posiciones_importadas": {
+            "type": "integer",
+            "title": "Posiciones Importadas"
+          },
+          "abiertas": {
+            "type": "integer",
+            "title": "Abiertas"
+          },
+          "cerradas": {
+            "type": "integer",
+            "title": "Cerradas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "posiciones_importadas",
+          "abiertas",
+          "cerradas"
+        ],
+        "title": "RespuestaImportacion",
+        "example": {
+          "abiertas": 2,
+          "cerradas": 1,
+          "posiciones_importadas": 3
+        }
+      }
+    }
+  }
+}
