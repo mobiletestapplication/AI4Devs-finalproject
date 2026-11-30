@@ -234,7 +234,7 @@ flowchart LR
 **Decisiones transversales:**
 - **Precio de referencia = último cierre diario** sin ajustar, con la fecha de esa sesión, para la Watchlist, el resumen y las recomendaciones: es la misma serie que valora la TWR. No se piden cotizaciones intradía; durante la sesión se muestra el cierre anterior y la fecha visible lo aclara.
 - **Dos series de precios:** cierre sin ajustar para valorar posiciones (Watchlist, rendimiento, TWR), coherente con los precios del XLSX, y OHLC ajustado por splits para indicadores, ATR, backtest e histórico de señales, para que un split no genere señales falsas. La reconstrucción está en la sección 3.2.
-- **Fecha actual inyectada** con el puerto `Reloj` (zona de Nueva York), fija en los tests.
+- **Fecha actual inyectada** con el puerto `Reloj` (zona de Nueva York), fija en los tests: `hoy()` para las fechas de negocio y `ahora()` para la barra del día (16:15 ET) y el refresco de 6 horas.
 - **Errores de dominio traducidos a HTTP en un único manejador** (`409`, `422`, `503`, `404`, `400`; ver sección 4).
 - **`Decimal` frente a float:** `Decimal`/`NUMERIC` para importes, cantidades, precios almacenados, rendimiento por posición, stop-loss y objetivo; float64 (pandas) para las series de rentabilidades, la TWR y los indicadores. Redondeo explícito al serializar: 6 decimales en las rentabilidades y 2 en los importes.
 
@@ -275,11 +275,12 @@ flowchart LR
 **Servicio de datos de mercado:**
 - **Rango con calentamiento:** desde la primera compra menos el máximo de sesiones que necesitan la estrategia y el ATR(14), × 1,5 para pasar a días naturales, hasta hoy; una sola vez por petición para todos los tickers. Con los parámetros por defecto son 300 días (200 sesiones × 1,5).
 - **Calendario de sesiones:** la unión de las fechas con datos de los tickers de la cartera; los huecos de un ticker se rellenan con su cierre anterior. No hace falta una librería de calendario bursátil.
-- **Cobertura y refresco:** `COBERTURA_PRECIO` registra el rango ya pedido por ticker y solo se descarga lo que falta por cada extremo. Las fechas pasadas son inmutables; se vuelve a pedir desde `hasta` cuando la cobertura tiene más de 6 horas, en un único lote, con upsert.
-- **Sin barra del día en curso:** se descarta la barra con fecha de hoy en Nueva York hasta las 16:15 ET, porque durante la sesión no es un cierre.
-- **Invalidación por split:** si el proveedor informa de un split posterior a `ultimo_split`, se vuelve a descargar todo el histórico del ticker.
+- **Cobertura y refresco:** `COBERTURA_PRECIO` registra el rango ya pedido por ticker. Por la derecha solo se descarga lo que falta: se vuelve a pedir desde `hasta`, en un único lote y con upsert, cuando falta el extremo derecho o la cobertura tiene más de 6 horas. Si el rango se amplía hacia atrás, el ticker se recarga entero en lugar de pedir solo el tramo anterior: reconstruir el cierre sin ajustar necesita todos los splits posteriores a cada fecha, y yfinance solo devuelve los del rango pedido. Como mucho hay tres llamadas por petición (recargas, refrescos y recargas por split).
+- **Sin barra del día en curso:** se descarta la barra con fecha de hoy en Nueva York hasta las 16:15 ET, porque durante la sesión no es un cierre, y la cobertura nunca pasa de la última sesión cerrada. Así, desde las 16:15 se descarga el cierre del día sin esperar las 6 horas. Solo se usa el cierre de la sesión regular, nunca precios *after-hours*.
+- **Invalidación por split:** si un refresco trae un split posterior a `ultimo_split` (o cualquier split, si es nulo), se vuelve a descargar todo el histórico del ticker.
+- **Proveedor caído:** se sirve la caché, aunque esté desactualizada, si cubre el inicio del rango de todos los tickers; si no, `ProveedorNoDisponible` (`503` con `Retry-After`). El servicio devuelve por ticker las dos series, los tickers sin histórico, la última sesión y el instante de la cobertura más antigua.
 
-**Proveedor de precios:** yfinance es el único proveedor real, con `auto_adjust=False` y todos los tickers en una llamada, más un **proveedor de ficheros** (CSV en `app/recursos/precios-demo/`) para los tests y la demo sin conexión. No hay respaldo automático: mezclar proveedores daría series inconsistentes de un mismo ticker.
+**Proveedor de precios:** yfinance es el único proveedor real, con `auto_adjust=False` y todos los tickers en una llamada al puerto, más un **proveedor de ficheros** (CSV en `app/recursos/precios-demo/`) para los tests y la demo sin conexión. Por dentro, el adaptador llama a `Ticker.history` ticker a ticker, como hace `yf.download`, que oculta las excepciones y no permitiría clasificarlas. Los CSV de la demo son sintéticos, pero anclados al XLSX: sus cierres coinciden con los precios de compra y de venta de la cartera en esas fechas, y no tienen splits. Fuera de la demo, todos los precios salen de yfinance. No hay respaldo automático: mezclar proveedores daría series inconsistentes de un mismo ticker.
 
 | Criterio | yfinance | Stooq | Alpha Vantage (gratis) |
 |---|---|---|---|
@@ -290,7 +291,7 @@ flowchart LR
 
 Contrato del puerto `ProveedorPrecios`:
 - recibe los tickers y un rango, y devuelve por ticker el OHLC tal como lo da el proveedor, el tipo de ajuste y los eventos de split;
-- clasifica los errores en `ProveedorNoDisponible` (red, timeout, límite de peticiones, error del servidor, HTML en lugar de datos) y `TickerSinDatos` (respuesta sin filas);
+- clasifica los errores en `ProveedorNoDisponible` (red, timeout, límite de peticiones, error del servidor, HTML en lugar de datos), con un motivo fijo y nunca con texto del proveedor; un ticker sin filas (también el `404` de un símbolo desconocido) no es un error: vuelve sin filas y no impide los demás;
 - traduce los símbolos en los dos sentidos (`BRK.B` ↔ `BRK-B`) y convierte los float a `Decimal` con 6 decimales;
 - timeout de 10 s y 2 reintentos con espera creciente solo ante límite de peticiones o error del servidor; tras un fallo, 60 s sin volver a llamar.
 
@@ -332,22 +333,22 @@ Contrato del puerto `ProveedorPrecios`:
 |   |   |   +-- recomendaciones.py
 |   |   +-- adapters/           # implementaciones de puertos contra sistemas externos y librerías
 |   |   |   +-- xlsx/lector_xlsx.py        # openpyxl + defusedxml
-|   |   |   +-- precios/yfinance.py, ficheros.py
+|   |   |   +-- precios/yfinance.py, ficheros.py   # traducción de símbolos en precios/__init__.py
 |   |   |   +-- indicadores/talib.py
 |   |   |   +-- llm/cliente_llm.py         # S1 (opcional)
 |   |   |   +-- reloj.py
 |   |   +-- infrastructure/     # persistencia y configuración
 |   |   |   +-- config.py       #   ajustes por entorno (BENCHMARK_TICKER, proveedor, BD)
-|   |   |   +-- db/             #   session.py, modelos ORM, repositorios (RepositorioCartera, CachePrecios)
+|   |   |   +-- db/             #   session.py, modelos ORM, repositorio_cartera.py, cache_precios.py
 |   |   +-- recursos/           # ficheros incluidos en la imagen
 |   |   |   +-- cartera-ejemplo.xlsx   # GET /api/cartera/ejemplo, seed y tests
 |   |   |   +-- precios-demo/          # CSV del proveedor de ficheros (demo sin conexión)
-|   |   +-- scripts/seed.py
+|   |   +-- scripts/seed.py, generar_precios_demo.py   # CSV de demo anclados al XLSX
 |   +-- tests/
 |       +-- unit/               # dominio con los ejemplos numéricos de las specs; reloj fijo
 |       +-- contract/           # adaptadores de precios e indicadores (TA-Lib frente a StockCharts)
 |       +-- integration/        # API + PostgreSQL (Testcontainers) con el proveedor de ficheros
-|       +-- fixtures/           # XLSX maliciosos y no válidos (solo tests)
+|       +-- fixtures/           # XLSX maliciosos y no válidos; precios/ con el split 10:1 de NVDA (solo tests)
 +-- frontend/
 |   +-- src/
 |   |   +-- app/                # router, proveedores (TanStack Query), estrategia seleccionada
@@ -590,7 +591,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - **Arquitectura:** contrato de import-linter en CI (el dominio no importa adaptadores, TA-Lib ni infraestructura).
 
 **Contrato (`tests/contract/`):**
-- Proveedor de precios: la misma batería contra el proveedor de ficheros siempre y contra yfinance solo con `pytest -m red`, nunca en el CI normal.
+- Proveedor de precios: la misma batería contra el proveedor de ficheros siempre y contra yfinance solo con `pytest -m red`, nunca en el CI normal (`addopts` lleva `-m "not red"`): rango inclusivo, `Decimal` con 6 decimales, `BRK.B` ↔ `BRK-B`, ticker sin datos y el split 10:1 de `NVDA` con las dos series coherentes. La clasificación de errores, los reintentos y la pausa de yfinance se prueban en unitarios con un doble de la llamada.
 - TA-Lib: RSI(14) y ATR(14) contra los valores de referencia publicados por StockCharts ChartSchool con tolerancia de 1e-6, más una implementación mínima de Wilder **solo en los tests** como oráculo independiente.
 - Reconstrucción del cierre sin ajustar con un split 10:1 el 2024-06-10: cierre ajustado 120,00 el 2024-06-07 → 1.200,00 sin ajustar.
 
@@ -598,10 +599,11 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - atomicidad de la sustitución, forzando un error a mitad de la inserción;
 - concurrencia: dos importaciones simultáneas dejan exactamente una importación;
 - un `IntegrityError` por cada CHECK del esquema (cantidad 0, precio −1, venta sin precio, venta anterior a la compra, fila 1, ticker `aapl$` en `POSICION` y en `PRECIO_DIARIO`, `maximo < minimo`, `fuente` desconocida, `hasta < desde`), una segunda fila en `CARTERA_VIGENTE` y el borrado de la importación vigente (`RESTRICT`); 0,1 se guarda y se lee como `Decimal('0.100000')`;
-- la invalidación por split no deja lecturas con precios mezclados;
-- la caché evita una segunda llamada al proveedor;
-- con el proveedor caído, `200` si la caché cubre el rango (aunque esté desactualizada) y `503` con `Retry-After` si no lo cubre;
+- la invalidación por split no deja lecturas con precios mezclados (un hilo lee en bucle mientras otro recarga);
+- la caché evita una segunda llamada al proveedor, y dos peticiones simultáneas hacen una sola;
+- con el proveedor caído, se sirve la caché si cubre el rango (aunque esté desactualizada) y `503` con `Retry-After` si no lo cubre (desde be-02 con rutas de prueba; por endpoint, en los tickets que los añaden);
 - la barra del día en curso no se guarda;
+- dos exclusivas sobre los mismos tickers en distinto orden no se interbloquean;
 - `GET /api/cartera/ejemplo` → `200` con el tipo y el adjunto `cartera-ejemplo.xlsx`; importarlo → `201` con al menos 8 posiciones, abiertas y cerradas; descargarlo con una cartera de 5 posiciones → siguen las 5; `GET /api/cartera/resumen` sin cartera → `200` con ceros, y con el proveedor caído → `200` con el realizado y el motivo;
 - `GET /api/recomendaciones` con `riesgo` 2 y `antiguedad_max` 5 → `200` con esos valores aplicados; `riesgo` 10 → `400`; `antiguedad_max` −1 → `400`;
 - sin datos del índice de referencia, `GET /api/cartera/rentabilidad/twr` responde `200` con la TWR de la cartera y el motivo "datos del índice de referencia no disponibles", y `POST /api/backtests` responde `200` con la línea base del índice no disponible; `POST /api/backtests` con la estrategia `buy-hold` → `404`.
@@ -776,7 +778,7 @@ No se cachean la TWR ni los backtests: con un solo usuario recalcular es barato,
 - **Descarga normal:** el upsert de las filas de `PRECIO_DIARIO` y la actualización de `COBERTURA_PRECIO` de ese ticker van en la misma transacción, de modo que una cobertura nunca declara fechas que no estén guardadas.
 - **Invalidación por split:** borrar todas las filas del ticker, insertar el histórico normalizado y actualizar `ultimo_split` en una sola transacción, para que ninguna lectura concurrente vea una mezcla de precios ajustados antes y después del split.
 - **Lecturas:** una sola consulta por rango (`ticker = ANY(:t) AND fecha BETWEEN :d AND :h`), que aprovecha la PK.
-- **Bloqueo de descargas:** `pg_advisory_xact_lock(hash(ticker))`, para que dos peticiones simultáneas no descarguen dos veces el mismo ticker.
+- **Bloqueo de descargas:** `pg_advisory_xact_lock(hashtext('precio:' || ticker))` por ticker, en orden alfabético para no crear interbloqueos, dentro de la transacción que relee la cobertura, llama al proveedor y escribe. Así, dos peticiones simultáneas no descargan dos veces el mismo ticker: la segunda espera y encuentra la caché fresca.
 
 **Formato del fichero de entrada.** Solo la primera hoja; cabeceras en la fila 1, sin importar el orden ni las mayúsculas; las columnas adicionales (por ejemplo, `Comisión`) se ignoran; las filas totalmente vacías se saltan sin contarlas, y una fila a medias da `422`. Un fichero con las cabeceras y ninguna fila de datos, o con todas las filas vacías, se rechaza con `422`.
 
