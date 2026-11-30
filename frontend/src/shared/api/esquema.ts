@@ -106,10 +106,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backtests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compara la cartera real con las estrategias del catálogo y con las líneas base */
+        post: operations["backtest_api_backtests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AvisoSesgoRespuesta */
+        AvisoSesgoRespuesta: {
+            /** Mensaje */
+            mensaje: string;
+            /** Tickers */
+            tickers: components["schemas"]["TickerSesgoRespuesta"][];
+        };
+        /** BacktestRespuesta */
+        BacktestRespuesta: {
+            cartera_real: components["schemas"]["CarteraRealRespuesta"];
+            /** Estrategias */
+            estrategias: components["schemas"]["app__api__routers__backtests__EstrategiaRespuesta"][];
+            /** Lineas Base */
+            lineas_base: components["schemas"]["LineaBaseRespuesta"][];
+            /** Comparativa */
+            comparativa: string[];
+            /**
+             * Orden Aplicado
+             * @enum {string}
+             */
+            orden_aplicado: "twr" | "sharpe" | "calmar" | "drawdown";
+            aviso_sesgo: components["schemas"]["AvisoSesgoRespuesta"];
+            /** Mejoras */
+            mejoras: string[];
+        };
         /** CambioRespuesta */
         CambioRespuesta: {
             /**
@@ -120,18 +162,11 @@ export interface components {
             /** Senal */
             senal: string;
         };
-        /** EstrategiaRespuesta */
-        EstrategiaRespuesta: {
-            /** Id */
-            id: string;
-            /** Nombre */
-            nombre: string;
-            /** Indicador */
-            indicador: string;
-            /** Descripcion */
-            descripcion: string;
-            /** Parametros */
-            parametros: components["schemas"]["ParametroRespuesta"][];
+        /** CarteraRealRespuesta */
+        CarteraRealRespuesta: {
+            metricas: components["schemas"]["MetricasRespuesta"];
+            /** Curva */
+            curva: components["schemas"]["PuntoCurvaRespuesta"][];
         };
         /** HistoricoRespuesta */
         HistoricoRespuesta: {
@@ -161,6 +196,81 @@ export interface components {
             /** Diferencia Anualizada */
             diferencia_anualizada: number | null;
         };
+        /** LineaBaseRespuesta */
+        LineaBaseRespuesta: {
+            /** Id */
+            id: string;
+            /**
+             * Tipo
+             * @default linea_base
+             * @constant
+             */
+            tipo: "linea_base";
+            /** Disponible */
+            disponible: boolean;
+            /** Motivo */
+            motivo: string | null;
+            metricas: components["schemas"]["MetricasRespuesta"] | null;
+            /** Curva */
+            curva: components["schemas"]["PuntoCurvaRespuesta"][] | null;
+        };
+        /** MetricasRespuesta */
+        MetricasRespuesta: {
+            /** Twr Acumulada */
+            twr_acumulada: number;
+            /** Twr Anualizada */
+            twr_anualizada: number | null;
+            /** Max Drawdown */
+            max_drawdown: number;
+            /** Posiciones Cerradas */
+            posiciones_cerradas: number;
+            /** Pct Ganadoras */
+            pct_ganadoras: number | null;
+            /** Ganancia Media */
+            ganancia_media: number | null;
+            /** Perdida Media */
+            perdida_media: number | null;
+            /** Factor Beneficio */
+            factor_beneficio: number | null;
+            /** Duracion Media Dias */
+            duracion_media_dias: number | null;
+            /** Volatilidad Anualizada */
+            volatilidad_anualizada: number | null;
+            /** Sharpe */
+            sharpe: number | null;
+            /** Calmar */
+            calmar: number | null;
+            /** Exposicion */
+            exposicion: number;
+            /** Compras */
+            compras: number;
+            /** Ventas */
+            ventas: number;
+            /** Operaciones */
+            operaciones: number;
+            /** Motivos */
+            motivos: {
+                [key: string]: string;
+            };
+        };
+        /** OperacionRespuesta */
+        OperacionRespuesta: {
+            /** Ticker */
+            ticker: string;
+            /**
+             * Fecha Entrada
+             * Format: date
+             */
+            fecha_entrada: string;
+            /** Precio Entrada */
+            precio_entrada: number;
+            /** Fecha Salida */
+            fecha_salida: string | null;
+            /** Precio Salida */
+            precio_salida: number | null;
+            /** Resultado */
+            resultado: number;
+        };
         /** ParametroRespuesta */
         ParametroRespuesta: {
             /** Nombre */
@@ -188,6 +298,23 @@ export interface components {
             parcial: boolean;
             /** Sin Inversion */
             sin_inversion: boolean;
+        };
+        /**
+         * PeticionBacktest
+         * @description Cuerpo opcional: sin él se simulan todas las estrategias con sus valores por defecto.
+         */
+        PeticionBacktest: {
+            /** Estrategia */
+            estrategia?: string | null;
+            /** Parametros */
+            parametros?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Orden
+             * @default twr
+             */
+            orden: string;
         };
         /**
          * PosicionRespuesta
@@ -244,6 +371,16 @@ export interface components {
             /** Motivo */
             motivo: string | null;
         };
+        /** PuntoCurvaRespuesta */
+        PuntoCurvaRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Valor */
+            valor: number;
+        };
         /**
          * RespuestaImportacion
          * @example {
@@ -287,6 +424,21 @@ export interface components {
             };
             /** Senales */
             senales: components["schemas"]["SenalRespuesta"][];
+        };
+        /** TickerSesgoRespuesta */
+        TickerSesgoRespuesta: {
+            /** Ticker */
+            ticker: string;
+            /**
+             * Inicio Simulacion
+             * Format: date
+             */
+            inicio_simulacion: string;
+            /**
+             * Primera Compra
+             * Format: date
+             */
+            primera_compra: string;
         };
         /**
          * TwrRespuesta
@@ -370,6 +522,35 @@ export interface components {
             mensual: components["schemas"]["PeriodoRespuesta"][];
             /** Semanal */
             semanal: components["schemas"]["PeriodoRespuesta"][];
+        };
+        /** EstrategiaRespuesta */
+        app__api__routers__backtests__EstrategiaRespuesta: {
+            /** Id */
+            id: string;
+            /** Seleccionada */
+            seleccionada: boolean;
+            /** Parametros */
+            parametros: {
+                [key: string]: number;
+            };
+            metricas: components["schemas"]["MetricasRespuesta"];
+            /** Curva */
+            curva: components["schemas"]["PuntoCurvaRespuesta"][];
+            /** Operaciones */
+            operaciones: components["schemas"]["OperacionRespuesta"][];
+        };
+        /** EstrategiaRespuesta */
+        app__api__routers__estrategias__EstrategiaRespuesta: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Indicador */
+            indicador: string;
+            /** Descripcion */
+            descripcion: string;
+            /** Parametros */
+            parametros: components["schemas"]["ParametroRespuesta"][];
         };
         /** PuntoRespuesta */
         app__api__routers__estrategias__PuntoRespuesta: {
@@ -609,7 +790,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EstrategiaRespuesta"][];
+                    "application/json": components["schemas"]["app__api__routers__estrategias__EstrategiaRespuesta"][];
                 };
             };
         };
@@ -759,6 +940,116 @@ export interface operations {
             /** @description No hay cartera importada */
             409: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Datos de mercado no disponibles; reintentar tras `Retry-After` */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+        };
+    };
+    backtest_api_backtests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PeticionBacktest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacktestRespuesta"];
+                };
+            };
+            /** @description Parámetros fuera de rango o incoherentes, campo no admitido en el cuerpo o criterio de orden no válido (indica los admitidos) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Estrategia inexistente, incluida buy-hold (es una línea base) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description No hay cartera importada o ninguna compra tiene una sesión cerrada */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description El proveedor no tiene precios históricos de algún ticker */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Más de 10 backtests por minuto */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {

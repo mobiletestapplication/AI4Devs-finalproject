@@ -94,6 +94,13 @@ class EstrategiaInexistente(ErrorDeDominio):
         super().__init__("la estrategia no existe")
 
 
+class EstrategiaEsLineaBase(EstrategiaInexistente):
+    """``buy-hold`` no es una estrategia del catálogo sino una línea base (404)."""
+
+    def __init__(self) -> None:
+        ErrorDeDominio.__init__(self, "es una línea base, no una estrategia del catálogo")
+
+
 class TickerFueraDeCartera(ErrorDeDominio):
     """El ticker no tiene ninguna posición abierta en la cartera (404)."""
 
@@ -108,6 +115,7 @@ class ParametrosNoValidos(ErrorDeDominio):
     catálogo: nunca el valor recibido.
     """
 
-    def __init__(self, parametro: str, motivo: str) -> None:
+    def __init__(self, parametro: str, motivo: str, ubicacion: str = "consulta") -> None:
         super().__init__(motivo)
         self.parametro = parametro
+        self.ubicacion = ubicacion

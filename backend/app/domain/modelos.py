@@ -257,3 +257,33 @@ class ResultadoTwr:
     indice: TwrIndice | None = None
     curva_indice: tuple[PuntoCurva, ...] | None = None
     motivo_indice: str | None = None
+
+
+# --- Backtest (be-05-backtest, design B5) ---------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Metricas:
+    """Métricas de la cartera real o de una simulación.
+
+    Cada valor no disponible va a ``None`` y su motivo en ``motivos`` con el nombre de la
+    métrica como clave (``sharpe``, ``calmar``, ``factor_beneficio``…).
+    """
+
+    twr_acumulada: Decimal
+    twr_anualizada: Decimal | None
+    max_drawdown: Decimal
+    posiciones_cerradas: int
+    pct_ganadoras: Decimal | None
+    ganancia_media: Decimal | None
+    perdida_media: Decimal | None
+    factor_beneficio: Decimal | None
+    duracion_media_dias: Decimal | None
+    volatilidad_anualizada: Decimal | None
+    sharpe: Decimal | None
+    calmar: Decimal | None
+    exposicion: Decimal
+    compras: int
+    ventas: int
+    operaciones: int
+    motivos: Mapping[str, str]

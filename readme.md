@@ -267,7 +267,7 @@ flowchart LR
 | Dominio · TWR | `Decimal` (28 dígitos), sin pandas | Valoración diaria sin ajustar, rentabilidad con flujos, TWR acumulada, anualizada, mensual y semanal, curva base 100; TWR del índice en las mismas sesiones y diferencia en pp; sin datos del índice, campos vacíos con motivo en lugar de error |
 | Dominio · indicadores | Python, sobre el puerto `IndicadoresTecnicos` | Histórico mínimo, "Sin datos suficientes" y alineación de series |
 | Dominio · estrategias | Python | Catálogo, validación de parámetros, reglas, intensidad y fecha de inicio de la señal |
-| Dominio · backtest | pandas | Simulación sin sesgo de anticipación, métricas, comparativa y mejoras; líneas base `buy-hold` e índice simuladas con el mismo motor mediante una señal constante (Compra en la primera sesión, Mantener después), registradas aparte del catálogo; sin datos del índice, esa línea base se marca como no disponible; métricas de riesgo (volatilidad, Sharpe, Calmar, exposición, número de operaciones) como funciones puras sobre las rentabilidades diarias, la curva y las operaciones ya calculadas; criterio de ordenación que solo reordena la comparativa (las propuestas de mejora siguen comparando TWR); aviso de sesgo de selección |
+| Dominio · backtest | `Decimal`, sin pandas (be-05-backtest) | Simulación sin sesgo de anticipación, métricas, comparativa y mejoras; líneas base `buy-hold` e índice simuladas con el mismo motor mediante una señal constante (Compra en la primera sesión, Mantener después), registradas aparte del catálogo; sin datos del índice, esa línea base se marca como no disponible; métricas de riesgo (volatilidad, Sharpe, Calmar, exposición, número de operaciones) como funciones puras sobre las rentabilidades diarias, la curva y las operaciones ya calculadas; criterio de ordenación que solo reordena la comparativa (las propuestas de mejora siguen comparando TWR); aviso de sesgo de selección |
 | Dominio · recomendaciones | Python · `Decimal` | Hasta 10 operaciones, stop-loss y objetivo por ATR, aviso fiscal; cantidad sugerida por riesgo (entero), antigüedad de la señal en sesiones y aviso de wash sale; el filtro de antigüedad se aplica antes del límite de 10, y sin él la selección y el orden no cambian |
 | Adaptador XLSX | openpyxl · defusedxml | Seguridad del fichero en el orden de la sección 2.5 (tamaño en streaming, firma, índice ZIP, content types sin macros, objetos, vínculos ni DOCTYPE), parseo `read_only` + `data_only` con ≤ 10.000 filas y ≤ 10 s, cabeceras flexibles con columnas adicionales ignoradas y filas totalmente vacías saltadas, celdas de fecha de Excel o texto `AAAA-MM-DD` y números o texto con punto decimal convertidos con `Decimal(repr(...))`, y validación por fila (ticker con el patrón `^[A-Z.\-]{1,10}$`, cantidad > 0 con ≤ 6 decimales, precios > 0 redondeados a 6 decimales, fechas no futuras, venta ≥ compra, venta completa) |
 | Adaptador proveedor de precios | yfinance (`auto_adjust=False`) · proveedor de ficheros | OHLC y splits; errores clasificados, traducción de símbolos y conversión a `Decimal` |
@@ -335,7 +335,9 @@ Contrato del puerto `ProveedorPrecios`:
 |   |   |   +-- twr.py
 |   |   |   +-- indicadores/    #   puerto.py (IndicadoresTecnicos: RSI, SMA, ATR) + histórico mínimo
 |   |   |   +-- estrategias/    #   catalogo.py (parámetros y validación), rsi.py, cruce_medias.py (un fichero por estrategia), senales.py (serie, "desde" y cambios), modelo.py
-|   |   |   +-- backtest.py
+|   |   |   +-- backtest.py     #   motor de simulación, capital inicial, líneas base
+|   |   |   +-- metricas.py     #   drawdown, aciertos, volatilidad, Sharpe, Calmar, exposición
+|   |   |   +-- comparativa.py  #   ordenación, propuestas de mejora y sesgo de selección
 |   |   |   +-- recomendaciones.py
 |   |   +-- adapters/           # implementaciones de puertos contra sistemas externos y librerías
 |   |   |   +-- xlsx/lector_xlsx.py        # openpyxl + defusedxml
@@ -586,7 +588,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - **TWR neutral frente a aportaciones (propiedad, Hypothesis):** con una serie de precios y aportaciones aleatorias, multiplicar todas las cantidades por k > 0, o cambiar el importe de las compras posteriores manteniendo los precios, no cambia la TWR.
 - **Indicadores:** intensidad de las señales (incluido el límite de 100); histórico mínimo: RSI(14) con 100 sesiones → "Sin datos suficientes" y con 114 → señal calculada; RSI(21) con 115 → "Sin datos suficientes"; `cruce-medias` 50/200 con 200 sesiones → señal calculada.
 - **Fronteras de las reglas:** RSI = 30 → Mantener; medias iguales → Mantener; 30 días exactos hasta Long-Term → con aviso fiscal.
-- **Backtest:** capital inicial a coste de compra (A 6.000 USD y B 4.000 USD abiertas a la vez entre marzo y junio, C 5.000 USD después → 10.000 USD, sin depender de la revalorización); reparto del capital; calentamiento del indicador; máximo drawdown y factor de beneficio calculados a mano.
+- **Backtest** (tests unitarios en `test_metricas.py`, `test_backtest.py`, `test_backtest_estrategias.py`, `test_comparativa.py` y `test_ejecutar_backtest.py`, e integración en `test_backtests.py`; be-05-backtest): capital inicial a coste de compra (A 6.000 USD y B 4.000 USD abiertas a la vez entre marzo y junio, C 5.000 USD después → 10.000 USD, sin depender de la revalorización); reparto del capital; calentamiento del indicador; máximo drawdown y factor de beneficio calculados a mano.
 - **Líneas base:** `buy-hold` con 10.000 USD en 4 tickers y `AAPL` abriendo a 125 USD → 20 acciones, sin operaciones cerradas; índice con `SPY` a 500 USD → 20 participaciones; comparativa 8 % real, 6 % `rsi`, 9 % `buy-hold` y 7 % `SPY` → `buy-hold`, real, `SPY`, `rsi`; `cruce-medias` 11 % con `buy-hold` 12 % → "queda 1,00 pp por debajo de comprar y mantener"; el índice por encima de la real no genera propuesta.
 - **Métricas de riesgo:** ±1 % en 20 sesiones → volatilidad 16,29 %; 12 sesiones → volatilidad y Sharpe no disponibles "menos de 20 sesiones"; media 0,05 % y desviación 1 % en 250 sesiones → Sharpe 0,79; rentabilidades iguales → "volatilidad nula"; 12 % y −25 % → Calmar 0,48; sin drawdown → Calmar no aplicable; exposición 60 % y 80 %; 3 compras y 2 ventas → 5 operaciones.
 - **Ordenación:** Sharpe 0,60 / 0,90 / 0,75 → `rsi`, `cruce-medias`, real; drawdown −30 % / −12 % / −20 % → −12 %, −20 %, −30 %; `calmar` con periodo < 1 año → ordenado por TWR acumulada indicándolo; `orden` = `beneficio` → `400`; con `orden` = `sharpe` las propuestas siguen comparando TWR; sesgo: `NVDA` comprada el 2024-06-03 con inicio el 2024-01-10 → aparece en el aviso.
@@ -844,6 +846,9 @@ Ejemplo:
 - **Exposición:** media, sobre todas las sesiones del periodo, de la fracción del valor invertida en acciones al cierre; en la cartera real, sin efectivo, equivale al porcentaje de sesiones con alguna posición. Ejemplos: estrategia invertida 60 de 100 sesiones → 60 %; cartera real con posiciones en 240 de 300 sesiones → 80 %.
 - **Número de operaciones:** compras y ventas por separado y su total (3 compras y 2 ventas → 5).
 - **Criterio de ordenación:** `twr` (por defecto, anualizada o acumulada si D < 365), `sharpe` o `calmar` de mayor a menor, o `drawdown` del menos al más negativo; las filas sin valor van al final y, si ninguna lo tiene, se usa `twr` indicándolo.
+- **Línea temporal del backtest (be-05-backtest):** `s0` es la primera sesión con fecha igual o posterior a la primera compra real. Con el cierre de cada sesión `t >= s0` se decide, y la orden se ejecuta a la apertura de la **siguiente sesión del mismo ticker**; una decisión de la última sesión no se ejecuta. El valor de `s0` es el capital inicial, todo en efectivo, y la base 100; la primera rentabilidad es la de `s0 + 1`, así que la curva de una simulación empieza una sesión después que la de la cartera real. El periodo `D` de la TWR anualizada es el mismo (`fin − primera compra`) en todas las filas de la comparativa. Una posición está abierta en la fecha `d` si `compra <= d < venta`.
+- **Métricas de las posiciones cerradas:** resultado = `cantidad × (venta − compra)`; ganadora si es mayor que 0 (un resultado 0 no es ganadora ni perdedora); `ganancia_media` y `perdida_media` son la media de las ganadoras y de las perdedoras; `factor_beneficio` = Σ ganancias ÷ |Σ pérdidas| (+100, +50, −30, −20 → 3,0; sin pérdidas, no disponible con "sin pérdidas"). El máximo drawdown se mide sobre la curva base 100 **con el 100 inicial** (100, 120, 90, 130 → −25 %).
+- **Propuestas de mejora:** una por cada estrategia o `buy-hold` con TWR mayor que la real, de mayor a menor ("`cruce-medias` habría obtenido +3,00 pp anualizados", o "acumulados" con menos de un año), con ", pero queda 1,00 pp por debajo de comprar y mantener" si una estrategia queda por debajo de `buy-hold`; el índice nunca genera una. Además, las cerradas con ganancia como Short-Term vendidas a 30 días o menos de ser Long-Term (comprada el 2024-01-10 y vendida el 2024-12-20 → "mantenida hasta el 2025-01-11"), y las compras reales hechas mientras la estrategia seleccionada emitía Venta con su resultado agregado: la señal de una compra es la de la **última sesión anterior** a su fecha, y el resultado de una abierta usa el último cierre sin ajustar. Los importes se formatean con coma decimal y punto de millares a mano, sin depender de la configuración regional del servidor.
 - **Capital inicial del backtest:** el máximo, por fecha, de la suma de cantidad × precio de compra de las posiciones abiertas (a coste, sin depender de la revalorización); se reparte a partes iguales entre los tickers.
 
 
@@ -981,6 +986,21 @@ Las excepciones de dominio se traducen a HTTP en un único manejador: `CarteraNo
 }
 ```
 `senal` es `Compra`, `Venta`, `Mantener` o `Sin datos suficientes`, ordenadas por ticker; `valores` lleva `rsi` o `media_corta` y `media_larga`. El histórico devuelve `serie` (`fecha`, `cierre` ajustado, `valores`, `senal`, `intensidad` por sesión) y `cambios` (`fecha`, `senal`: las sesiones en que la señal cambió; la primera evaluable no cuenta).
+
+**`POST /backtests`** (be-05-backtest). El contrato es el OpenAPI de arriba; el cuerpo es opcional y **no admite campos desconocidos** (`comision` → `400` con `ubicacion: cuerpo`); `parametros` sin `estrategia` es `400`, y el criterio `orden` fuera de `twr`, `sharpe`, `calmar` y `drawdown` también, indicando los admitidos. El orden de los errores es estrategia (`404`, también `buy-hold`), parámetros y criterio (`400`), cartera (`409`), tickers sin histórico (`422`, con los tickers), sesiones cerradas que valorar (`409`) y proveedor (`503`); la caída del índice no es un error: su línea base va como no disponible con el motivo. Las proporciones van a 6 decimales y los importes, el Sharpe y el Calmar a 2. Ejemplo reducido:
+
+```json
+{
+  "cartera_real": { "metricas": { "twr_acumulada": 0.153, "max_drawdown": -0.08, "posiciones_cerradas": 1, "sharpe": 0.79 }, "curva": [{ "fecha": "2024-03-15", "valor": 101.2 }] },
+  "estrategias": [{ "id": "rsi", "seleccionada": true, "parametros": { "periodo": 21, "sobreventa": 30, "sobrecompra": 70 },
+                    "metricas": { "twr_acumulada": 0.11 }, "curva": [],
+                    "operaciones": [{ "ticker": "AAPL", "fecha_entrada": "2024-04-02", "precio_entrada": 168.5, "fecha_salida": null, "precio_salida": null, "resultado": 312.4 }] }],
+  "lineas_base": [{ "id": "buy-hold", "tipo": "linea_base", "disponible": true, "motivo": null }],
+  "comparativa": ["buy-hold", "real", "rsi", "SPY"], "orden_aplicado": "twr",
+  "aviso_sesgo": { "mensaje": "Las estrategias se simulan sobre los tickers que ya elegiste; ese conocimiento a posteriori puede favorecer sus resultados", "tickers": [] },
+  "mejoras": ["buy-hold habría obtenido +4,00 pp anualizados"]
+}
+```
 
 **`GET /cartera/resumen`.** Ejemplo de respuesta `200`:
 
@@ -1542,7 +1562,7 @@ Cada ticket añade solo su DoD específica.
 | FE-02 | Frontend | Panel de rentabilidad con comparación con el índice y curvas base 100 | HU-2 | 5 | BE-03 | 3 |
 | BE-04 | Backend | Puerto `IndicadoresTecnicos` con TA-Lib, histórico mínimo, señales e histórico (`GET /api/estrategias` y sus rutas de señales) | HU-3 | 5 | BE-02 | 2 |
 | FE-03 | Frontend | Selector de estrategia compartido, señales y gráfico | HU-3 | 5 | BE-04 | 2 |
-| BE-05 | Backend | Backtest (capital a coste, líneas base, métricas de riesgo, criterio de orden, sesgo) | HU-4 | 8 | BE-03, BE-04 | 2 |
+| BE-05 | Backend | Backtest (capital a coste, líneas base, métricas de riesgo, criterio de orden, sesgo; `POST /api/backtests`, en `Decimal` y sin pandas) | HU-4 | 8 | BE-03, BE-04 | 2 |
 | FE-04 | Frontend | Sección de backtesting: comparativa con líneas base y métricas de riesgo, selector de orden, aviso de sesgo, curvas, mejoras y mensaje del `429` | HU-4 | 5 | BE-05, FE-03 | 2 |
 | BE-06 | Backend | Recomendaciones (cantidad por riesgo, antigüedad, wash sale, compra sin ATR excluida) | HU-5 | 5 | BE-04 | 3 |
 | FE-05 | Frontend | Panel de recomendaciones con cantidad y capital, campo de riesgo, etiqueta "Nueva", filtro de señales recientes y aviso de wash sale | HU-5 | 5 | BE-06 | 3 |

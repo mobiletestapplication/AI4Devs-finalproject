@@ -10,7 +10,7 @@ from app.adapters.xlsx.lector_xlsx import comprobar_defusedxml
 from app.api.dependencias import crear_proveedor, crear_reloj
 from app.api.errores import registrar_manejadores
 from app.api.openapi import sin_422_de_validacion
-from app.api.routers import cartera, estrategias, rentabilidad
+from app.api.routers import backtests, cartera, estrategias, rentabilidad
 from app.api.seguridad import (
     LIMITES,
     MiddlewareCabeceras,
@@ -63,6 +63,7 @@ def crear_app(
     app.include_router(cartera.router)
     app.include_router(rentabilidad.router)
     app.include_router(estrategias.router)
+    app.include_router(backtests.router)
     # El último añadido es el más externo (design S1 de sec-01-seguridad-api):
     # cabeceras → Host → origen → límite → aplicación.
     app.add_middleware(MiddlewareLimite, limites=limites)

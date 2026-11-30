@@ -220,7 +220,7 @@ async def _dominio(_: Request, exc: Exception) -> JSONResponse:
             400,
             "peticion-no-valida",
             detalle=f"Parámetros no válidos: {exc.parametro}",
-            errores=[{"ubicacion": "consulta", "campo": exc.parametro, "motivo": exc.motivo}],
+            errores=[{"ubicacion": exc.ubicacion, "campo": exc.parametro, "motivo": exc.motivo}],
         )
     if isinstance(exc, FicheroNoValido):
         n = len(exc.errores)

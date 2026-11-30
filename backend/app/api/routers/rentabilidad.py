@@ -1,33 +1,23 @@
 """Rutas de la rentabilidad (feature F2; be-03-twr, design T8)."""
 
 import datetime
-from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, PlainSerializer
+from pydantic import BaseModel
 
 from app.api.dependencias import (
     obtener_repositorio,
     obtener_servicio_mercado,
     obtener_ticker_indice,
 )
+from app.api.tipos import Proporcion
 from app.application.consultar_twr import consultar_twr
 from app.application.mercado import ServicioMercado
 from app.application.puertos import RepositorioCartera
 from app.domain.modelos import PeriodoTwr, PuntoCurva, ResultadoTwr, TwrIndice
 
 router = APIRouter(prefix="/api/cartera/rentabilidad", tags=["rentabilidad"])
-
-SEIS_DECIMALES = Decimal("0.000001")
-
-
-def _seis_decimales(valor: Decimal) -> float:
-    return float(valor.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP))
-
-
-# Proporciones decimales (0,21 es un 21 %), con 6 decimales como mucho.
-Proporcion = Annotated[Decimal, PlainSerializer(_seis_decimales, return_type=float)]
 
 
 class PeriodoRespuesta(BaseModel):

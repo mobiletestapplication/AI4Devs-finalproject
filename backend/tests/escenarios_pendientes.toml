@@ -11,27 +11,6 @@
 
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
-[BE-05]
-escenarios = [
-  "backtesting::Métricas de las operaciones reales::*",
-  "backtesting::Simulación de una estrategia::*",
-  "backtesting::Métricas de las estrategias simuladas::*",
-  "backtesting::Comparativa de resultados::*",
-  "backtesting::Propuestas de mejora::*",
-  "backtesting::Ejecución del backtest por HTTP::*",
-  "backtesting::Línea base de comprar y mantener::*",
-  "backtesting::Línea base del índice de referencia::*",
-  "backtesting::Volatilidad anualizada::*",
-  "backtesting::Ratio de Sharpe::*",
-  "backtesting::Ratio de Calmar::*",
-  "backtesting::Exposición::*",
-  "backtesting::Número de operaciones::*",
-  "backtesting::Criterio de ordenación de la comparativa::*",
-  "backtesting::Aviso de sesgo de selección::*",
-  "seguridad-api::Origen de las peticiones que envían datos::Cliente sin navegador",
-  "seguridad-api::Validación de parámetros con 400::Campo no admitido en el cuerpo",
-]
-
 [FE-03]
 escenarios = [
   "estrategias-indicador::Selección de estrategia en pantalla::*",

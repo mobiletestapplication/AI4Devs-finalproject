@@ -61,3 +61,21 @@ def test_parametros_no_validos_es_400_con_el_nombre_del_parametro_y_un_motivo_fi
         {"ubicacion": "consulta", "campo": "periodo", "motivo": "debe estar entre 2 y 100"}
     ]
     assert "valor-secreto-123" not in respuesta.text
+
+
+def test_orden_no_valido_es_400_y_no_repite_el_valor() -> None:
+    error = ParametrosNoValidos(
+        "orden", "debe ser uno de: twr, sharpe, calmar, drawdown", ubicacion="cuerpo"
+    )
+
+    respuesta = _cliente(error).get("/prueba/beneficio")
+
+    assert respuesta.status_code == 400
+    assert respuesta.json()["errores"] == [
+        {
+            "ubicacion": "cuerpo",
+            "campo": "orden",
+            "motivo": "debe ser uno de: twr, sharpe, calmar, drawdown",
+        }
+    ]
+    assert "beneficio" not in respuesta.text
