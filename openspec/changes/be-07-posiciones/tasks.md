@@ -60,7 +60,7 @@ Ticket BE-07 (backlog de la sección 6, Entrega 2), feature F1 y HU-1. P1-P6 rem
   - trazabilidad.
 - [x] 4.3 Con `docker compose -f compose.yaml up -d --build`, el seed cargado y `PROVEEDOR_PRECIOS=ficheros`, comprobar a mano a través de nginx que `GET /api/cartera/posiciones` devuelve 3 posiciones. `AAPL` y `NVDA` deben ir con precio de referencia y fecha, y `MSFT` con el precio de venta 435,00 y Short-Term. Después, dejar la pila como en `.env` y vaciar la caché de prueba.
   - _Hecho con la cartera de 12 posiciones que ya había en la BD local, en lugar del seed, para no sustituirla: `200` con las 12, `AAPL` al último cierre del CSV de demo, las cerradas al precio de venta y las abiertas sin CSV de demo sin precio y con su motivo._
-- [ ] 4.4 Hacer commit, subir la rama y comprobar con `gh run view` que el CI queda en verde en GitHub.
+- [x] 4.4 Hacer commit, subir la rama y comprobar con `gh run view` que el CI queda en verde en GitHub.
 
 ## Workflow follow-up
 
