@@ -158,6 +158,15 @@ Al terminar, dime que features necesitan mas informacion y entrevistame para cua
 
 Tras consultarme los cambios relevantes del ticket, continua con /opsx:apply sec-01-seguridad-api
 
+
+**Prompt 2:**
+**Modelo:**  Sonnet 5.5 xMedium
+**Herramienta:** Claude Code
+/opsx:propose fe-03-estrategias Ademas habilita las pestaña "Cartera" para la funcionalidad actual, y en las pestañas "Rentabilidad", "Estrategias, "Backtesting" y "Recomendaciones" utiliza diferentes vistas dentro de la misma pagina de en '@frontend/index.html' para poder visualizar como usuario final cada una de las vistas por separado y no en el mismo dashboard. Muestra estas 4 pestañas tras el etiqueta de cierre de elemento de parrafo HTML del "aviso-legal". Por ejemplo, lo siguiente va en la pestana "Rentabilidad": Para las posiciones cerradas y abiertas quiero ver el rendimiento por filas con una fila indicando el total de Rendimiento USD y Rendimiento %. 
+En la pestaña "Recomendaciones" quiero una vista solo de las top 10 recomendaciones de Compra y Venta asi como un breve resumen del indicador tecnico que lo soporta.
+Entrevistame para cualquier duda de las vistas en las pestañas antes de escribir codigo.
+
+
 ---
 
 ## 7. Pull Requests
@@ -165,5 +174,15 @@ Tras consultarme los cambios relevantes del ticket, continua con /opsx:apply sec
 **Prompt 1:**
 
 **Prompt 2:**
+ Para la Entrega 2 comprueba:
+ * Mi repositorio remoto en GitHub contiene los fichero Readme.md y Prompts.md actualizados (y lo que ya empuje en la Entrega 1).
+ * El código incluye los scaffolds principales (Frontend, Backend y BD conectados o su equivalente).
+ * El flujo principal está parcialmente operativo: al menos una funcionalidad funciona de extremo a extremo (ya hace algo real).
+ * Describe 5 de las funcionalidades que he completado con el ciclo de OpenSpec ('/opsx:explore', 'propose' para planificacion y escribir la documentacion, 'apply' para escribir el codigo a partir de las specs y 'archive')
+ * Comprueba que uso solo credenciales de prueba y no hay secretos en el repositorio (.env.example en su lugar).
+ * La rama tiene la nomenclatura exacta: feature/entrega-2-sg.
+ * Si mi repositorio es privado (Opción A), comprueba que ya le diste acceso de lectura a la cuenta de GitHub LIDR-AI4Devs
+Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al repo remoto con la nomenclatura mencionada para la entrega-2-sg y haz el PR.
+
 
 **Prompt 3:**
