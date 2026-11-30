@@ -35,4 +35,4 @@
 - [x] 6.2 E2E del backtest con la cartera de demo, CSP y límite `429`; ampliar el `testMatch` del proyecto `vistas`
 - [x] 6.3 Quitar el bloque `[FE-04]` de `escenarios_pendientes.toml` y pasar `trazabilidad.py`
 - [x] 6.4 Actualizar el readme (1.3, 2.6 y backlog) y las capturas
-- [ ] 6.5 Pasar lint, typecheck, `npm run tipos`, Vitest y Playwright; subir y comprobar la CI
+- [x] 6.5 Pasar lint, typecheck, `npm run tipos`, Vitest y Playwright; subir y comprobar la CI
