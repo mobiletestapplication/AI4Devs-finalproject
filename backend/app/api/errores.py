@@ -21,6 +21,8 @@ from app.domain.errores import (
     FicheroDemasiadoGrande,
     FicheroNoAdmitido,
     FicheroNoValido,
+    ProveedorNoDisponible,
+    TickersSinHistorico,
 )
 
 MEDIA_PROBLEMA = "application/problem+json"
@@ -182,6 +184,27 @@ ERRORES_DE_DOMINIO: dict[type[ErrorDeDominio], tuple[int, str]] = {
 
 
 async def _dominio(_: Request, exc: Exception) -> JSONResponse:
+    if isinstance(exc, ProveedorNoDisponible):
+        # El motivo (la clase del fallo) no se muestra: el texto es siempre el mismo.
+        segundos = exc.reintentar_en
+        return respuesta_problema(
+            503,
+            "datos-mercado-no-disponibles",
+            titulo="Datos de mercado no disponibles",
+            detalle="Los datos de mercado no están disponibles. "
+            f"Vuelve a intentarlo en {segundos} s.",
+            cabeceras={"Retry-After": str(segundos)},
+            reintentar_en=segundos,
+        )
+    if isinstance(exc, TickersSinHistorico):
+        return respuesta_problema(
+            422,
+            "tickers-sin-historico",
+            titulo="Tickers sin histórico",
+            detalle="El proveedor de mercado no tiene precios históricos de: "
+            + ", ".join(exc.tickers),
+            tickers=exc.tickers,
+        )
     if isinstance(exc, FicheroNoValido):
         n = len(exc.errores)
         return respuesta_problema(

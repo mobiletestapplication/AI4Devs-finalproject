@@ -149,3 +149,11 @@ def test_los_descartes_no_llevan_los_valores_recibidos() -> None:
     (descarte,) = _descartes(fila(D07, cierre="<script>alert(1)</script>"))
 
     assert "script" not in repr(descarte)
+
+
+def test_a_decimal_con_numpy_float64() -> None:
+    """pandas devuelve ``numpy.float64``, cuyo ``repr`` no es un número (be-02-datos-mercado)."""
+    import numpy as np
+
+    assert a_decimal(np.float64(120.888)) == Decimal("120.888000")
+    assert a_decimal(np.float64("nan")) is None

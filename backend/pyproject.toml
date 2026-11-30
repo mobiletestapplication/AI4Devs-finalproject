@@ -15,6 +15,8 @@ dependencies = [
     "python-multipart>=0.0.20",
     "openpyxl>=3.1.5",
     "defusedxml>=0.7.1",
+    "yfinance>=1.8.0",
+    "pandas>=3.1.1",
 ]
 
 [dependency-groups]
@@ -30,6 +32,7 @@ dev = [
     "testcontainers[postgres]>=4.9",
     "types-openpyxl>=3.1.5.20261122",
     "types-defusedxml>=0.7.0.20260504",
+    "pandas-stubs>=3.1.0.261029",
 ]
 
 [tool.uv]
@@ -52,12 +55,17 @@ strict = true
 files = ["app", "tests/trazabilidad.py"]
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+module = ["yfinance", "yfinance.*", "curl_cffi", "curl_cffi.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers -m 'not red'"
 markers = [
     "escenario(identificador): escenario capability::Requirement::Scenario que prueba el test (sección 2.6 del readme)",
+    "red: llama al proveedor de mercado real; solo con pytest -m red, nunca en el CI normal",
 ]
 
 [tool.coverage.run]
@@ -96,6 +104,8 @@ forbidden_modules = [
     "app.infrastructure",
     "fastapi",
     "sqlalchemy",
+    "yfinance",
+    "pandas",
 ]
 
 [[tool.importlinter.contracts]]

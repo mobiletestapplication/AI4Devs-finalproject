@@ -12,6 +12,7 @@ import os
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from alembic.config import Config
@@ -141,6 +142,11 @@ class RelojFijo:
 
     def hoy(self) -> datetime.date:
         return self._hoy
+
+    def ahora(self) -> datetime.datetime:
+        return datetime.datetime.combine(
+            self._hoy, datetime.time(17, 0), tzinfo=ZoneInfo("America/New_York")
+        )
 
 
 @pytest.fixture

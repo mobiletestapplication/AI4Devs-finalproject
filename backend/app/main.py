@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from limits import RateLimitItem
 
 from app.adapters.xlsx.lector_xlsx import comprobar_defusedxml
+from app.api.dependencias import crear_proveedor
 from app.api.errores import registrar_manejadores
 from app.api.routers import cartera
 from app.api.seguridad import (
@@ -54,6 +55,7 @@ def crear_app(
     app.state.ajustes = ajustes
     app.state.motor = motor
     app.state.fabrica = crear_fabrica_sesiones(motor)
+    app.state.proveedor = crear_proveedor(ajustes)
     registrar_manejadores(app)
     app.include_router(cartera.router)
     # El último añadido es el más externo (design S1 de sec-01-seguridad-api):

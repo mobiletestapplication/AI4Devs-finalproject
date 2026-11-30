@@ -10,7 +10,10 @@ ZONA_MERCADO = ZoneInfo("America/New_York")
 
 
 class RelojNuevaYork:
-    """Implementa ``Reloj`` con la fecha actual en Nueva York."""
+    """Implementa ``Reloj`` con la fecha y el instante actuales en Nueva York."""
 
     def hoy(self) -> datetime.date:
-        return datetime.datetime.now(ZONA_MERCADO).date()
+        return self.ahora().date()
+
+    def ahora(self) -> datetime.datetime:
+        return datetime.datetime.now(ZONA_MERCADO)

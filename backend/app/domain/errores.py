@@ -4,6 +4,8 @@ Cada error lleva un ``motivo`` fijo, escrito por la aplicación: nunca contiene 
 recibidos del cliente ni de terceros.
 """
 
+from collections.abc import Iterable
+
 from app.domain.modelos import ErrorDeFila
 
 
@@ -29,3 +31,43 @@ class FicheroNoValido(ErrorDeDominio):
     def __init__(self, errores: list[ErrorDeFila]) -> None:
         super().__init__("el fichero tiene errores de contenido")
         self.errores = errores
+
+
+# --- Datos de mercado (be-02-datos-mercado, design M2 y M10) ---------------------------
+
+PROVEEDOR_RED = "red"
+PROVEEDOR_TIEMPO_AGOTADO = "tiempo agotado"
+PROVEEDOR_LIMITE = "límite de peticiones"
+PROVEEDOR_SERVIDOR = "error del servidor"
+PROVEEDOR_RESPUESTA_NO_VALIDA = "respuesta no válida"
+MOTIVOS_PROVEEDOR = frozenset(
+    {
+        PROVEEDOR_RED,
+        PROVEEDOR_TIEMPO_AGOTADO,
+        PROVEEDOR_LIMITE,
+        PROVEEDOR_SERVIDOR,
+        PROVEEDOR_RESPUESTA_NO_VALIDA,
+    }
+)
+PAUSA_PROVEEDOR_S = 60
+
+
+class ProveedorNoDisponible(ErrorDeDominio):
+    """No se han podido obtener precios y la caché no cubre el rango (503).
+
+    El motivo es una de las clases fijas de ``MOTIVOS_PROVEEDOR``: nunca texto del proveedor.
+    """
+
+    def __init__(self, motivo: str, reintentar_en: int = PAUSA_PROVEEDOR_S) -> None:
+        if motivo not in MOTIVOS_PROVEEDOR:
+            raise ValueError("motivo de proveedor no admitido")
+        super().__init__(motivo)
+        self.reintentar_en = max(1, reintentar_en)
+
+
+class TickersSinHistorico(ErrorDeDominio):
+    """El proveedor no tiene ningún precio histórico para algún ticker de la cartera (422)."""
+
+    def __init__(self, tickers: Iterable[str]) -> None:
+        super().__init__("no hay precios históricos para algún ticker de la cartera")
+        self.tickers = sorted(set(tickers))

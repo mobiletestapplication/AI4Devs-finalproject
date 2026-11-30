@@ -1,8 +1,10 @@
 """Modelos del dominio: dataclasses inmutables, sin I/O ni dependencias externas."""
 
 import datetime
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Final, Literal
 
 
 @dataclass(frozen=True)
@@ -20,6 +22,92 @@ class BarraDiaria:
     minimo: Decimal
     cierre: Decimal
     cierre_sin_ajustar: Decimal
+
+
+# --- Datos de mercado (be-02-datos-mercado, design M1, M2, M6 y M9) --------------------
+
+TipoDeAjuste = Literal["splits", "ninguno"]
+AJUSTE_SPLITS: Final = "splits"
+AJUSTE_NINGUNO: Final = "ninguno"
+
+
+@dataclass(frozen=True)
+class Split:
+    """Evento de split: a partir de ``fecha`` (incluida), cada acción pasa a ser ``proporcion``.
+
+    10:1 → ``Decimal(10)``; un contrasplit 1:10 → ``Decimal("0.1")``.
+    """
+
+    fecha: datetime.date
+    proporcion: Decimal
+
+
+@dataclass(frozen=True)
+class RespuestaTicker:
+    """Lo que devuelve el proveedor para un ticker, antes de normalizar y validar.
+
+    ``filas`` son mapeos con ``fecha``, ``ticker``, ``apertura``, ``maximo``, ``minimo`` y
+    ``cierre``, con los precios ya en ``Decimal`` (o ``None`` si no eran un número finito).
+    ``ajuste`` dice si el OHLC ya viene ajustado por splits (``splits``) o no (``ninguno``).
+    Un ticker sin datos tiene ``filas`` vacías: no es un error del proveedor.
+    """
+
+    filas: tuple[Mapping[str, object], ...]
+    ajuste: TipoDeAjuste
+    splits: tuple[Split, ...] = ()
+
+
+@dataclass(frozen=True)
+class Cobertura:
+    """Rango ya pedido al proveedor para un ticker (fila de ``COBERTURA_PRECIO``)."""
+
+    ticker: str
+    desde: datetime.date
+    hasta: datetime.date
+    actualizado_en: datetime.datetime
+    ultimo_split: datetime.date | None = None
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Descargas que necesita una petición (design M6).
+
+    ``recargas`` se piden en ``[desde, hasta]`` y sustituyen todo el histórico del ticker;
+    ``refrescos`` se piden en ``[refresco_desde, hasta]`` y se añaden con upsert.
+    """
+
+    desde: datetime.date
+    hasta: datetime.date
+    recargas: tuple[str, ...] = ()
+    refrescos: tuple[str, ...] = ()
+    refresco_desde: datetime.date | None = None
+
+    @property
+    def vacio(self) -> bool:
+        return not self.recargas and not self.refrescos
+
+
+@dataclass(frozen=True)
+class BarraAlineada:
+    """Barra de un ticker en una fecha del calendario.
+
+    ``rellenada`` si es la barra de una sesión anterior (hueco del ticker).
+    """
+
+    fecha: datetime.date
+    barra: BarraDiaria
+    rellenada: bool
+
+
+@dataclass(frozen=True)
+class DatosMercado:
+    """Resultado del servicio de datos de mercado (design M1)."""
+
+    series: Mapping[str, tuple[BarraDiaria, ...]]
+    sin_historico: frozenset[str] = frozenset()
+    ultima_sesion: datetime.date | None = None
+    actualizado_en: datetime.datetime | None = None
+    desactualizada: bool = False
 
 
 # --- Importación de la cartera (be-01b-importacion, design I1) ------------------------

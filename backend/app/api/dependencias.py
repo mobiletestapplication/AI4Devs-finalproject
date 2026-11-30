@@ -1,11 +1,19 @@
 """Raíz de composición: qué adaptador implementa cada puerto (sección 2.3 del readme)."""
 
-from fastapi import Request
+from typing import Annotated
 
+from fastapi import Depends, Request
+
+from app.adapters.precios.ficheros import ProveedorFicheros
+from app.adapters.precios.yfinance import ProveedorYfinance
 from app.adapters.reloj import RelojNuevaYork
 from app.adapters.xlsx.lector_xlsx import LectorXlsx
-from app.application.puertos import LectorCartera, Reloj, RepositorioCartera
+from app.application.mercado import ServicioMercado
+from app.application.puertos import LectorCartera, ProveedorPrecios, Reloj, RepositorioCartera
+from app.infrastructure.config import Ajustes
+from app.infrastructure.db.cache_precios import CachePreciosSql
 from app.infrastructure.db.repositorio_cartera import RepositorioCarteraSql
+from app.infrastructure.registro import registrar_descartes
 
 
 def obtener_lector() -> LectorCartera:
@@ -18,3 +26,24 @@ def obtener_reloj() -> Reloj:
 
 def obtener_repositorio(request: Request) -> RepositorioCartera:
     return RepositorioCarteraSql(request.app.state.fabrica)
+
+
+def crear_proveedor(ajustes: Ajustes) -> ProveedorPrecios:
+    """Proveedor según ``PROVEEDOR_PRECIOS``; se crea una vez por proceso (design M11).
+
+    Una sola instancia, porque la pausa de 60 s tras un fallo es estado del proceso.
+    """
+    if ajustes.proveedor_precios == "ficheros":
+        return ProveedorFicheros()
+    return ProveedorYfinance()
+
+
+def obtener_servicio_mercado(
+    request: Request, reloj: Annotated[Reloj, Depends(obtener_reloj)]
+) -> ServicioMercado:
+    return ServicioMercado(
+        request.app.state.proveedor,
+        CachePreciosSql(request.app.state.fabrica),
+        reloj,
+        registrar_descartes,
+    )

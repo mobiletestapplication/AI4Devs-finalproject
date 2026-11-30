@@ -6,6 +6,7 @@ import json
 import logging
 from collections.abc import Sequence
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -31,6 +32,9 @@ class LectorFijo:
 class RelojFijo:
     def hoy(self) -> datetime.date:
         return D("2025-03-07")
+
+    def ahora(self) -> datetime.datetime:
+        return datetime.datetime(2025, 3, 7, 17, 0, tzinfo=ZoneInfo("America/New_York"))
 
 
 class RepositorioEnMemoria:
