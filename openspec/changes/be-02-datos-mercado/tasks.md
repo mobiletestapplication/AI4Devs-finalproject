@@ -137,7 +137,7 @@ El change declara `skip_specs: true`, y la lista de pendientes no le asigna ning
   - pip-audit, incluida la cadena de `yfinance`;
   - trazabilidad (`uv run python tests/trazabilidad.py`) sin cambios en los pendientes.
 - [x] 6.3 Con `PROVEEDOR_PRECIOS=ficheros` en `docker compose -f compose.yaml up -d --build`, comprobar que la API arranca. Comprobar también, desde `docker compose exec api`, que un script de una línea que llama a `ServicioMercado.obtener(["AAPL"], ...)` llena `PRECIO_DIARIO` y `COBERTURA_PRECIO`, y que una segunda llamada no escribe nada nuevo (`obtenido_en` sin cambios).
-- [ ] 6.4 Hacer commit, subir la rama y comprobar con `gh run view` que el CI queda en verde en GitHub, sin ejecutar los tests `red`.
+- [x] 6.4 Hacer commit, subir la rama y comprobar con `gh run view` que el CI queda en verde en GitHub, sin ejecutar los tests `red`.
 
 ## Workflow follow-up
 
