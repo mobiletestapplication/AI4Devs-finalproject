@@ -11,11 +11,12 @@
 
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
+# Retirados por fe-04-backtesting: siguen en la spec viva hasta archivar el change, que quita
+# esta entrada al sincronizar el delta de navegacion-dashboard.
 [FE-04]
 escenarios = [
-  "backtesting::Sección de backtesting en pantalla::*",
-  "backtesting::Métricas de riesgo en pantalla::*",
-  "seguridad-api::Límite de frecuencia de las operaciones caras::Límite en pantalla",
+  "navegacion-dashboard::Vistas pendientes de las pestañas::Backtesting pendiente",
+  "navegacion-dashboard::Vistas pendientes de las pestañas::Recomendaciones pendiente",
 ]
 
 # --- Entrega 3 -----------------------------------------------------------------------

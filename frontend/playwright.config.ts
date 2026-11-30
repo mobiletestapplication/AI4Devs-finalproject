@@ -26,7 +26,7 @@ export default defineConfig({
     { name: 'carga', testMatch: /watchlist\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'vistas',
-      testMatch: /vistas\.spec\.ts/,
+      testMatch: /(vistas|backtesting)\.spec\.ts/,
       dependencies: ['carga'],
       use: { ...devices['Desktop Chrome'] },
     },

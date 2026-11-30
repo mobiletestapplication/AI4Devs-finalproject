@@ -11,6 +11,9 @@ colors:
   filete-fino: "#cfac95"
   baja: "#9c2a1d"
   sube: "#1d6b3a"
+  serie-estrategia: "#1f4e79"
+  serie-estrategia-2: "#6b3a7d"
+  serie-indice: "#7a5200"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, Times New Roman, serif"

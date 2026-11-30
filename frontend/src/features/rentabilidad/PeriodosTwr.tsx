@@ -11,8 +11,8 @@ import {
 } from 'recharts';
 
 import type { PeriodoTwr } from './api';
-import { COLORES } from './colores';
-import { porcentaje, puntos, tendenciaDeProporcion } from './formato';
+import { COLORES } from '../../shared/ui/colores';
+import { porcentaje, puntos, tendenciaDeProporcion } from '../../shared/ui/formatoEs';
 
 type Granularidad = 'mensual' | 'semanal';
 

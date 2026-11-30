@@ -1,4 +1,4 @@
-import { porcentaje, puntos, tendenciaDeProporcion, usd, usdConSigno } from './formato';
+import { porcentaje, puntos, tendenciaDeProporcion, usd, usdConSigno } from './formatoEs';
 
 describe('formato de la rentabilidad', () => {
   it('porcentaje con dos decimales y coma', () => {

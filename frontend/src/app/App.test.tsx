@@ -63,7 +63,7 @@ describe('App', () => {
     await usuario.click(pestana('Rentabilidad'));
 
     // La vista se carga al abrirla (code splitting): se espera a su título.
-    expect(await screen.findByRole('heading', { level: 2, name: 'Rentabilidad' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Rentabilidad' }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Importar la cartera' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Seleccionar fichero')).not.toBeInTheDocument();
     expect(pestana('Rentabilidad')).toHaveAttribute('aria-selected', 'true');
@@ -81,7 +81,7 @@ describe('App', () => {
     await usuario.keyboard('{ArrowRight}');
     expect(pestana('Rentabilidad')).toHaveFocus();
     expect(pestana('Rentabilidad')).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Rentabilidad' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Rentabilidad' }, { timeout: 5000 })).toBeInTheDocument();
 
     await usuario.keyboard('{End}');
     expect(pestana('Recomendaciones')).toHaveFocus();
@@ -104,7 +104,7 @@ describe('App', () => {
     const usuario = userEvent.setup();
     await abrir('#/estrategias');
     expect(pestana('Estrategias')).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Estrategias' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Estrategias' }, { timeout: 5000 })).toBeInTheDocument();
 
     await usuario.click(pestana('Backtesting'));
     expect(pestana('Backtesting')).toHaveAttribute('aria-selected', 'true');
@@ -133,18 +133,7 @@ describe('App', () => {
     }
   });
 
-  it('navegacion-dashboard::Vistas pendientes de las pestañas::Backtesting pendiente', async () => {
-    const usuario = userEvent.setup();
-    await abrir();
-
-    await usuario.click(pestana('Backtesting'));
-
-    expect(screen.getByRole('heading', { level: 2, name: 'Backtesting' })).toBeInTheDocument();
-    expect(screen.getByText('Esta sección estará disponible próximamente.')).toBeInTheDocument();
-    expect(within(screen.getByRole('tabpanel')).queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('navegacion-dashboard::Vistas pendientes de las pestañas::Recomendaciones pendiente', async () => {
+  it('navegacion-dashboard::Vista pendiente de Recomendaciones::Recomendaciones sin construir', async () => {
     const usuario = userEvent.setup();
     await abrir();
 

@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { expect, type Page, test } from '@playwright/test';
 
-import { DIRECTORIO_XLSX } from './preparar';
+import { asegurarCartera, vigilarCsp, violacionesDeCsp } from './comun';
 
 /**
  * Vistas del dashboard (fe-03-estrategias): pestañas, Estrategias y Rentabilidad contra nginx
@@ -13,46 +10,9 @@ import { DIRECTORIO_XLSX } from './preparar';
  */
 
 const PESTANAS = ['Cartera', 'Rentabilidad', 'Estrategias', 'Backtesting', 'Recomendaciones'];
-const TIPO_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const AVISO = 'Las señales son orientativas y no constituyen asesoramiento financiero';
 
-test.beforeAll(async ({ request }) => {
-  const actuales = await request.get('/api/cartera/posiciones');
-  const posiciones = (await actuales.json()) as unknown[];
-  if (posiciones.length > 0) return;
-  const respuesta = await request.post('/api/cartera/importacion', {
-    multipart: {
-      fichero: {
-        name: 'cartera-valida.xlsx',
-        mimeType: TIPO_XLSX,
-        buffer: readFileSync(join(DIRECTORIO_XLSX, 'cartera-valida.xlsx')),
-      },
-    },
-  });
-  expect(respuesta.status()).toBe(201);
-});
-
-/** Registra las violaciones de la CSP de nginx: ninguna vista puede provocarlas. */
-async function vigilarCsp(pagina: Page): Promise<() => string[]> {
-  const mensajes: string[] = [];
-  pagina.on('console', (m) => {
-    if (/Content Security Policy|Refused to/i.test(m.text())) mensajes.push(m.text());
-  });
-  await pagina.addInitScript(() => {
-    document.addEventListener('securitypolicyviolation', (e) => {
-      const lista = ((window as unknown as { __csp?: string[] }).__csp ??= []);
-      lista.push(`${e.violatedDirective}: ${e.blockedURI}`);
-    });
-  });
-  return () => mensajes;
-}
-
-async function violacionesDeCsp(pagina: Page, consola: () => string[]): Promise<string[]> {
-  const delNavegador = await pagina.evaluate(
-    () => (window as unknown as { __csp?: string[] }).__csp ?? [],
-  );
-  return [...consola(), ...delNavegador];
-}
+test.beforeAll(async ({ request }) => asegurarCartera(request));
 
 const pestana = (pagina: Page, nombre: string) => pagina.getByRole('tab', { name: nombre });
 
@@ -111,16 +71,16 @@ test('navegacion-dashboard::Cambio de pestaña::Enlace directo y botón Atrás',
   expect(page.url()).toContain('#/estrategias');
 });
 
-for (const titulo of ['Backtesting', 'Recomendaciones']) {
-  test(`navegacion-dashboard::Vistas pendientes de las pestañas::${titulo} pendiente`, async ({ page }) => {
-    await page.goto('/');
+test('navegacion-dashboard::Vista pendiente de Recomendaciones::Recomendaciones sin construir', async ({
+  page,
+}) => {
+  await page.goto('/');
 
-    await pestana(page, titulo).click();
+  await pestana(page, 'Recomendaciones').click();
 
-    await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeVisible();
-    await expect(page.getByText('Esta sección estará disponible próximamente.')).toBeVisible();
-  });
-}
+  await expect(page.getByRole('heading', { level: 2, name: 'Recomendaciones' })).toBeVisible();
+  await expect(page.getByText('Esta sección estará disponible próximamente.')).toBeVisible();
+});
 
 test('estrategias-indicador::Tabla y gráfico de señales en pantalla::Detalle de un ticker', async ({
   page,

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import type { Twr } from './api';
-import { porcentaje, puntos, tendenciaDeProporcion } from './formato';
+import { porcentaje, puntos, tendenciaDeProporcion } from '../../shared/ui/formatoEs';
 import './Rentabilidad.css';
 
 const SIN_ANUALIZADA = 'No aplicable (periodo inferior a un año)';

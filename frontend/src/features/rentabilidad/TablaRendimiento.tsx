@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import type { Posicion } from '../../shared/api/posiciones';
-import { porcentajeConSigno, tendenciaDeValor, usd, usdConSigno } from './formato';
+import { porcentajeConSigno, tendenciaDeValor, usd, usdConSigno } from '../../shared/ui/formatoEs';
 import './Rentabilidad.css';
 import { coste, totalizar } from './totales';
 

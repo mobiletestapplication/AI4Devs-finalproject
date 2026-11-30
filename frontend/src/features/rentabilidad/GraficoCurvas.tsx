@@ -11,8 +11,8 @@ import {
 } from 'recharts';
 
 import type { PuntoCurva } from './api';
-import { COLORES } from './colores';
-import { numeroDeCurva } from './formatoCurva';
+import { COLORES } from '../../shared/ui/colores';
+import { numeroDeCurva } from '../../shared/ui/formatoCurva';
 import { type FilaDeCurva as Fila, unirCurvas } from './curvas';
 
 function resumen(filas: Fila[], ticker: string | null): string {

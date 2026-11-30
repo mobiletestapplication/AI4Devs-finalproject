@@ -15,6 +15,9 @@ import { ID_PANEL, idPestana, type Vista } from './vistas';
 const VistaEstrategias = lazy(() =>
   import('../features/estrategias/VistaEstrategias').then((m) => ({ default: m.VistaEstrategias })),
 );
+const VistaBacktesting = lazy(() =>
+  import('../features/backtesting/VistaBacktesting').then((m) => ({ default: m.VistaBacktesting })),
+);
 const VistaRentabilidad = lazy(() =>
   import('../features/rentabilidad/VistaRentabilidad').then((m) => ({ default: m.VistaRentabilidad })),
 );
@@ -24,7 +27,7 @@ const VISTAS_DE_LA_APP: Record<Vista, () => ReactNode> = {
   cartera: () => <PantallaCartera />,
   rentabilidad: () => <VistaRentabilidad />,
   estrategias: () => <VistaEstrategias />,
-  backtesting: () => <VistaPendiente titulo="Backtesting" />,
+  backtesting: () => <VistaBacktesting />,
   recomendaciones: () => <VistaPendiente titulo="Recomendaciones" />,
 };
 

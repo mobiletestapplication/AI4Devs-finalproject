@@ -3,7 +3,7 @@
  * "+11,00 pp"). El signo negativo es el menos de Unicode (U+2212), como en la Watchlist.
  */
 
-import { type Tendencia, tendencia } from '../../shared/ui/formato';
+import { type Tendencia, tendencia } from './formato';
 
 const MENOS = '−';
 // `always`: en es-ES un número de cuatro cifras no lleva punto de millares por defecto (1000),
