@@ -1,0 +1,115 @@
+/* Vista de backtesting (fe-04-backtesting, design G3 a G6). Sin estilos en línea. */
+
+.backtesting__aviso-legal,
+.backtesting__nota {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.backtesting__accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--paso) * 2);
+}
+
+.backtesting__orden {
+  margin: var(--paso) 0;
+}
+
+.aviso-sesgo {
+  padding: var(--paso) 0;
+  border-top: 1px solid var(--filete-fino);
+  border-bottom: 1px solid var(--filete-fino);
+}
+
+.tabla--comparativa .numerica,
+.tabla--operaciones .numerica {
+  text-align: right;
+}
+
+.tabla--comparativa th,
+.tabla--comparativa td,
+.tabla--operaciones th,
+.tabla--operaciones td {
+  padding-right: calc(var(--paso) * 2);
+  white-space: nowrap;
+}
+
+.tabla--comparativa tbody th,
+.tabla--operaciones tbody th {
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fila-mejor th,
+.fila-mejor td {
+  background: var(--papel-claro);
+  font-weight: 700;
+}
+
+.etiqueta-base,
+.etiqueta-mejor {
+  margin-left: var(--paso);
+  padding: 1px 6px;
+  border: 1px solid var(--tinta-suave);
+  color: var(--tinta-suave);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.etiqueta-mejor {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.enlace[aria-pressed='true'] {
+  text-decoration-thickness: 3px;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--paso) calc(var(--paso) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda__serie {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--paso);
+  padding: 4px 8px;
+  border: 1px solid var(--filete);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.leyenda__serie[aria-pressed='false'] {
+  color: var(--tinta-suave);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.mejoras {
+  display: grid;
+  gap: var(--paso);
+  padding-left: calc(var(--paso) * 2.5);
+}

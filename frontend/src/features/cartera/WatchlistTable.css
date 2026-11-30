@@ -1,0 +1,162 @@
+/* Watchlist (fe-01-watchlist, design W6 y W9). Sin estilos en línea: la CSP de nginx no los admite. */
+
+.watchlist {
+  margin-top: calc(var(--paso) * 6);
+  padding-top: calc(var(--paso) * 3);
+  border-top: 3px double var(--tinta);
+}
+
+.watchlist__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--paso) * 2);
+}
+
+.watchlist h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Un contenedor propio para que la tabla se desplace en horizontal sin romper la página. */
+.watchlist__desplazable {
+  overflow-x: auto;
+}
+
+.tabla--watchlist th,
+.tabla--watchlist td {
+  padding-right: calc(var(--paso) * 2);
+  white-space: nowrap;
+}
+
+.tabla--watchlist .numerica {
+  text-align: right;
+}
+
+.ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color 160ms ease-out;
+}
+
+.ordenar:hover {
+  color: var(--tinta);
+}
+
+.ordenar:focus-visible,
+.sin-precio:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.ordenar__flecha {
+  display: inline-block;
+  min-width: 1em;
+  font-size: 0.625rem;
+}
+
+/* Las etiquetas se distinguen por forma y peso, no solo por color. */
+.etiqueta {
+  display: inline-block;
+  padding: 1px calc(var(--paso) * 1);
+  border: 1px solid var(--tinta);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.etiqueta--corto {
+  background: transparent;
+  color: var(--tinta);
+}
+
+.etiqueta--largo {
+  background: var(--tinta);
+  color: var(--papel-claro);
+}
+
+.watchlist__vacia {
+  margin: calc(var(--paso) * 2) 0 0;
+  color: var(--tinta-suave);
+  font-style: italic;
+}
+
+.estado-vacio {
+  margin: 0 0 calc(var(--paso) * 3);
+  font: italic 400 1.25rem/1.4 var(--serif);
+}
+
+.pantalla-cartera {
+  display: block;
+}
+
+/* Zona de arrastre y diálogo de sustitución (fe-01-watchlist, W2 y W3). */
+
+.zona {
+  padding: calc(var(--paso) * 2);
+  border: 1px dashed var(--filete);
+  transition: background-color 160ms ease-out;
+}
+
+.zona--activa {
+  border-color: var(--tinta);
+  background: var(--papel-claro);
+}
+
+.zona__pista {
+  margin: 0 0 calc(var(--paso) * 1.5);
+  color: var(--tinta-suave);
+}
+
+.subida__progreso {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin-bottom: var(--paso);
+  accent-color: var(--tinta);
+}
+
+.dialogo {
+  max-width: 28rem;
+  padding: calc(var(--paso) * 3);
+  border: 1px solid var(--tinta);
+  background: var(--papel-claro);
+  color: var(--tinta);
+}
+
+.dialogo::backdrop {
+  background: rgb(31 26 23 / 55%);
+}
+
+.dialogo h2 {
+  margin: 0 0 var(--paso);
+  font-family: var(--serif);
+  font-size: 1.375rem;
+}
+
+.dialogo__botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--paso) * 1.5);
+  margin-top: calc(var(--paso) * 3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zona,
+  .ordenar {
+    transition: none;
+  }
+}
