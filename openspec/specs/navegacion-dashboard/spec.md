@@ -31,13 +31,9 @@ El sistema SHALL permitir cambiar de pestaña sin recargar la página con el rat
 - **WHEN** la persona cambia de una pestaña a otra
 - **THEN** el aviso "Las señales son orientativas y no constituyen asesoramiento financiero" sigue visible sobre las pestañas
 
-### Requirement: Vistas pendientes de las pestañas
-El sistema SHALL mostrar en las pestañas Backtesting y Recomendaciones, mientras no estén construidas, una vista con el título de la sección y un mensaje de que estará disponible próximamente, sin errores ni controles que no funcionen.
+### Requirement: Vista pendiente de Recomendaciones
+El sistema SHALL mostrar en la pestaña Recomendaciones, mientras no esté construida, una vista con el título de la sección y un mensaje de que estará disponible próximamente, sin errores ni controles que no funcionen.
 
-#### Scenario: Backtesting pendiente
-- **WHEN** la persona pulsa la pestaña Backtesting
-- **THEN** ve el título "Backtesting" y el mensaje "Esta sección estará disponible próximamente"
-
-#### Scenario: Recomendaciones pendiente
+#### Scenario: Recomendaciones sin construir
 - **WHEN** la persona pulsa la pestaña Recomendaciones
 - **THEN** ve el título "Recomendaciones" y el mensaje "Esta sección estará disponible próximamente"

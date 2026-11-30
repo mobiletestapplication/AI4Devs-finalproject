@@ -11,14 +11,6 @@
 
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
-# Retirados por fe-04-backtesting: siguen en la spec viva hasta archivar el change, que quita
-# esta entrada al sincronizar el delta de navegacion-dashboard.
-[FE-04]
-escenarios = [
-  "navegacion-dashboard::Vistas pendientes de las pestañas::Backtesting pendiente",
-  "navegacion-dashboard::Vistas pendientes de las pestañas::Recomendaciones pendiente",
-]
-
 # --- Entrega 3 -----------------------------------------------------------------------
 
 [BE-08]

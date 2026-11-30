@@ -282,3 +282,14 @@ El sistema SHALL responder a `POST /api/backtests` con `422 Unprocessable Entity
 #### Scenario: Compra posterior a la última sesión cerrada
 - **WHEN** la única compra de la cartera es de hoy, la sesión de hoy todavía no ha cerrado y el cliente envía `POST /api/backtests`
 - **THEN** el sistema responde `409 Conflict` indicando que no hay sesiones de mercado cerradas que valorar
+
+### Requirement: Resultado del backtest entre vistas
+El sistema SHALL conservar el último resultado del backtest al cambiar de pestaña y volver, sin repetir el cálculo, y SHALL avisar de que el resultado ya no corresponde a la cartera cuando se importa una cartera nueva, sin borrarlo hasta que la persona lo ejecute de nuevo.
+
+#### Scenario: Volver a la pestaña
+- **WHEN** la persona ejecuta el backtest, cambia a la pestaña Estrategias y vuelve a Backtesting
+- **THEN** ve el mismo resultado, sin indicador de progreso y sin una nueva ejecución
+
+#### Scenario: Cartera cambiada
+- **WHEN** la persona importa una cartera nueva después de ejecutar el backtest y abre la pestaña Backtesting
+- **THEN** ve el resultado anterior con el aviso "La cartera ha cambiado desde este resultado; ejecútalo de nuevo" y el botón "Ejecutar backtest" disponible
