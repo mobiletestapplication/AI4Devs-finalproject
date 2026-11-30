@@ -4,14 +4,11 @@
  * Los tipos vienen de `shared/api/esquema.ts`, generado desde el OpenAPI.
  */
 
-import { ErrorApi, pedir, type Esquemas } from '../../shared/api/cliente';
+import { type Esquemas, pedir } from '../../shared/api/cliente';
 import type { Problema } from '../../shared/api/problema';
 
 export const RUTA_IMPORTACION = '/api/cartera/importacion';
-export const RUTA_POSICIONES = '/api/cartera/posiciones';
 export const CAMPO_FICHERO = 'fichero';
-
-export type Posicion = Esquemas['PosicionRespuesta'];
 
 export interface Recuentos {
   posiciones: number;
@@ -35,9 +32,4 @@ export async function importarCartera(fichero: File): Promise<ResultadoImportaci
   return { tipo: 'importada', recuentos: { posiciones: posiciones_importadas, abiertas, cerradas } };
 }
 
-/** Posiciones de la cartera vigente; lista vacía si no hay cartera. Lanza `ErrorApi`. */
-export async function obtenerPosiciones(): Promise<Posicion[]> {
-  const resultado = await pedir<Posicion[]>(RUTA_POSICIONES);
-  if (!resultado.ok) throw new ErrorApi(resultado.problema);
-  return resultado.datos;
-}
+export { obtenerPosiciones, type Posicion, RUTA_POSICIONES } from '../../shared/api/posiciones';

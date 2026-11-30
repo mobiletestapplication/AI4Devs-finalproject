@@ -11,12 +11,6 @@
 
 # --- Entrega 2: backtesting ----------------------------------------------------------
 
-[FE-03]
-escenarios = [
-  "estrategias-indicador::Selección de estrategia en pantalla::*",
-  "estrategias-indicador::Tabla y gráfico de señales en pantalla::*",
-]
-
 [FE-04]
 escenarios = [
   "backtesting::Sección de backtesting en pantalla::*",
@@ -39,11 +33,6 @@ escenarios = [
 escenarios = [
   "importacion-cartera::Cabecera de resumen en pantalla::*",
   "importacion-cartera::Descarga del ejemplo en pantalla::*",
-]
-
-[FE-02]
-escenarios = [
-  "rentabilidad-twr::Panel de rentabilidad en pantalla::*",
 ]
 
 [BE-06]

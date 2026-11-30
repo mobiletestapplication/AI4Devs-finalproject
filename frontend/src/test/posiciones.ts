@@ -20,3 +20,22 @@ export function posicion(parcial: Partial<Posicion> = {}): Posicion {
     ...parcial,
   };
 }
+
+/** Posición con coste (cantidad × precio de compra) y rendimiento conocidos. */
+export function posicionConRendimiento(
+  ticker: string,
+  coste: number,
+  rendimientoUsd: number | null,
+  parcial: Partial<Posicion> = {},
+) {
+  return posicion({
+    ticker,
+    cantidad: 10,
+    precio_compra: coste / 10,
+    rendimiento_usd: rendimientoUsd,
+    rendimiento_pct: rendimientoUsd === null ? null : Math.round((rendimientoUsd / coste) * 10000) / 100,
+    precio_referencia: rendimientoUsd === null ? null : coste / 10 + rendimientoUsd / 10,
+    motivo: rendimientoUsd === null ? 'precio no disponible: el proveedor no tiene cotizaciones del ticker' : null,
+    ...parcial,
+  });
+}

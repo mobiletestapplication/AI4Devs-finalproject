@@ -6,16 +6,14 @@
  * tickets posteriores. Un rechazo no invalida nada: la pantalla sigue con la cartera anterior.
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { importarCartera, obtenerPosiciones } from './api';
+import { CLAVE_CARTERA } from '../../shared/api/claves';
+import { CLAVE_POSICIONES } from '../../shared/api/posiciones';
+import { importarCartera } from './api';
 
-export const CLAVE_CARTERA = ['cartera'] as const;
-export const CLAVE_POSICIONES = [...CLAVE_CARTERA, 'posiciones'] as const;
-
-export function usePosiciones() {
-  return useQuery({ queryKey: CLAVE_POSICIONES, queryFn: obtenerPosiciones, retry: 1 });
-}
+export { CLAVE_CARTERA, CLAVE_POSICIONES };
+export { usePosiciones } from '../../shared/api/posiciones';
 
 export function useImportar() {
   const cliente = useQueryClient();

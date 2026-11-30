@@ -47,15 +47,6 @@
   margin-top: calc(var(--paso) * 4);
 }
 
-.solo-lector {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .boton {
   display: inline-flex;
   align-items: center;
@@ -165,49 +156,6 @@
 
 .subida__enviando {
   color: var(--tinta-suave);
-}
-
-.tabla {
-  width: 100%;
-  margin-top: calc(var(--paso) * 1.5);
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.tabla caption {
-  padding-bottom: var(--paso);
-  color: var(--tinta-suave);
-  font-size: 0.875rem;
-  text-align: left;
-}
-
-.tabla th {
-  padding: var(--paso) calc(var(--paso) * 1.5) var(--paso) 0;
-  border-bottom: 1px solid var(--tinta);
-  color: var(--tinta-suave);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.tabla td {
-  padding: calc(var(--paso) * 1.25) calc(var(--paso) * 1.5) calc(var(--paso) * 1.25) 0;
-  border-bottom: 1px solid var(--filete-fino);
-  vertical-align: top;
-}
-
-.tabla .tabla__fila {
-  width: 4rem;
-  padding-right: calc(var(--paso) * 3);
-  font-weight: 700;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.tabla--errores .tabla__motivo {
-  color: var(--baja);
 }
 
 @media (max-width: 900px) {

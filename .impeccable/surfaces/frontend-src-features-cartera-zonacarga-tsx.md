@@ -2,7 +2,7 @@
 version: 1
 slug: "frontend-src-features-cartera-zonacarga-tsx"
 primary_target: "frontend/src/features/cartera/ZonaCarga.tsx"
-related_targets: ["frontend/src/app/App.tsx"]
+related_targets: ["frontend/src/app/App.tsx", "frontend/src/app/Pestanas.tsx"]
 ---
 
 # Formulario de subida de la cartera

@@ -94,7 +94,7 @@ class CarteraRealRespuesta(BaseModel):
     curva: list[PuntoCurvaRespuesta]
 
 
-class EstrategiaRespuesta(BaseModel):
+class EstrategiaSimuladaRespuesta(BaseModel):
     id: str
     seleccionada: bool
     parametros: dict[str, int]
@@ -103,7 +103,7 @@ class EstrategiaRespuesta(BaseModel):
     operaciones: list[OperacionRespuesta]
 
     @classmethod
-    def de(cls, e: EstrategiaSimulada) -> "EstrategiaRespuesta":
+    def de(cls, e: EstrategiaSimulada) -> "EstrategiaSimuladaRespuesta":
         return cls(
             id=e.id,
             seleccionada=e.seleccionada,
@@ -150,7 +150,7 @@ class AvisoSesgoRespuesta(BaseModel):
 
 class BacktestRespuesta(BaseModel):
     cartera_real: CarteraRealRespuesta
-    estrategias: list[EstrategiaRespuesta]
+    estrategias: list[EstrategiaSimuladaRespuesta]
     lineas_base: list[LineaBaseRespuesta]
     comparativa: list[str]
     orden_aplicado: Literal["twr", "sharpe", "calmar", "drawdown"]
@@ -164,7 +164,7 @@ class BacktestRespuesta(BaseModel):
                 metricas=MetricasRespuesta.de(r.cartera_real.metricas),
                 curva=_curva(r.cartera_real.curva),
             ),
-            estrategias=[EstrategiaRespuesta.de(e) for e in r.estrategias],
+            estrategias=[EstrategiaSimuladaRespuesta.de(e) for e in r.estrategias],
             lineas_base=[LineaBaseRespuesta.de(linea) for linea in r.lineas_base],
             comparativa=r.comparativa,
             orden_aplicado=r.orden_aplicado,

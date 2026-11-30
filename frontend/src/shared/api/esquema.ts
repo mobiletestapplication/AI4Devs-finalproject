@@ -138,7 +138,7 @@ export interface components {
         BacktestRespuesta: {
             cartera_real: components["schemas"]["CarteraRealRespuesta"];
             /** Estrategias */
-            estrategias: components["schemas"]["app__api__routers__backtests__EstrategiaRespuesta"][];
+            estrategias: components["schemas"]["EstrategiaSimuladaRespuesta"][];
             /** Lineas Base */
             lineas_base: components["schemas"]["LineaBaseRespuesta"][];
             /** Comparativa */
@@ -168,6 +168,35 @@ export interface components {
             /** Curva */
             curva: components["schemas"]["PuntoCurvaRespuesta"][];
         };
+        /** EstrategiaCatalogoRespuesta */
+        EstrategiaCatalogoRespuesta: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Indicador */
+            indicador: string;
+            /** Descripcion */
+            descripcion: string;
+            /** Parametros */
+            parametros: components["schemas"]["ParametroRespuesta"][];
+        };
+        /** EstrategiaSimuladaRespuesta */
+        EstrategiaSimuladaRespuesta: {
+            /** Id */
+            id: string;
+            /** Seleccionada */
+            seleccionada: boolean;
+            /** Parametros */
+            parametros: {
+                [key: string]: number;
+            };
+            metricas: components["schemas"]["MetricasRespuesta"];
+            /** Curva */
+            curva: components["schemas"]["PuntoCurvaRespuesta"][];
+            /** Operaciones */
+            operaciones: components["schemas"]["OperacionRespuesta"][];
+        };
         /** HistoricoRespuesta */
         HistoricoRespuesta: {
             /** Estrategia */
@@ -179,7 +208,7 @@ export interface components {
                 [key: string]: number;
             };
             /** Serie */
-            serie: components["schemas"]["app__api__routers__estrategias__PuntoRespuesta"][];
+            serie: components["schemas"]["PuntoSenalRespuesta"][];
             /** Cambios */
             cambios: components["schemas"]["CambioRespuesta"][];
         };
@@ -381,6 +410,34 @@ export interface components {
             /** Valor */
             valor: number;
         };
+        /** PuntoCurvaTwrRespuesta */
+        PuntoCurvaTwrRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Valor */
+            valor: number;
+        };
+        /** PuntoSenalRespuesta */
+        PuntoSenalRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Cierre */
+            cierre: number;
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            } | null;
+            /** Senal */
+            senal: string;
+            /** Intensidad */
+            intensidad: number;
+        };
         /**
          * RespuestaImportacion
          * @example {
@@ -515,70 +572,13 @@ export interface components {
             /** Motivo Indice */
             motivo_indice: string | null;
             /** Curva */
-            curva: components["schemas"]["app__api__routers__rentabilidad__PuntoRespuesta"][];
+            curva: components["schemas"]["PuntoCurvaTwrRespuesta"][];
             /** Curva Indice */
-            curva_indice: components["schemas"]["app__api__routers__rentabilidad__PuntoRespuesta"][] | null;
+            curva_indice: components["schemas"]["PuntoCurvaTwrRespuesta"][] | null;
             /** Mensual */
             mensual: components["schemas"]["PeriodoRespuesta"][];
             /** Semanal */
             semanal: components["schemas"]["PeriodoRespuesta"][];
-        };
-        /** EstrategiaRespuesta */
-        app__api__routers__backtests__EstrategiaRespuesta: {
-            /** Id */
-            id: string;
-            /** Seleccionada */
-            seleccionada: boolean;
-            /** Parametros */
-            parametros: {
-                [key: string]: number;
-            };
-            metricas: components["schemas"]["MetricasRespuesta"];
-            /** Curva */
-            curva: components["schemas"]["PuntoCurvaRespuesta"][];
-            /** Operaciones */
-            operaciones: components["schemas"]["OperacionRespuesta"][];
-        };
-        /** EstrategiaRespuesta */
-        app__api__routers__estrategias__EstrategiaRespuesta: {
-            /** Id */
-            id: string;
-            /** Nombre */
-            nombre: string;
-            /** Indicador */
-            indicador: string;
-            /** Descripcion */
-            descripcion: string;
-            /** Parametros */
-            parametros: components["schemas"]["ParametroRespuesta"][];
-        };
-        /** PuntoRespuesta */
-        app__api__routers__estrategias__PuntoRespuesta: {
-            /**
-             * Fecha
-             * Format: date
-             */
-            fecha: string;
-            /** Cierre */
-            cierre: number;
-            /** Valores */
-            valores: {
-                [key: string]: number;
-            } | null;
-            /** Senal */
-            senal: string;
-            /** Intensidad */
-            intensidad: number;
-        };
-        /** PuntoRespuesta */
-        app__api__routers__rentabilidad__PuntoRespuesta: {
-            /**
-             * Fecha
-             * Format: date
-             */
-            fecha: string;
-            /** Valor */
-            valor: number;
         };
     };
     responses: never;
@@ -790,7 +790,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__routers__estrategias__EstrategiaRespuesta"][];
+                    "application/json": components["schemas"]["EstrategiaCatalogoRespuesta"][];
                 };
             };
         };

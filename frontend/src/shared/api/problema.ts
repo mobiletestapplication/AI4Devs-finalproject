@@ -11,11 +11,20 @@ export interface ErrorDeFila {
   mensaje: string;
 }
 
+/** Un parámetro rechazado por la validación de la API (400): su nombre y un motivo fijo. */
+export interface CampoNoValido {
+  ubicacion: string;
+  campo: string;
+  motivo: string;
+}
+
 export interface Problema {
   status: number;
   titulo: string;
   detalle: string | null;
   errores: ErrorDeFila[];
+  /** Parámetros no válidos de un 400 (vacío en el resto de errores). */
+  campos: CampoNoValido[];
   reintentarEn: number | null;
   incidencia: string | null;
 }
@@ -48,6 +57,18 @@ function erroresDeFila(valor: unknown): ErrorDeFila[] {
   });
 }
 
+function camposNoValidos(valor: unknown): CampoNoValido[] {
+  if (!Array.isArray(valor)) return [];
+  return valor.flatMap((e: unknown) => {
+    if (typeof e !== 'object' || e === null) return [];
+    const { ubicacion, campo, motivo } = e as Record<string, unknown>;
+    const nombre = texto(campo);
+    const razon = texto(motivo);
+    if (nombre === null || razon === null) return [];
+    return [{ ubicacion: texto(ubicacion) ?? 'consulta', campo: nombre, motivo: razon }];
+  });
+}
+
 /** Lee el cuerpo de un error; si no es problem+json (red, proxy), devuelve un problema genérico. */
 export async function leerProblema(respuesta: Response): Promise<Problema> {
   const retryAfter = entero(respuesta.headers.get('retry-after'));
@@ -56,6 +77,7 @@ export async function leerProblema(respuesta: Response): Promise<Problema> {
     titulo: 'Error',
     detalle: null,
     errores: [],
+    campos: [],
     reintentarEn: retryAfter,
     incidencia: null,
   };
@@ -69,6 +91,7 @@ export async function leerProblema(respuesta: Response): Promise<Problema> {
       titulo: texto(cuerpo.title) ?? generico.titulo,
       detalle: texto(cuerpo.detail),
       errores: erroresDeFila(cuerpo.errores),
+      campos: camposNoValidos(cuerpo.errores),
       reintentarEn: entero(cuerpo.reintentar_en) ?? retryAfter,
       incidencia: texto(cuerpo.incidencia),
     };

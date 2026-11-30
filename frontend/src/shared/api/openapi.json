@@ -334,7 +334,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/app__api__routers__estrategias__EstrategiaRespuesta"
+                    "$ref": "#/components/schemas/EstrategiaCatalogoRespuesta"
                   },
                   "type": "array",
                   "title": "Response Catalogo Api Estrategias Get"
@@ -1116,7 +1116,7 @@
           },
           "estrategias": {
             "items": {
-              "$ref": "#/components/schemas/app__api__routers__backtests__EstrategiaRespuesta"
+              "$ref": "#/components/schemas/EstrategiaSimuladaRespuesta"
             },
             "type": "array",
             "title": "Estrategias"
@@ -1207,6 +1207,88 @@
         ],
         "title": "CarteraRealRespuesta"
       },
+      "EstrategiaCatalogoRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "indicador": {
+            "type": "string",
+            "title": "Indicador"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "parametros": {
+            "items": {
+              "$ref": "#/components/schemas/ParametroRespuesta"
+            },
+            "type": "array",
+            "title": "Parametros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "indicador",
+          "descripcion",
+          "parametros"
+        ],
+        "title": "EstrategiaCatalogoRespuesta"
+      },
+      "EstrategiaSimuladaRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "seleccionada": {
+            "type": "boolean",
+            "title": "Seleccionada"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "metricas": {
+            "$ref": "#/components/schemas/MetricasRespuesta"
+          },
+          "curva": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoCurvaRespuesta"
+            },
+            "type": "array",
+            "title": "Curva"
+          },
+          "operaciones": {
+            "items": {
+              "$ref": "#/components/schemas/OperacionRespuesta"
+            },
+            "type": "array",
+            "title": "Operaciones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seleccionada",
+          "parametros",
+          "metricas",
+          "curva",
+          "operaciones"
+        ],
+        "title": "EstrategiaSimuladaRespuesta"
+      },
       "HistoricoRespuesta": {
         "properties": {
           "estrategia": {
@@ -1226,7 +1308,7 @@
           },
           "serie": {
             "items": {
-              "$ref": "#/components/schemas/app__api__routers__estrategias__PuntoRespuesta"
+              "$ref": "#/components/schemas/PuntoSenalRespuesta"
             },
             "type": "array",
             "title": "Serie"
@@ -1871,6 +1953,69 @@
         ],
         "title": "PuntoCurvaRespuesta"
       },
+      "PuntoCurvaTwrRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "valor"
+        ],
+        "title": "PuntoCurvaTwrRespuesta"
+      },
+      "PuntoSenalRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "cierre": {
+            "type": "number",
+            "title": "Cierre"
+          },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "cierre",
+          "valores",
+          "senal",
+          "intensidad"
+        ],
+        "title": "PuntoSenalRespuesta"
+      },
       "RespuestaImportacion": {
         "properties": {
           "posiciones_importadas": {
@@ -2078,7 +2223,7 @@
           },
           "curva": {
             "items": {
-              "$ref": "#/components/schemas/app__api__routers__rentabilidad__PuntoRespuesta"
+              "$ref": "#/components/schemas/PuntoCurvaTwrRespuesta"
             },
             "type": "array",
             "title": "Curva"
@@ -2087,7 +2232,7 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/app__api__routers__rentabilidad__PuntoRespuesta"
+                  "$ref": "#/components/schemas/PuntoCurvaTwrRespuesta"
                 },
                 "type": "array"
               },
@@ -2178,151 +2323,6 @@
           ],
           "twr_acumulada": 0.21
         }
-      },
-      "app__api__routers__backtests__EstrategiaRespuesta": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "seleccionada": {
-            "type": "boolean",
-            "title": "Seleccionada"
-          },
-          "parametros": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Parametros"
-          },
-          "metricas": {
-            "$ref": "#/components/schemas/MetricasRespuesta"
-          },
-          "curva": {
-            "items": {
-              "$ref": "#/components/schemas/PuntoCurvaRespuesta"
-            },
-            "type": "array",
-            "title": "Curva"
-          },
-          "operaciones": {
-            "items": {
-              "$ref": "#/components/schemas/OperacionRespuesta"
-            },
-            "type": "array",
-            "title": "Operaciones"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "seleccionada",
-          "parametros",
-          "metricas",
-          "curva",
-          "operaciones"
-        ],
-        "title": "EstrategiaRespuesta"
-      },
-      "app__api__routers__estrategias__EstrategiaRespuesta": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "nombre": {
-            "type": "string",
-            "title": "Nombre"
-          },
-          "indicador": {
-            "type": "string",
-            "title": "Indicador"
-          },
-          "descripcion": {
-            "type": "string",
-            "title": "Descripcion"
-          },
-          "parametros": {
-            "items": {
-              "$ref": "#/components/schemas/ParametroRespuesta"
-            },
-            "type": "array",
-            "title": "Parametros"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "nombre",
-          "indicador",
-          "descripcion",
-          "parametros"
-        ],
-        "title": "EstrategiaRespuesta"
-      },
-      "app__api__routers__estrategias__PuntoRespuesta": {
-        "properties": {
-          "fecha": {
-            "type": "string",
-            "format": "date",
-            "title": "Fecha"
-          },
-          "cierre": {
-            "type": "number",
-            "title": "Cierre"
-          },
-          "valores": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "number"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Valores"
-          },
-          "senal": {
-            "type": "string",
-            "title": "Senal"
-          },
-          "intensidad": {
-            "type": "number",
-            "title": "Intensidad"
-          }
-        },
-        "type": "object",
-        "required": [
-          "fecha",
-          "cierre",
-          "valores",
-          "senal",
-          "intensidad"
-        ],
-        "title": "PuntoRespuesta"
-      },
-      "app__api__routers__rentabilidad__PuntoRespuesta": {
-        "properties": {
-          "fecha": {
-            "type": "string",
-            "format": "date",
-            "title": "Fecha"
-          },
-          "valor": {
-            "type": "number",
-            "title": "Valor"
-          }
-        },
-        "type": "object",
-        "required": [
-          "fecha",
-          "valor"
-        ],
-        "title": "PuntoRespuesta"
       }
     }
   }

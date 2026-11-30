@@ -20,5 +20,15 @@ export default defineConfig({
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Las vistas leen la cartera que deja el recorrido de carga, y el límite de 5 importaciones
+  // por minuto no admite más peticiones de importación entre los dos.
+  projects: [
+    { name: 'carga', testMatch: /watchlist\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'vistas',
+      testMatch: /vistas\.spec\.ts/,
+      dependencies: ['carga'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 });

@@ -38,7 +38,7 @@ class ParametroRespuesta(BaseModel):
     maximo: int
 
 
-class EstrategiaRespuesta(BaseModel):
+class EstrategiaCatalogoRespuesta(BaseModel):
     id: str
     nombre: str
     indicador: str
@@ -46,7 +46,7 @@ class EstrategiaRespuesta(BaseModel):
     parametros: list[ParametroRespuesta]
 
     @classmethod
-    def de(cls, e: Estrategia) -> "EstrategiaRespuesta":
+    def de(cls, e: Estrategia) -> "EstrategiaCatalogoRespuesta":
         return cls(
             id=e.id,
             nombre=e.nombre,
@@ -90,7 +90,7 @@ class SenalesRespuesta(BaseModel):
         )
 
 
-class PuntoRespuesta(BaseModel):
+class PuntoSenalRespuesta(BaseModel):
     fecha: datetime.date
     cierre: float
     valores: dict[str, float] | None
@@ -98,7 +98,7 @@ class PuntoRespuesta(BaseModel):
     intensidad: float
 
     @classmethod
-    def de(cls, p: PuntoSenal) -> "PuntoRespuesta":
+    def de(cls, p: PuntoSenal) -> "PuntoSenalRespuesta":
         return cls(
             fecha=p.fecha,
             cierre=round(p.cierre, 6),
@@ -117,7 +117,7 @@ class HistoricoRespuesta(BaseModel):
     estrategia: str
     ticker: str
     parametros: dict[str, int]
-    serie: list[PuntoRespuesta]
+    serie: list[PuntoSenalRespuesta]
     cambios: list[CambioRespuesta]
 
     @classmethod
@@ -126,7 +126,7 @@ class HistoricoRespuesta(BaseModel):
             estrategia=r.estrategia.id,
             ticker=r.ticker,
             parametros=r.parametros,
-            serie=[PuntoRespuesta.de(p) for p in r.serie],
+            serie=[PuntoSenalRespuesta.de(p) for p in r.serie],
             cambios=[CambioRespuesta(fecha=f, senal=s) for f, s in r.cambios],
         )
 
@@ -187,10 +187,10 @@ RESPUESTAS_COMUNES: dict[int | str, dict[str, Any]] = {
 @router.get(
     "",
     summary="Catálogo de estrategias con sus parámetros, valores por defecto y rangos",
-    response_model=list[EstrategiaRespuesta],
+    response_model=list[EstrategiaCatalogoRespuesta],
 )
-def catalogo() -> list[EstrategiaRespuesta]:
-    return [EstrategiaRespuesta.de(e) for e in CATALOGO]
+def catalogo() -> list[EstrategiaCatalogoRespuesta]:
+    return [EstrategiaCatalogoRespuesta.de(e) for e in CATALOGO]
 
 
 @router.get(

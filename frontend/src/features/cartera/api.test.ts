@@ -97,6 +97,7 @@ describe('importarCartera', () => {
         titulo: 'Error',
         detalle: null,
         errores: [],
+        campos: [],
         reintentarEn: null,
         incidencia: null,
       },

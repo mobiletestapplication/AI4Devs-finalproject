@@ -24,6 +24,7 @@ export const ERROR_DE_RED: Problema = {
   titulo: 'Error',
   detalle: null,
   errores: [],
+  campos: [],
   reintentarEn: null,
   incidencia: null,
 };

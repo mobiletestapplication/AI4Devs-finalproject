@@ -203,7 +203,7 @@ Una paleta de papel y tinta con un único acento funcional: el rojo de la baja.
 
 **La regla de la cifra titular.** El resultado de una operación se anuncia con un número en Display sobre su etiqueta en Headline-result, seguido de un pie en `tinta-suave`. Una cifra titular por pantalla.
 
-**La regla de la cabecera de columna.** Las mayúsculas espaciadas (0.08em) son exclusivas de la navegación de secciones y de las cabeceras de tabla, como en una página de cotizaciones. No se usan como antetítulo ni etiqueta sobre títulos.
+**La regla de la cabecera de columna.** Las mayúsculas espaciadas (0.08em) son exclusivas de las pestañas y de las cabeceras de tabla, como en una página de cotizaciones. No se usan como antetítulo ni etiqueta sobre títulos.
 
 ## Layout
 
@@ -240,7 +240,7 @@ Sobrios y tipográficos, como un botón de formulario de imprenta.
 - **Selector de fichero:** el `input type="file"` queda oculto para la vista pero accesible (clase de solo lector) y su `label` adopta el botón secundario; el foco del input se dibuja sobre la etiqueta. Debajo, una línea en Data con el nombre del fichero en 600 y su tamaño, o una nota en `tinta-suave` si no hay fichero.
 
 ### Navigation
-- **Secciones:** lista en Label-nav (mayúsculas, 0.08em) a la derecha de la marca, en `tinta-suave`; la sección actual (`aria-current="page"`) pasa a tinta y 700. Con salto de línea si no cabe y en columna bajo la marca por debajo de 720px.
+- **Pestañas (fe-03-estrategias):** cinco pestañas en Label-nav (mayúsculas, 0.08em) **bajo el aviso legal**, en `tinta-suave`, sobre un filete doble; cada una es un `<button role="tab">`. La activa (`aria-selected="true"`) pasa a tinta, 700 y un filete de 3px de tinta debajo, de modo que se distingue sin color. Sin cajas ni sombras; el foco es el contorno de 2px de siempre. En pantallas estrechas la lista se desplaza en horizontal dentro de su contenedor, sin salto de línea. La cabecera conserva solo la marca.
 
 ### Aviso legal
 Una línea en 0.8125rem y `tinta-suave` bajo la cabecera, con filete de 1px debajo y `role="note"`. Siempre visible en todas las pantallas.

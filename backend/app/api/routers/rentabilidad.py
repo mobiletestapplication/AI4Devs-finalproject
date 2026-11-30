@@ -33,12 +33,12 @@ class PeriodoRespuesta(BaseModel):
         return cls(**vars(p))
 
 
-class PuntoRespuesta(BaseModel):
+class PuntoCurvaTwrRespuesta(BaseModel):
     fecha: datetime.date
     valor: Proporcion
 
     @classmethod
-    def de(cls, p: PuntoCurva) -> "PuntoRespuesta":
+    def de(cls, p: PuntoCurva) -> "PuntoCurvaTwrRespuesta":
         return cls(fecha=p.fecha, valor=p.valor)
 
 
@@ -62,8 +62,8 @@ class TwrRespuesta(BaseModel):
     motivo_no_aplicable: str | None
     indice: IndiceRespuesta | None
     motivo_indice: str | None
-    curva: list[PuntoRespuesta]
-    curva_indice: list[PuntoRespuesta] | None
+    curva: list[PuntoCurvaTwrRespuesta]
+    curva_indice: list[PuntoCurvaTwrRespuesta] | None
     mensual: list[PeriodoRespuesta]
     semanal: list[PeriodoRespuesta]
 
@@ -125,9 +125,9 @@ class TwrRespuesta(BaseModel):
             motivo_no_aplicable=r.motivo_no_aplicable,
             indice=IndiceRespuesta.de(r.indice) if r.indice else None,
             motivo_indice=r.motivo_indice,
-            curva=[PuntoRespuesta.de(p) for p in r.curva],
+            curva=[PuntoCurvaTwrRespuesta.de(p) for p in r.curva],
             curva_indice=(
-                [PuntoRespuesta.de(p) for p in r.curva_indice]
+                [PuntoCurvaTwrRespuesta.de(p) for p in r.curva_indice]
                 if r.curva_indice is not None
                 else None
             ),
