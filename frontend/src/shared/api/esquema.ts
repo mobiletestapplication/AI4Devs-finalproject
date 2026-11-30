@@ -55,10 +55,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/estrategias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catálogo de estrategias con sus parámetros, valores por defecto y rangos */
+        get: operations["catalogo_api_estrategias_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/estrategias/{estrategia_id}/senales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Señal actual de cada ticker con posición abierta */
+        get: operations["senales_api_estrategias__estrategia_id__senales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/estrategias/{estrategia_id}/senales/{ticker}/historico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cierre, indicador y señal diarios de un ticker, con los cambios de señal */
+        get: operations["historico_api_estrategias__estrategia_id__senales__ticker__historico_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CambioRespuesta */
+        CambioRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Senal */
+            senal: string;
+        };
+        /** EstrategiaRespuesta */
+        EstrategiaRespuesta: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Indicador */
+            indicador: string;
+            /** Descripcion */
+            descripcion: string;
+            /** Parametros */
+            parametros: components["schemas"]["ParametroRespuesta"][];
+        };
+        /** HistoricoRespuesta */
+        HistoricoRespuesta: {
+            /** Estrategia */
+            estrategia: string;
+            /** Ticker */
+            ticker: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: number;
+            };
+            /** Serie */
+            serie: components["schemas"]["app__api__routers__estrategias__PuntoRespuesta"][];
+            /** Cambios */
+            cambios: components["schemas"]["CambioRespuesta"][];
+        };
         /** IndiceRespuesta */
         IndiceRespuesta: {
             /** Ticker */
@@ -71,6 +160,19 @@ export interface components {
             diferencia_acumulada: number;
             /** Diferencia Anualizada */
             diferencia_anualizada: number | null;
+        };
+        /** ParametroRespuesta */
+        ParametroRespuesta: {
+            /** Nombre */
+            nombre: string;
+            /** Etiqueta */
+            etiqueta: string;
+            /** Defecto */
+            defecto: number;
+            /** Minimo */
+            minimo: number;
+            /** Maximo */
+            maximo: number;
         };
         /** PeriodoRespuesta */
         PeriodoRespuesta: {
@@ -142,16 +244,6 @@ export interface components {
             /** Motivo */
             motivo: string | null;
         };
-        /** PuntoRespuesta */
-        PuntoRespuesta: {
-            /**
-             * Fecha
-             * Format: date
-             */
-            fecha: string;
-            /** Valor */
-            valor: number;
-        };
         /**
          * RespuestaImportacion
          * @example {
@@ -167,6 +259,34 @@ export interface components {
             abiertas: number;
             /** Cerradas */
             cerradas: number;
+        };
+        /** SenalRespuesta */
+        SenalRespuesta: {
+            /** Ticker */
+            ticker: string;
+            /** Senal */
+            senal: string;
+            /** Intensidad */
+            intensidad: number;
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            } | null;
+            /** Fecha Sesion */
+            fecha_sesion: string | null;
+            /** Desde */
+            desde: string | null;
+        };
+        /** SenalesRespuesta */
+        SenalesRespuesta: {
+            /** Estrategia */
+            estrategia: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: number;
+            };
+            /** Senales */
+            senales: components["schemas"]["SenalRespuesta"][];
         };
         /**
          * TwrRespuesta
@@ -243,13 +363,41 @@ export interface components {
             /** Motivo Indice */
             motivo_indice: string | null;
             /** Curva */
-            curva: components["schemas"]["PuntoRespuesta"][];
+            curva: components["schemas"]["app__api__routers__rentabilidad__PuntoRespuesta"][];
             /** Curva Indice */
-            curva_indice: components["schemas"]["PuntoRespuesta"][] | null;
+            curva_indice: components["schemas"]["app__api__routers__rentabilidad__PuntoRespuesta"][] | null;
             /** Mensual */
             mensual: components["schemas"]["PeriodoRespuesta"][];
             /** Semanal */
             semanal: components["schemas"]["PeriodoRespuesta"][];
+        };
+        /** PuntoRespuesta */
+        app__api__routers__estrategias__PuntoRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Cierre */
+            cierre: number;
+            /** Valores */
+            valores: {
+                [key: string]: number;
+            } | null;
+            /** Senal */
+            senal: string;
+            /** Intensidad */
+            intensidad: number;
+        };
+        /** PuntoRespuesta */
+        app__api__routers__rentabilidad__PuntoRespuesta: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Valor */
+            valor: number;
         };
     };
     responses: never;
@@ -417,6 +565,199 @@ export interface operations {
             };
             /** @description El proveedor no tiene precios históricos de algún ticker */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Datos de mercado no disponibles; reintentar tras `Retry-After` */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+        };
+    };
+    catalogo_api_estrategias_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstrategiaRespuesta"][];
+                };
+            };
+        };
+    };
+    senales_api_estrategias__estrategia_id__senales_get: {
+        parameters: {
+            query?: {
+                periodo?: number | null;
+                sobreventa?: number | null;
+                sobrecompra?: number | null;
+                media_corta?: number | null;
+                media_larga?: number | null;
+            };
+            header?: never;
+            path: {
+                estrategia_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SenalesRespuesta"];
+                };
+            };
+            /** @description Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description La estrategia no existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description No hay cartera importada */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Datos de mercado no disponibles; reintentar tras `Retry-After` */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+        };
+    };
+    historico_api_estrategias__estrategia_id__senales__ticker__historico_get: {
+        parameters: {
+            query?: {
+                periodo?: number | null;
+                sobreventa?: number | null;
+                sobrecompra?: number | null;
+                media_corta?: number | null;
+                media_larga?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+            };
+            header?: never;
+            path: {
+                estrategia_id: string;
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoricoRespuesta"];
+                };
+            };
+            /** @description Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description La estrategia no existe o el ticker no tiene posición abierta */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description No hay cartera importada */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

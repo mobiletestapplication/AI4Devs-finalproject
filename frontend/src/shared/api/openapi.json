@@ -319,10 +319,646 @@
           }
         }
       }
+    },
+    "/api/estrategias": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Catálogo de estrategias con sus parámetros, valores por defecto y rangos",
+        "operationId": "catalogo_api_estrategias_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstrategiaRespuesta"
+                  },
+                  "type": "array",
+                  "title": "Response Catalogo Api Estrategias Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estrategias/{estrategia_id}/senales": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Señal actual de cada ticker con posición abierta",
+        "operationId": "senales_api_estrategias__estrategia_id__senales_get",
+        "parameters": [
+          {
+            "name": "estrategia_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Estrategia Id"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "sobreventa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobreventa"
+            }
+          },
+          {
+            "name": "sobrecompra",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobrecompra"
+            }
+          },
+          {
+            "name": "media_corta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Corta"
+            }
+          },
+          {
+            "name": "media_larga",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Larga"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenalesRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La estrategia no existe",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estrategias/{estrategia_id}/senales/{ticker}/historico": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Cierre, indicador y señal diarios de un ticker, con los cambios de señal",
+        "operationId": "historico_api_estrategias__estrategia_id__senales__ticker__historico_get",
+        "parameters": [
+          {
+            "name": "estrategia_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Estrategia Id"
+            }
+          },
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z.\\-]{1,10}$",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "sobreventa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobreventa"
+            }
+          },
+          {
+            "name": "sobrecompra",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobrecompra"
+            }
+          },
+          {
+            "name": "media_corta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Corta"
+            }
+          },
+          {
+            "name": "media_larga",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Larga"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La estrategia no existe o el ticker no tiene posición abierta",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CambioRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "senal"
+        ],
+        "title": "CambioRespuesta"
+      },
+      "EstrategiaRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "indicador": {
+            "type": "string",
+            "title": "Indicador"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "parametros": {
+            "items": {
+              "$ref": "#/components/schemas/ParametroRespuesta"
+            },
+            "type": "array",
+            "title": "Parametros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "indicador",
+          "descripcion",
+          "parametros"
+        ],
+        "title": "EstrategiaRespuesta"
+      },
+      "HistoricoRespuesta": {
+        "properties": {
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "serie": {
+            "items": {
+              "$ref": "#/components/schemas/app__api__routers__estrategias__PuntoRespuesta"
+            },
+            "type": "array",
+            "title": "Serie"
+          },
+          "cambios": {
+            "items": {
+              "$ref": "#/components/schemas/CambioRespuesta"
+            },
+            "type": "array",
+            "title": "Cambios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estrategia",
+          "ticker",
+          "parametros",
+          "serie",
+          "cambios"
+        ],
+        "title": "HistoricoRespuesta"
+      },
       "IndiceRespuesta": {
         "properties": {
           "ticker": {
@@ -369,6 +1005,39 @@
           "diferencia_anualizada"
         ],
         "title": "IndiceRespuesta"
+      },
+      "ParametroRespuesta": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "etiqueta": {
+            "type": "string",
+            "title": "Etiqueta"
+          },
+          "defecto": {
+            "type": "integer",
+            "title": "Defecto"
+          },
+          "minimo": {
+            "type": "integer",
+            "title": "Minimo"
+          },
+          "maximo": {
+            "type": "integer",
+            "title": "Maximo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "etiqueta",
+          "defecto",
+          "minimo",
+          "maximo"
+        ],
+        "title": "ParametroRespuesta"
       },
       "PeriodoRespuesta": {
         "properties": {
@@ -580,25 +1249,6 @@
           "ticker": "AAPL"
         }
       },
-      "PuntoRespuesta": {
-        "properties": {
-          "fecha": {
-            "type": "string",
-            "format": "date",
-            "title": "Fecha"
-          },
-          "valor": {
-            "type": "number",
-            "title": "Valor"
-          }
-        },
-        "type": "object",
-        "required": [
-          "fecha",
-          "valor"
-        ],
-        "title": "PuntoRespuesta"
-      },
       "RespuestaImportacion": {
         "properties": {
           "posiciones_importadas": {
@@ -626,6 +1276,99 @@
           "cerradas": 1,
           "posiciones_importadas": 3
         }
+      },
+      "SenalRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
+          "fecha_sesion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Sesion"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "senal",
+          "intensidad",
+          "valores",
+          "fecha_sesion",
+          "desde"
+        ],
+        "title": "SenalRespuesta"
+      },
+      "SenalesRespuesta": {
+        "properties": {
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "senales": {
+            "items": {
+              "$ref": "#/components/schemas/SenalRespuesta"
+            },
+            "type": "array",
+            "title": "Senales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estrategia",
+          "parametros",
+          "senales"
+        ],
+        "title": "SenalesRespuesta"
       },
       "TwrRespuesta": {
         "properties": {
@@ -688,7 +1431,7 @@
           },
           "curva": {
             "items": {
-              "$ref": "#/components/schemas/PuntoRespuesta"
+              "$ref": "#/components/schemas/app__api__routers__rentabilidad__PuntoRespuesta"
             },
             "type": "array",
             "title": "Curva"
@@ -697,7 +1440,7 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/PuntoRespuesta"
+                  "$ref": "#/components/schemas/app__api__routers__rentabilidad__PuntoRespuesta"
                 },
                 "type": "array"
               },
@@ -788,6 +1531,69 @@
           ],
           "twr_acumulada": 0.21
         }
+      },
+      "app__api__routers__estrategias__PuntoRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "cierre": {
+            "type": "number",
+            "title": "Cierre"
+          },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "cierre",
+          "valores",
+          "senal",
+          "intensidad"
+        ],
+        "title": "PuntoRespuesta"
+      },
+      "app__api__routers__rentabilidad__PuntoRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "valor"
+        ],
+        "title": "PuntoRespuesta"
       }
     }
   }

@@ -333,8 +333,8 @@ Contrato del puerto `ProveedorPrecios`:
 |   |   |   +-- posiciones.py   #   rendimiento, días de tenencia, ST/LT
 |   |   |   +-- mercado.py      #   normalización a dos series, calendario de sesiones
 |   |   |   +-- twr.py
-|   |   |   +-- indicadores/    #   puerto.py (IndicadoresTecnicos) + histórico mínimo
-|   |   |   +-- estrategias/    #   catalogo.py, rsi.py, cruce_medias.py (un fichero por estrategia)
+|   |   |   +-- indicadores/    #   puerto.py (IndicadoresTecnicos: RSI, SMA, ATR) + histórico mínimo
+|   |   |   +-- estrategias/    #   catalogo.py (parámetros y validación), rsi.py, cruce_medias.py (un fichero por estrategia), senales.py (serie, "desde" y cambios), modelo.py
 |   |   |   +-- backtest.py
 |   |   |   +-- recomendaciones.py
 |   |   +-- adapters/           # implementaciones de puertos contra sistemas externos y librerías
@@ -598,7 +598,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 
 **Contrato (`tests/contract/`):**
 - Proveedor de precios: la misma batería contra el proveedor de ficheros siempre y contra yfinance solo con `pytest -m red`, nunca en el CI normal (`addopts` lleva `-m "not red"`): rango inclusivo, `Decimal` con 6 decimales, `BRK.B` ↔ `BRK-B`, ticker sin datos y el split 10:1 de `NVDA` con las dos series coherentes. La clasificación de errores, los reintentos y la pausa de yfinance se prueban en unitarios con un doble de la llamada.
-- TA-Lib: RSI(14) y ATR(14) contra los valores de referencia publicados por StockCharts ChartSchool con tolerancia de 1e-6, más una implementación mínima de Wilder **solo en los tests** como oráculo independiente.
+- TA-Lib (`tests/contract/test_indicadores_talib.py`, be-04-indicadores): RSI(14) contra las hojas de StockCharts ChartSchool con tolerancia de 1e-6 (coincide a 1e-14) y una implementación mínima de Wilder **solo en los tests** como oráculo independiente, con series de 114 y 250 sesiones. El ATR no puede igualar a StockCharts a 1e-6 desde el arranque: TA-Lib semilla con los TR de las sesiones 1-14 y la hoja con los de 0-13 (`TR_0 = H − L`); se prueba contra el oráculo con la semilla de cada uno y que las dos convenciones convergen (menos de una milésima con 114 sesiones y menos de 1e-6 con 250), que es lo que cubre el histórico mínimo de `periodo + 100`.
 - Reconstrucción del cierre sin ajustar con un split 10:1 el 2024-06-10: cierre ajustado 120,00 el 2024-06-07 → 1.200,00 sin ajustar.
 
 **Integración:** API + PostgreSQL con Testcontainers (igual en local y en CI) y el proveedor de ficheros; los tests de una ruta usan la app real con el repositorio en la transacción del test, que se revierte, y el reloj fijo, y los de atomicidad y concurrencia una base de datos propia del contenedor con `COMMIT` reales (más un test que exige el bloqueo consultivo, porque el upsert de `CARTERA_VIGENTE` ya serializa por sí solo dos importaciones simultáneas); un test por escenario HTTP de cada spec (subida del XLSX → persistencia → `GET /api/cartera/posiciones`, segunda importación que sustituye a la primera, códigos `409`/`422`/`503`…). Además, casos de arquitectura que no salen de ningún escenario:
@@ -823,6 +823,9 @@ Ejemplo:
 - **RSI de Wilder (n):** `Δ_t = C_t − C_{t−1}`, `G = max(Δ, 0)`, `L = max(−Δ, 0)`; las medias iniciales son la media simple de los n primeros valores y después `m_t = (m_{t−1} × (n − 1) + x_t) ÷ n`; `RSI = 100 − 100 ÷ (1 + mG ÷ mL)`, sobre cierres ajustados por splits.
 - **ATR de Wilder (n):** `TR_t = max(H − L, |H − C_{t−1}|, |L − C_{t−1}|)`, con el mismo suavizado que el RSI empezando por la media simple de los n primeros TR.
 - **SMA (n):** media simple de los n últimos cierres ajustados.
+- **Parámetros de las estrategias** (enteros; el catálogo devuelve el mismo rango que se aplica): `rsi` periodo 2-100 (14), sobreventa 1-50 (30), sobrecompra 50-99 (70) y `sobreventa < sobrecompra`; `cruce-medias` media corta 2-200 (50), media larga 3-400 (200) y `corta < larga`. Un parámetro que no es de la estrategia, fuera de rango o incoherente → `400` con su nombre y un motivo fijo.
+- **Fecha desde la que se mantiene la señal:** primera sesión de la racha de sesiones consecutivas con la señal actual, sin contar las que no alcanzan el histórico mínimo y solo dentro de la ventana de datos (el último año más el calentamiento de la estrategia): una señal más larga aparece mantenida desde el principio de la ventana. Ejemplo: Mantener, Compra, Compra, Compra → desde la primera Compra.
+- **Ventana de datos de las señales:** barras de los tickers con posición abierta desde `hoy − 365 días`, con `periodo + 100` sesiones de calentamiento en el RSI y la media larga en el cruce; una sola petición al servicio de mercado. Un ticker sin ninguna barra aparece como "Sin datos suficientes", no como `422`.
 - **Histórico mínimo de los indicadores:** el periodo en las SMA y `periodo + 100` sesiones en el RSI y el ATR de Wilder (114 para RSI(14) y ATR(14)).
 - **Intensidad:** `rsi`: Compra `(sobreventa − RSI) ÷ sobreventa × 100` y Venta `(RSI − sobrecompra) ÷ (100 − sobrecompra) × 100`; `cruce-medias`: `min(100, |SMA_c − SMA_l| ÷ SMA_l × 1000)`; Mantener: 0.
 - **Stop-loss y objetivo de las compras:** `P_ref − 2 × ATR(14)` y `P_ref + 3 × ATR(14)`. Ejemplo: 100 y 2 → 96 y 106.
@@ -962,6 +965,22 @@ Las excepciones de dominio se traducen a HTTP en un único manejador: `CarteraNo
 }
 ```
 `fecha_inicio` es la fecha de la primera compra y `fecha_fin` la última sesión incluida. Sin datos del índice, `indice` y `curva_indice` van a `null` y `motivo_indice` vale "datos del índice de referencia no disponibles". Un periodo es `parcial` si el primero o el último no cubren sus días laborables (lunes a viernes; no se usa un calendario bursátil con festivos) y `sin_inversion` si no tiene sesiones incluidas. Si todas las compras son posteriores a la última sesión cerrada responde `409`, porque no hay sesiones que valorar.
+
+**`GET /estrategias`, `GET /estrategias/{id}/senales` y `GET /estrategias/{id}/senales/{ticker}/historico`** (be-04-indicadores). Los parámetros de la estrategia van en la consulta (`periodo`, `sobreventa`, `sobrecompra`, `media_corta`, `media_larga`, enteros) y el histórico admite además `desde` y `hasta` (por defecto, el último año; un rango invertido o de más de 5 años → `400`). El orden de los errores es estrategia (`404`), parámetros (`400`), cartera (`409`), ticker (`404`) y proveedor (`503`). Ejemplo de `GET /estrategias/rsi/senales`:
+
+```json
+{
+  "estrategia": "rsi",
+  "parametros": { "periodo": 14, "sobreventa": 30, "sobrecompra": 70 },
+  "senales": [
+    { "ticker": "AAPL", "senal": "Compra", "intensidad": 50.0, "valores": { "rsi": 15.0 },
+      "fecha_sesion": "2025-03-07", "desde": "2025-03-05" },
+    { "ticker": "NEWCO", "senal": "Sin datos suficientes", "intensidad": 0.0, "valores": null,
+      "fecha_sesion": "2025-03-07", "desde": null }
+  ]
+}
+```
+`senal` es `Compra`, `Venta`, `Mantener` o `Sin datos suficientes`, ordenadas por ticker; `valores` lleva `rsi` o `media_corta` y `media_larga`. El histórico devuelve `serie` (`fecha`, `cierre` ajustado, `valores`, `senal`, `intensidad` por sesión) y `cambios` (`fecha`, `senal`: las sesiones en que la señal cambió; la primera evaluable no cuenta).
 
 **`GET /cartera/resumen`.** Ejemplo de respuesta `200`:
 
@@ -1521,7 +1540,7 @@ Cada ticket añade solo su DoD específica.
 | BE-08 | Backend | `GET /api/cartera/resumen` y `GET /api/cartera/ejemplo` | HU-1 | 3 | BE-07 | 3 |
 | BE-03 | Backend | TWR con flujos en días sin sesión, curva base 100 e índice de referencia (`Decimal`, sin pandas; `GET /api/cartera/rentabilidad/twr`) | HU-2 | 5 | BE-02, BE-07 | 2 |
 | FE-02 | Frontend | Panel de rentabilidad con comparación con el índice y curvas base 100 | HU-2 | 5 | BE-03 | 3 |
-| BE-04 | Backend | Puerto `IndicadoresTecnicos` con TA-Lib, histórico mínimo, señales e histórico | HU-3 | 5 | BE-02 | 2 |
+| BE-04 | Backend | Puerto `IndicadoresTecnicos` con TA-Lib, histórico mínimo, señales e histórico (`GET /api/estrategias` y sus rutas de señales) | HU-3 | 5 | BE-02 | 2 |
 | FE-03 | Frontend | Selector de estrategia compartido, señales y gráfico | HU-3 | 5 | BE-04 | 2 |
 | BE-05 | Backend | Backtest (capital a coste, líneas base, métricas de riesgo, criterio de orden, sesgo) | HU-4 | 8 | BE-03, BE-04 | 2 |
 | FE-04 | Frontend | Sección de backtesting: comparativa con líneas base y métricas de riesgo, selector de orden, aviso de sesgo, curvas, mejoras y mensaje del `429` | HU-4 | 5 | BE-05, FE-03 | 2 |

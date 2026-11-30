@@ -1241,6 +1241,25 @@ wheels = [
 ]
 
 [[package]]
+name = "ta-lib"
+version = "0.8.3.post1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/28/ef6119c42acc135ad42128f8c4d27ada07a26a50d27672fff77aca8eaad0/ta_lib-0.8.3.post1-cp312-cp312-macosx_13_0_x86_64.whl", hash = "sha256:c525a39f5131d9c3e34d8dc29d7ed76d35e3e8885498e3b74a1d604f70c9cf0a", size = 4119002, upload-time = "2026-11-21T18:32:19.239Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/7b/75f32352e4a5227ddfcfdb4cbfbdc3e8dc61de012d9a33bc2d7c52959c6a/ta_lib-0.8.3.post1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:90a35b5eb2699ca460ff6d3fc9e67fcedbc35be3f481ab75bee1b2fb0ea2d8ab", size = 3946723, upload-time = "2026-11-21T18:32:20.895Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/86/aec94ebc1a6c6b2b0431e0e21920b0a68cacdeb2d0f55bb17169bfcd208e/ta_lib-0.8.3.post1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b06e9a5cecbda039aa83f199a384ca13c0bf9459b28f4d7259eb308b686a1805", size = 4323546, upload-time = "2026-11-21T18:32:22.487Z" },
+    { url = "https://files.pythonhosted.org/packages/54/34/0d502ab19018ca819163a3c1a7faba6ace89a9b94667b94914bcaa5dc1c9/ta_lib-0.8.3.post1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0152a14d8c7bfdfe3f117e0b0e433df4b11ffe9dcdb66adf8a08db7bdd55b78d", size = 4986527, upload-time = "2026-11-21T18:32:24.194Z" },
+    { url = "https://files.pythonhosted.org/packages/24/16/dc919fecca42f67809ac82529cf335d5030ccc199286daa6220f0cff5ce1/ta_lib-0.8.3.post1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:c36a6afb0a1a29eed2ba4ad2364a76618bac174e8ad3645c95da2d0b0ca9aa06", size = 4378134, upload-time = "2026-11-21T18:32:25.988Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/6a/8ba62ae79c605367cedf5b66d1c3a2b51172b6173c512150a9d01a239f06/ta_lib-0.8.3.post1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:03a7a06fdb1bc4e60d39c73b9844f253ce6227f76b521cf0e567ce6ade2cccc7", size = 4700596, upload-time = "2026-11-21T18:32:27.77Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/32/48c65f63427f6d1b57be4c3802eccdd3f17e540732b14a55c4b6e9dba1e2/ta_lib-0.8.3.post1-cp312-cp312-win32.whl", hash = "sha256:d38b4894b2e47b62a8dce5921e5298cf6ea723e8d8b9184b338fb7b8f6b86656", size = 3177417, upload-time = "2026-11-21T18:32:32.76Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/e4/7a6d615e5a42d20017174b29792d805de30050dbc38f0abbc47245c7bbb0/ta_lib-0.8.3.post1-cp312-cp312-win_amd64.whl", hash = "sha256:6971eb9bf00f4cf9931b2d12779d69177d7448526dadea5aa678990fb95b7c0e", size = 3744071, upload-time = "2026-11-21T18:32:29.28Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/55/74a6aeeddbea8129b7678f28cde6f7e367931a68e7ef4ecf36aef499ece7/ta_lib-0.8.3.post1-cp312-cp312-win_arm64.whl", hash = "sha256:b11e2dcad561f86ced9786e093e18ed7b11d3d322b19caf675eb46eba2cb56d8", size = 3208680, upload-time = "2026-11-21T18:32:30.699Z" },
+]
+
+[[package]]
 name = "testcontainers"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1299,6 +1318,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-multipart" },
     { name = "sqlalchemy" },
+    { name = "ta-lib" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "yfinance" },
 ]
@@ -1332,6 +1352,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.7" },
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "ta-lib", specifier = ">=0.6.5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
     { name = "yfinance", specifier = ">=1.8.0" },
 ]

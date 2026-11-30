@@ -4,12 +4,14 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from app.adapters.indicadores.talib import IndicadoresTalib
 from app.adapters.precios.ficheros import ProveedorFicheros
 from app.adapters.precios.yfinance import ProveedorYfinance
 from app.adapters.reloj import RelojFijo, RelojNuevaYork
 from app.adapters.xlsx.lector_xlsx import LectorXlsx
 from app.application.mercado import ServicioMercado
 from app.application.puertos import LectorCartera, ProveedorPrecios, Reloj, RepositorioCartera
+from app.domain.indicadores.puerto import IndicadoresTecnicos
 from app.infrastructure.config import Ajustes
 from app.infrastructure.db.cache_precios import CachePreciosSql
 from app.infrastructure.db.repositorio_cartera import RepositorioCarteraSql
@@ -61,3 +63,7 @@ def obtener_ticker_indice(request: Request) -> str:
     """Índice de referencia de la TWR y del backtest (``BENCHMARK_TICKER``, ``SPY`` por defecto)."""
     ticker: str = request.app.state.ajustes.benchmark_ticker
     return ticker.strip().upper()
+
+
+def obtener_indicadores() -> IndicadoresTecnicos:
+    return IndicadoresTalib()

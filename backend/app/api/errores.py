@@ -19,11 +19,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.domain.errores import (
     CarteraNoImportada,
     ErrorDeDominio,
+    EstrategiaInexistente,
     FicheroDemasiadoGrande,
     FicheroNoAdmitido,
     FicheroNoValido,
+    ParametrosNoValidos,
     ProveedorNoDisponible,
     SinSesionesValoradas,
+    TickerFueraDeCartera,
     TickersSinHistorico,
 )
 
@@ -184,6 +187,8 @@ ERRORES_DE_DOMINIO: dict[type[ErrorDeDominio], tuple[int, str]] = {
     FicheroNoValido: (422, "fichero-no-valido"),
     CarteraNoImportada: (409, "cartera-no-importada"),
     SinSesionesValoradas: (409, "sin-sesiones-valoradas"),
+    EstrategiaInexistente: (404, "estrategia-inexistente"),
+    TickerFueraDeCartera: (404, "ticker-fuera-de-cartera"),
 }
 
 
@@ -208,6 +213,14 @@ async def _dominio(_: Request, exc: Exception) -> JSONResponse:
             detalle="El proveedor de mercado no tiene precios históricos de: "
             + ", ".join(exc.tickers),
             tickers=exc.tickers,
+        )
+    if isinstance(exc, ParametrosNoValidos):
+        # Como los errores de validación de tipos: el nombre del parámetro y un motivo fijo.
+        return respuesta_problema(
+            400,
+            "peticion-no-valida",
+            detalle=f"Parámetros no válidos: {exc.parametro}",
+            errores=[{"ubicacion": "consulta", "campo": exc.parametro, "motivo": exc.motivo}],
         )
     if isinstance(exc, FicheroNoValido):
         n = len(exc.errores)

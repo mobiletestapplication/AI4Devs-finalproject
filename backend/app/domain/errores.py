@@ -85,3 +85,29 @@ class SinSesionesValoradas(ErrorDeDominio):
 
     def __init__(self) -> None:
         super().__init__("no hay sesiones de mercado cerradas que valorar")
+
+
+class EstrategiaInexistente(ErrorDeDominio):
+    """El identificador no está en el catálogo de estrategias (404)."""
+
+    def __init__(self) -> None:
+        super().__init__("la estrategia no existe")
+
+
+class TickerFueraDeCartera(ErrorDeDominio):
+    """El ticker no tiene ninguna posición abierta en la cartera (404)."""
+
+    def __init__(self) -> None:
+        super().__init__("el ticker no forma parte de la cartera")
+
+
+class ParametrosNoValidos(ErrorDeDominio):
+    """Un parámetro de la estrategia no es admisible (400).
+
+    ``parametro`` es el nombre del catálogo y ``motivo`` un texto fijo con los límites del
+    catálogo: nunca el valor recibido.
+    """
+
+    def __init__(self, parametro: str, motivo: str) -> None:
+        super().__init__(motivo)
+        self.parametro = parametro

@@ -9,7 +9,8 @@ from limits import RateLimitItem
 from app.adapters.xlsx.lector_xlsx import comprobar_defusedxml
 from app.api.dependencias import crear_proveedor, crear_reloj
 from app.api.errores import registrar_manejadores
-from app.api.routers import cartera, rentabilidad
+from app.api.openapi import sin_422_de_validacion
+from app.api.routers import cartera, estrategias, rentabilidad
 from app.api.seguridad import (
     LIMITES,
     MiddlewareCabeceras,
@@ -58,8 +59,10 @@ def crear_app(
     app.state.proveedor = crear_proveedor(ajustes)
     app.state.reloj = crear_reloj(ajustes)
     registrar_manejadores(app)
+    sin_422_de_validacion(app)
     app.include_router(cartera.router)
     app.include_router(rentabilidad.router)
+    app.include_router(estrategias.router)
     # El último añadido es el más externo (design S1 de sec-01-seguridad-api):
     # cabeceras → Host → origen → límite → aplicación.
     app.add_middleware(MiddlewareLimite, limites=limites)
