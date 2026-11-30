@@ -603,6 +603,7 @@ El script `backend/tests/trazabilidad.py` (`uv run python tests/trazabilidad.py 
 - la caché evita una segunda llamada al proveedor, y dos peticiones simultáneas hacen una sola;
 - con el proveedor caído, se sirve la caché si cubre el rango (aunque esté desactualizada) y `503` con `Retry-After` si no lo cubre (desde be-02 con rutas de prueba; por endpoint, en los tickets que los añaden);
 - la barra del día en curso no se guarda;
+- `GET /api/cartera/posiciones` con un proveedor de dobles que devuelve barras no válidas, de otro ticker o falla: cada escenario de "Datos del proveedor de mercado como entrada no confiable", y con el proveedor caído y sin caché, `200` con las abiertas sin precio y su motivo;
 - dos exclusivas sobre los mismos tickers en distinto orden no se interbloquean;
 - `GET /api/cartera/ejemplo` → `200` con el tipo y el adjunto `cartera-ejemplo.xlsx`; importarlo → `201` con al menos 8 posiciones, abiertas y cerradas; descargarlo con una cartera de 5 posiciones → siguen las 5; `GET /api/cartera/resumen` sin cartera → `200` con ceros, y con el proveedor caído → `200` con el realizado y el motivo;
 - `GET /api/recomendaciones` con `riesgo` 2 y `antiguedad_max` 5 → `200` con esos valores aplicados; `riesgo` 10 → `400`; `antiguedad_max` −1 → `400`;
@@ -906,6 +907,30 @@ Las excepciones de dominio se traducen a HTTP en un único manejador: `CarteraNo
 
 - **`422` frente a `503`:** `422` significa que el proveedor respondió y el ticker no tiene histórico; `503`, que no se pudo contactar con el proveedor.
 - **Cuerpo del `503`:** `application/problem+json` con tipo, título y detalle, sin datos internos del proveedor, y cabecera `Retry-After: 60`, que el frontend usa para el botón de reintentar.
+
+**`GET /cartera/posiciones`.** Responde `200` con una lista de posiciones en el orden del fichero (vacía sin cartera). Ejemplo:
+
+```json
+[
+  {
+    "ticker": "AAPL",
+    "estado": "abierta",
+    "cantidad": 10,
+    "fecha_compra": "2024-03-15",
+    "precio_compra": 172.5,
+    "fecha_venta": null,
+    "precio_venta": null,
+    "precio_referencia": 185.2,
+    "fecha_referencia": "2025-03-07",
+    "dias_tenencia": 357,
+    "rendimiento_usd": 127.0,
+    "rendimiento_pct": 7.36,
+    "plusvalia": "Short-Term",
+    "motivo": null
+  }
+]
+```
+`estado` es `abierta` o `cerrada`, y `plusvalia` es `Short-Term` o `Long-Term`. `rendimiento_usd` y `rendimiento_pct` (en porcentaje) van redondeados a 2 decimales; la cantidad y los precios, con los 6 decimales guardados. En una cerrada, el precio de referencia es el de venta, con su fecha. Una abierta sin cotización va con `precio_referencia`, `fecha_referencia` y el rendimiento a `null` y un `motivo` fijo: "precio no disponible: el proveedor no tiene cotizaciones del ticker" o "precio no disponible: datos de mercado no disponibles".
 
 **`GET /cartera/resumen`.** Ejemplo de respuesta `200`:
 
