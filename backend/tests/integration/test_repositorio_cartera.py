@@ -116,3 +116,34 @@ def test_la_sustitucion_espera_al_bloqueo_consultivo(fabrica: sessionmaker[Sessi
 
     assert terminada.is_set()
     assert _estado(fabrica)[0] == 1
+
+
+# --- Lectura de la cartera vigente (tarea 2.1 de be-07-posiciones; design P4) ----------
+
+
+def test_sin_cartera_no_hay_posiciones_vigentes(fabrica: sessionmaker[Session]) -> None:
+    assert RepositorioCarteraSql(fabrica).posiciones_vigentes() == []
+
+
+def test_posiciones_vigentes_de_la_ultima_importacion_por_fila(
+    fabrica: sessionmaker[Session],
+) -> None:
+    repositorio = RepositorioCarteraSql(fabrica)
+    repositorio.sustituir("a" * 64, [posicion(f) for f in range(2, 7)])
+    cerrada = NuevaPosicion(
+        3, "MSFT", D("2024-01-10"), Decimal("5"), Decimal("380"), D("2024-12-20"), Decimal("435")
+    )
+    repositorio.sustituir("b" * 64, [cerrada, posicion(2, "NVDA")])
+
+    vigentes = repositorio.posiciones_vigentes()
+
+    assert [(p.fila, p.ticker) for p in vigentes] == [(2, "NVDA"), (3, "MSFT")]
+    assert vigentes[1] == NuevaPosicion(
+        3,
+        "MSFT",
+        D("2024-01-10"),
+        Decimal("5.000000"),
+        Decimal("380.000000"),
+        D("2024-12-20"),
+        Decimal("435.000000"),
+    )

@@ -11,24 +11,6 @@
 
 # --- Entrega 2: flujo principal ------------------------------------------------------
 
-[BE-07]
-escenarios = [
-  # Su THEN necesita GET /api/cartera/posiciones o el rendimiento (be-01b-importacion).
-  "importacion-cartera::Sustitución de la cartera::Segunda importación",
-  "importacion-cartera::Cantidades fraccionarias::Fracción de acción",
-  "importacion-cartera::Consulta de posiciones::*",
-  "importacion-cartera::Precio de referencia::*",
-  "importacion-cartera::Rendimiento total::*",
-  "importacion-cartera::Clasificación de la plusvalía::*",
-  "seguridad-api::Límite de frecuencia de las operaciones caras::Consultas sin límite",
-  # Datos del proveedor vistos en GET /api/cartera/posiciones (sec-01-seguridad-api).
-  "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Cierre no positivo",
-  "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Precio no numérico o no finito",
-  "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Máximo menor que el mínimo",
-  "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Fecha posterior a la fecha actual",
-  "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Datos de otro ticker",
-]
-
 [FE-01]
 escenarios = [
   # Explícitos y no "::*": el escenario "Selección con el explorador de archivos" ya tiene test

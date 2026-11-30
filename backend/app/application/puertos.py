@@ -36,9 +36,13 @@ class Reloj(Protocol):
 
 
 class RepositorioCartera(Protocol):
-    """Sustituye la cartera vigente por las posiciones de una importación, de forma atómica."""
+    """Sustituye la cartera vigente de forma atómica y la lee (be-01b-importacion, be-07)."""
 
     def sustituir(self, fichero_sha256: str, posiciones: Sequence[NuevaPosicion]) -> None: ...
+
+    def posiciones_vigentes(self) -> list[NuevaPosicion]:
+        """Posiciones de la cartera vigente ordenadas por fila; vacía si no hay cartera."""
+        ...
 
 
 class ProveedorPrecios(Protocol):

@@ -177,3 +177,28 @@ class NuevaPosicion:
     @property
     def abierta(self) -> bool:
         return self.fecha_venta is None
+
+
+# --- Posiciones valoradas (be-07-posiciones, design P3) --------------------------------
+
+SHORT_TERM: Final = "Short-Term"
+LONG_TERM: Final = "Long-Term"
+Plusvalia = Literal["Short-Term", "Long-Term"]
+
+
+@dataclass(frozen=True)
+class PosicionValorada:
+    """Una posición con su precio de referencia, rendimiento y clasificación fiscal.
+
+    Sin precio de referencia (posición abierta sin cotización), ``precio_referencia``,
+    ``fecha_referencia`` y el rendimiento van vacíos y ``motivo`` explica por qué.
+    """
+
+    posicion: NuevaPosicion
+    precio_referencia: Decimal | None
+    fecha_referencia: datetime.date | None
+    dias_tenencia: int
+    rendimiento_usd: Decimal | None
+    rendimiento_pct: Decimal | None
+    plusvalia: Plusvalia
+    motivo: str | None = None

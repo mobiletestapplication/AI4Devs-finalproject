@@ -44,6 +44,9 @@ class RepositorioEnMemoria:
     def sustituir(self, fichero_sha256: str, posiciones: Sequence[NuevaPosicion]) -> None:
         self.llamadas.append((fichero_sha256, list(posiciones)))
 
+    def posiciones_vigentes(self) -> list[NuevaPosicion]:
+        return self.llamadas[-1][1] if self.llamadas else []
+
 
 def _fila(n: int, **cambios: object) -> FilaLeida:
     valores: dict[str, object] = {

@@ -52,3 +52,24 @@ class RepositorioCarteraSql:
                 )
             )
             sesion.execute(delete(Importacion).where(Importacion.id != nueva.id))
+
+    def posiciones_vigentes(self) -> list[NuevaPosicion]:
+        """Una consulta con JOIN sobre ``CARTERA_VIGENTE`` (be-07-posiciones, design P4)."""
+        with self._fabrica() as sesion:
+            filas = sesion.scalars(
+                select(Posicion)
+                .join(CarteraVigente, CarteraVigente.importacion_id == Posicion.importacion_id)
+                .order_by(Posicion.fila)
+            )
+            return [
+                NuevaPosicion(
+                    fila=p.fila,
+                    ticker=p.ticker,
+                    fecha_compra=p.fecha_compra,
+                    cantidad=p.cantidad,
+                    precio_compra=p.precio_compra,
+                    fecha_venta=p.fecha_venta,
+                    precio_venta=p.precio_venta,
+                )
+                for p in filas
+            ]
