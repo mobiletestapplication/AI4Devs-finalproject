@@ -172,6 +172,10 @@ Entrevistame para cualquier duda de las vistas en las pestañas antes de escribi
 ## 7. Pull Requests
 
 **Prompt 1:**
+ Para el PR de la Entrega 1 comprueba:
+ * @readme.md y @propmpts.md incluyen ficha del proyecto, descripcion general (objetivo y funcionalidades), arquitectura (diagrama y componentes), modelo de datos, especificacion de la API, historias de usuario y tickets de trabajo (frontend, backend y base de datos), stack tecnologico y registro inicial de prompts.
+ * Si no encuentras algo, preguntame antes de escribirlo ya que la entrega 1 no incluye codigo fuente, solo documentacion.
+ Finalmente, si todo esta en verde, no hagas commit ya que quiero revisar minuciosamente antes de hacer un PR.
 
 **Prompt 2:**
  Para la Entrega 2 comprueba:
@@ -186,3 +190,11 @@ Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al
 
 
 **Prompt 3:**
+ Para la Entrega 3 comprueba:
+ * Existen tests unitarios que cuentan como suite basica sobre la logica clave de las funcionalidades;
+ * existen tests de integracion sobre la conexion entre componentes (por ejemplo, OpenAPI y la base de datos);
+ * existe al menos un test E2E que recorra el flujo principal de principio a fin;
+ * existen los pasos de verificacion en el Readme.md.
+ Ademas, revisa una vez mas que toda la documentacion y el codigo final esten en el repositorio, si no es asi, preguntame y usa el skill /commit para subirlo.
+ Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al repo remoto con la nomenclatura mencionada para la rama final-project-sg (no es necesario PR porque la rama ya contiene todo).
+ 
