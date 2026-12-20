@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { ErrorApi } from '../../shared/api/cliente';
 import type { Problema } from '../../shared/api/problema';
+import { useEstrategias } from '../../shared/estrategia/catalogo';
 import { useEstrategiaSeleccionada } from '../../shared/estrategia/contexto';
 import type { Criterio } from './api';
 import './Backtesting.css';
@@ -35,10 +36,14 @@ function mensajeDeError(p: Problema): string {
  */
 export function VistaBacktesting() {
   const { seleccion } = useEstrategiaSeleccionada();
+  const catalogo = useEstrategias();
   const resultado = useResultadoBacktest();
   const ejecutar = useEjecutarBacktest();
   const [criterio, setCriterio] = useState<Criterio>('twr');
   const [elegida, setElegida] = useState<string | null>(null);
+
+  // El nombre del catálogo ("RSI de Wilder"), no el id interno; sin catálogo, el id.
+  const nombreEstrategia = catalogo.data?.find((e) => e.id === seleccion.id)?.nombre ?? seleccion.id;
 
   const datos = resultado.data;
   const filas = useMemo(() => (datos ? filasDe(datos) : []), [datos]);
@@ -61,7 +66,7 @@ export function VistaBacktesting() {
         <button type="button" className="boton boton--principal" onClick={lanzar} disabled={ejecutar.isPending}>
           Ejecutar backtest
         </button>
-        <span className="backtesting__nota">Estrategia seleccionada: {seleccion.id}</span>
+        <span className="backtesting__nota">Estrategia seleccionada: {nombreEstrategia}</span>
       </div>
 
       {ejecutar.isPending && (

@@ -1,15 +1,15 @@
 /** Llamadas de la feature Estrategias (design F3 de fe-03-estrategias), con los tipos generados. */
 
 import { ErrorApi, type Esquemas, pedir } from '../../shared/api/cliente';
+import { type EstrategiaCatalogo, obtenerEstrategias, RUTA_ESTRATEGIAS } from '../../shared/estrategia/catalogo';
 
-export type EstrategiaCatalogo = Esquemas['EstrategiaCatalogoRespuesta'];
+export { type EstrategiaCatalogo, obtenerEstrategias, RUTA_ESTRATEGIAS };
+
 export type ParametroCatalogo = Esquemas['ParametroRespuesta'];
 export type Senales = Esquemas['SenalesRespuesta'];
 export type SenalActual = Esquemas['SenalRespuesta'];
 export type Historico = Esquemas['HistoricoRespuesta'];
 export type PuntoHistorico = Esquemas['PuntoSenalRespuesta'];
-
-export const RUTA_ESTRATEGIAS = '/api/estrategias';
 
 export type Parametros = Readonly<Record<string, number>>;
 
@@ -24,10 +24,6 @@ async function leer<T>(ruta: string): Promise<T> {
   const resultado = await pedir<T>(ruta);
   if (!resultado.ok) throw new ErrorApi(resultado.problema);
   return resultado.datos;
-}
-
-export function obtenerEstrategias(): Promise<EstrategiaCatalogo[]> {
-  return leer<EstrategiaCatalogo[]>(RUTA_ESTRATEGIAS);
 }
 
 export function obtenerSenales(id: string, parametros: Parametros): Promise<Senales> {

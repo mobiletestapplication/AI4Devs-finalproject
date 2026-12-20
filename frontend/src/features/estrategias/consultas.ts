@@ -9,13 +9,10 @@ import { useQuery } from '@tanstack/react-query';
 
 import { CLAVE_CARTERA } from '../../shared/api/claves';
 import { reintentarSoloFallosDeRed } from '../../shared/api/reintentos';
-import { obtenerEstrategias, obtenerHistorico, obtenerSenales, type Parametros } from './api';
+import { CLAVE_CATALOGO, useEstrategias } from '../../shared/estrategia/catalogo';
+import { obtenerHistorico, obtenerSenales, type Parametros } from './api';
 
-export const CLAVE_CATALOGO = ['estrategias'] as const;
-
-export function useEstrategias() {
-  return useQuery({ queryKey: CLAVE_CATALOGO, queryFn: obtenerEstrategias, staleTime: Infinity });
-}
+export { CLAVE_CATALOGO, useEstrategias };
 
 export function useSenales(id: string, parametros: Parametros) {
   return useQuery({

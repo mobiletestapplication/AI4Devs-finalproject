@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { CLAVE_CARTERA } from '../../shared/api/claves';
 import { json, PROBLEMA, simularRutas } from '../../test/api';
 import { backtest } from '../../test/backtest';
+import { CATALOGO } from '../../test/catalogo';
 import { renderConProveedores } from '../../test/vistas';
 import { VistaBacktesting } from './VistaBacktesting';
 
@@ -37,7 +38,9 @@ describe('VistaBacktesting', () => {
 
     expect(await screen.findByText('Calculando el backtest…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ejecutar backtest' })).toBeDisabled();
-    const [, opciones] = simulado.mock.calls[0] as unknown as [string, RequestInit];
+    const [, opciones] = simulado.mock.calls.find(([url]) =>
+      String(url).startsWith('/api/backtests'),
+    ) as unknown as [string, RequestInit];
     expect(opciones.method).toBe('POST');
     expect(JSON.parse(opciones.body as string)).toEqual({ estrategia: 'rsi', orden: 'twr' });
 
@@ -207,7 +210,16 @@ describe('VistaBacktesting', () => {
 
     expect(screen.getByRole('table', { name: /Métricas de la cartera real/ })).toBeInTheDocument();
     expect(screen.queryByText('Calculando el backtest…')).not.toBeInTheDocument();
-    expect(simulado).toHaveBeenCalledTimes(1);
+    const peticiones = simulado.mock.calls.filter(([url]) => String(url).startsWith('/api/backtests'));
+    expect(peticiones).toHaveLength(1);
+  });
+
+  it('nombra la estrategia seleccionada con el nombre del catálogo, no con su id', async () => {
+    simularRutas({ '/api/estrategias': () => json(CATALOGO) });
+    renderConProveedores(<VistaBacktesting />);
+
+    expect(await screen.findByText('Estrategia seleccionada: RSI de Wilder')).toBeInTheDocument();
+    expect(screen.queryByText('Estrategia seleccionada: rsi')).not.toBeInTheDocument();
   });
 
   it('backtesting::Resultado del backtest entre vistas::Cartera cambiada', async () => {
