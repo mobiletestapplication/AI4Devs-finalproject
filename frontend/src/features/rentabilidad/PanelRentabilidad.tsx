@@ -65,6 +65,9 @@ export function PanelRentabilidad({ twr }: { twr: Twr }) {
             aria-label={`Diferencia frente a ${indice.ticker}: ${puntos(indice.diferencia_acumulada)}`}
           >
             {puntos(indice.diferencia_acumulada)}
+          </span>{' '}
+          <span className="comparacion__nota">
+            TWR acumulada del índice y diferencia de la cartera frente a él, en puntos porcentuales
           </span>
         </p>
       ) : (

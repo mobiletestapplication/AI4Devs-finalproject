@@ -96,6 +96,13 @@
   font-size: 1.125rem;
 }
 
+.comparacion__nota {
+  display: block;
+  margin-top: 4px;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
 .comparacion--sin-indice {
   color: var(--tinta-suave);
   font-style: italic;
