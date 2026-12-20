@@ -72,7 +72,7 @@ Tickets BE-06 y FE-05 (5 + 5 SP, backlog de la sección 6, Entrega 3), feature F
 ## 7. Documentación y cierre (HU-5)
 
 - [x] 7.1 Actualizar el readme: estado de la pestaña (sección de diseño, "hoy están construidas…"), tabla de trazabilidad de la sección 2.3, escenarios pendientes (quedan solo BE-08 y FE-06), tickets BE-06 y FE-05 como hechos y la §7 de prompts si aplica. Verificar con `npx openspec validate --specs --strict` y que el readme no contradice las specs.
-- [ ] 7.2 Cerrar el CLAUDE.md si cambia algo no deducible del código (p. ej. la lista de ramas) y ejecutar la suite completa: pytest, Vitest, Playwright y trazabilidad. Verificar los números en el mensaje de commit y que CI pasa en `feature/final-project-sg`.
+- [x] 7.2 Cerrar el CLAUDE.md si cambia algo no deducible del código (p. ej. la lista de ramas) y ejecutar la suite completa: pytest, Vitest, Playwright y trazabilidad. Verificar los números en el mensaje de commit y que CI pasa en `feature/final-project-sg`.
 
 ## Workflow follow-up
 
