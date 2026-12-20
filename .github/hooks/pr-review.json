@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash",
+        "bash": "\"$(git rev-parse --show-toplevel)/.github/hooks/revisor-pr-frontend.sh\"",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
