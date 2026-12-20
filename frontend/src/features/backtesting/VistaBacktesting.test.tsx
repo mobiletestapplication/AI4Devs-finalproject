@@ -59,7 +59,7 @@ describe('VistaBacktesting', () => {
 
     const filas = filasDeLaTabla();
     expect(filas.map(nombreDeFila)).toEqual([
-      'RSI',
+      'RSI de Wilder',
       'Comprar y mantener',
       'Cruce de medias',
       'Cartera real',
@@ -88,7 +88,7 @@ describe('VistaBacktesting', () => {
       screen.getByRole('button', { name: nombre }).querySelector('line')?.getAttribute('stroke-dasharray');
     expect(trazo('Curva Comprar y mantener')).toBeTruthy();
     expect(trazo('Curva Índice SPY')).toBeTruthy();
-    expect(trazo('Curva RSI')).toBeFalsy();
+    expect(trazo('Curva RSI de Wilder')).toBeFalsy();
     expect(trazo('Curva Cartera real')).toBeFalsy();
   });
 
@@ -97,15 +97,15 @@ describe('VistaBacktesting', () => {
     renderConProveedores(<VistaBacktesting />);
     const usuario = await ejecutar();
 
-    expect(screen.getByRole('img', { name: /Curvas base 100 de Cartera real, RSI, Cruce de medias/ })).toBeInTheDocument();
-    const rsi = screen.getByRole('button', { name: 'Curva RSI' });
+    expect(screen.getByRole('img', { name: /Curvas base 100 de Cartera real, RSI de Wilder, Cruce de medias/ })).toBeInTheDocument();
+    const rsi = screen.getByRole('button', { name: 'Curva RSI de Wilder' });
     expect(rsi).toHaveAttribute('aria-pressed', 'true');
 
     await usuario.click(rsi);
     expect(rsi).toHaveAttribute('aria-pressed', 'false');
     await usuario.click(rsi);
     expect(rsi).toHaveAttribute('aria-pressed', 'true');
-    for (const nombre of ['Cartera real', 'RSI', 'Cruce de medias', 'Comprar y mantener', 'Índice SPY']) {
+    for (const nombre of ['Cartera real', 'RSI de Wilder', 'Cruce de medias', 'Comprar y mantener', 'Índice SPY']) {
       expect(screen.getByRole('button', { name: `Curva ${nombre}` })).toBeInTheDocument();
     }
   });
@@ -116,7 +116,7 @@ describe('VistaBacktesting', () => {
     const usuario = await ejecutar();
 
     expect(screen.getByText(/rsi rindió 8,00 puntos más que tu cartera/)).toBeInTheDocument();
-    const tabla = screen.getByRole('table', { name: 'Operaciones simuladas de RSI' });
+    const tabla = screen.getByRole('table', { name: 'Operaciones simuladas de RSI de Wilder' });
     const aapl = within(tabla).getByRole('row', { name: /^AAPL/ });
     expect(within(aapl).getByText('2025-03-03')).toBeInTheDocument();
     expect(within(aapl).getByText('100,00 USD')).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('VistaBacktesting', () => {
     await usuario.selectOptions(screen.getByLabelText('Ordenar por'), 'Sharpe');
 
     expect(filasDeLaTabla().map(nombreDeFila)).toEqual([
-      'RSI',
+      'RSI de Wilder',
       'Cruce de medias',
       'Cartera real',
       'Comprar y mantener',

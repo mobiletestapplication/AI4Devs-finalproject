@@ -13,7 +13,7 @@ export interface Fila {
 }
 
 const NOMBRES: Record<string, string> = {
-  rsi: 'RSI',
+  rsi: 'RSI de Wilder',
   'cruce-medias': 'Cruce de medias',
   'buy-hold': 'Comprar y mantener',
 };
