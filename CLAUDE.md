@@ -84,3 +84,13 @@ Docker (raíz): `docker compose up` (dev, con override) ·
 
 - `feature/entrega-1-sg`: Entrega 1 cerrada; **no modificar**.
 - `feature/entrega-2-sg`: Entrega 2 (OPS-01, DB-01, SEC-01, BE-01a/01b/02/03/04/05/07, FE-01/03/04).
+- `final-project-sg`: entrega final (Entrega 3); es la rama de trabajo actual y contiene todo.
+  El CI solo se dispara en `main`, `feature/**` y PRs a `main`: para verlo en verde se sube
+  también a `feature/final-project-sg` (PR #3).
+
+## Revisión del frontend antes de una PR
+
+Un hook `PreToolUse` (`.github/hooks/revisor-pr-frontend.sh`) bloquea `gh pr create` si la
+rama toca `frontend/` sin revisión. Pasa el subagente `impeccable-finish-reviewer`, aplica
+sus correcciones materiales y registra `git rev-parse HEAD > .git/pr-frontend-revisado`.
+Cualquier commit posterior invalida la marca.
