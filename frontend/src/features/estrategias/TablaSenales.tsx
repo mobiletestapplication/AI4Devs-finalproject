@@ -1,16 +1,18 @@
-import type { SenalActual } from './api';
-import { numero, valoresDelIndicador } from './formato';
+import type { SenalActual } from "./api";
+import { numero, valoresDelIndicador } from "./formato";
 
 const CLASE_DE_SENAL: Record<string, string> = {
-  Compra: 'compra',
-  Venta: 'venta',
-  Mantener: 'mantener',
-  'Sin datos suficientes': 'sin-datos',
+  Compra: "compra",
+  Venta: "venta",
+  Mantener: "mantener",
+  "Sin datos suficientes": "sin-datos",
 };
 
 function EtiquetaSenal({ senal }: { senal: string }) {
   return (
-    <span className={`etiqueta-senal etiqueta-senal--${CLASE_DE_SENAL[senal] ?? 'mantener'}`}>
+    <span
+      className={`etiqueta-senal etiqueta-senal--${CLASE_DE_SENAL[senal] ?? "mantener"}`}
+    >
       {senal}
     </span>
   );
@@ -32,44 +34,52 @@ export function TablaSenales({
   alElegir: (ticker: string) => void;
 }) {
   if (senales.length === 0) {
-    return <p className="senales__aviso">No hay posiciones abiertas con señal que mostrar.</p>;
+    return (
+      <p className="senales__aviso">
+        No hay posiciones abiertas con señal que mostrar.
+      </p>
+    );
   }
   return (
-    <table className="tabla tabla--senales">
-      <caption className="solo-lector">Señal de cada ticker con posición abierta</caption>
-      <thead>
-        <tr>
-          <th scope="col">Ticker</th>
-          <th scope="col">Señal</th>
-          <th scope="col" className="numerica">
-            Intensidad
-          </th>
-          <th scope="col">Indicador</th>
-          <th scope="col">Desde</th>
-        </tr>
-      </thead>
-      <tbody>
-        {senales.map((s) => (
-          <tr key={s.ticker}>
-            <td>
-              <button
-                type="button"
-                className="fila-ticker"
-                aria-pressed={s.ticker === seleccionado}
-                onClick={() => alElegir(s.ticker)}
-              >
-                {s.ticker}
-              </button>
-            </td>
-            <td>
-              <EtiquetaSenal senal={s.senal} />
-            </td>
-            <td className="numerica">{numero(s.intensidad)}</td>
-            <td>{valoresDelIndicador(s.valores)}</td>
-            <td>{s.desde ?? '—'}</td>
+    <div className="senales__desplazable">
+      <table className="tabla tabla--senales">
+        <caption className="solo-lector">
+          Señal de cada ticker con posición abierta
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Ticker</th>
+            <th scope="col">Señal</th>
+            <th scope="col" className="numerica">
+              Intensidad
+            </th>
+            <th scope="col">Indicador</th>
+            <th scope="col">Desde</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {senales.map((s) => (
+            <tr key={s.ticker}>
+              <td>
+                <button
+                  type="button"
+                  className="fila-ticker"
+                  aria-pressed={s.ticker === seleccionado}
+                  onClick={() => alElegir(s.ticker)}
+                >
+                  {s.ticker}
+                </button>
+              </td>
+              <td>
+                <EtiquetaSenal senal={s.senal} />
+              </td>
+              <td className="numerica">{numero(s.intensidad)}</td>
+              <td>{valoresDelIndicador(s.valores)}</td>
+              <td>{s.desde ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

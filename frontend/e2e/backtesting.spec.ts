@@ -34,6 +34,23 @@ test('backtesting::Sección de backtesting en pantalla::Comparativa de métricas
   expect(await violacionesDeCsp(page, consola)).toEqual([]);
 });
 
+test('ninguna pestaña desborda la pantalla en móvil, tampoco Backtesting con resultado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Backtesting primero y sin pasar por Rentabilidad: sus estilos van en otro paquete.
+  await page.goto('/#/backtesting');
+  await page.getByRole('button', { name: 'Ejecutar backtest' }).click();
+  await expect(page.getByRole('table', { name: /Métricas de la cartera real/ })).toBeVisible();
+
+  for (const hash of ['backtesting', 'rentabilidad', 'estrategias', 'cartera']) {
+    await page.goto(`/#/${hash}`);
+    await page.waitForLoadState('networkidle');
+    const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(ancho, `#/${hash} no debe superar el ancho de la pantalla`).toBeLessThanOrEqual(390);
+  }
+});
+
 test('seguridad-api::Límite de frecuencia de las operaciones caras::Límite en pantalla — por HTTP real', async ({
   page,
   request,

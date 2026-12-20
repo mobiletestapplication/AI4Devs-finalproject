@@ -2,6 +2,7 @@
 
 .estrategias {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--paso) * 4);
 }
 
@@ -72,6 +73,11 @@
 .selector__error {
   color: var(--baja);
   font-size: 0.875rem;
+}
+
+.senales__desplazable {
+  position: relative; /* contiene los .solo-lector (absolute) de la tabla */
+  overflow-x: auto;
 }
 
 .senales__aviso {
