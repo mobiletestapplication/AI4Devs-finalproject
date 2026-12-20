@@ -94,6 +94,12 @@
   font-style: italic;
 }
 
+.watchlist__leyenda {
+  margin: calc(var(--paso) * 2) 0 0;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
 .estado-vacio {
   margin: 0 0 calc(var(--paso) * 3);
   font: italic 400 1.25rem/1.4 var(--serif);

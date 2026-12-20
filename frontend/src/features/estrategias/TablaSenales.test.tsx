@@ -26,6 +26,12 @@ describe('TablaSenales', () => {
     );
   });
 
+  it('avisa de que los tickers son pulsables', () => {
+    render(<TablaSenales senales={SENALES} seleccionado={null} alElegir={() => undefined} />);
+
+    expect(screen.getByText(/Pulsa un ticker para ver su histórico/)).toBeInTheDocument();
+  });
+
   it('una fila por ticker con intensidad, valor del indicador y fecha desde la que se mantiene', () => {
     render(<TablaSenales senales={SENALES} seleccionado={null} alElegir={() => undefined} />);
 

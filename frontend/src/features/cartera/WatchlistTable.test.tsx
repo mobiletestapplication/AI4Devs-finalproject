@@ -38,6 +38,14 @@ function tickers(): string[] {
 const fila = (ticker: string) => screen.getByRole('row', { name: new RegExp(`^${ticker}\\b`) });
 
 describe('WatchlistTable', () => {
+  it('explica Long-Term y Short-Term bajo la tabla y en cada etiqueta', () => {
+    render(<WatchlistTable posiciones={CARTERA} />);
+
+    expect(screen.getByText(/si la posición se mantiene más de un año/)).toBeInTheDocument();
+    const etiqueta = within(fila('NVDA')).getByText('Short-Term');
+    expect(etiqueta).toHaveAttribute('title', 'Un año o menos de tenencia');
+  });
+
   it('muestra una fila por posición con las columnas del requisito', () => {
     render(<WatchlistTable posiciones={CARTERA} />);
 

@@ -10,6 +10,14 @@
   overflow-x: auto;
 }
 
+/* Pantallas estrechas: el borde derecho se desvanece e indica que la lista se desplaza. */
+@media (max-width: 40rem) {
+  .pestanas__lista {
+    padding-right: 2rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+
 .pestanas__pestana {
   flex: none;
   padding: calc(var(--paso) * 1.5) 0 var(--paso);
