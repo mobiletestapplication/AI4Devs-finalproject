@@ -67,7 +67,7 @@ export function PanelRentabilidad({ twr }: { twr: Twr }) {
             {puntos(indice.diferencia_acumulada)}
           </span>{' '}
           <span className="comparacion__nota">
-            TWR acumulada del índice y diferencia de la cartera frente a él, en puntos porcentuales
+            Rendimiento del índice en el periodo y diferencia de la cartera frente a él, en puntos porcentuales
           </span>
         </p>
       ) : (

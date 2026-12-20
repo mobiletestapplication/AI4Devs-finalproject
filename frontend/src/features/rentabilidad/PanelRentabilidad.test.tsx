@@ -54,7 +54,7 @@ describe('PanelRentabilidad', () => {
     const diferencia = screen.getByLabelText('Diferencia frente a SPY: +11,00 pp');
     expect(diferencia).toHaveTextContent('+11,00 pp');
     expect(diferencia).toHaveClass('rendimiento--positivo');
-    expect(screen.getByText(/TWR acumulada del índice y diferencia de la cartera frente a él/)).toBeVisible();
+    expect(screen.getByText(/Rendimiento del índice en el periodo y diferencia de la cartera frente a él/)).toBeVisible();
 
     rerender(
       <PanelRentabilidad
