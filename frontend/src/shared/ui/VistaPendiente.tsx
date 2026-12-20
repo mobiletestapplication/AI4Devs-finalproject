@@ -7,7 +7,7 @@ import './VistaPendiente.css';
 export function VistaPendiente({ titulo }: { titulo: string }) {
   return (
     <section className="vista-pendiente" aria-labelledby="vista-pendiente-titulo">
-      <h2 id="vista-pendiente-titulo">{titulo}</h2>
+      <h1 id="vista-pendiente-titulo">{titulo}</h1>
       <p>Esta sección estará disponible próximamente.</p>
     </section>
   );

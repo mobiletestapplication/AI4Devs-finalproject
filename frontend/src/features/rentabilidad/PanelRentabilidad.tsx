@@ -30,7 +30,7 @@ export function PanelRentabilidad({ twr }: { twr: Twr }) {
   const indice = twr.indice;
   return (
     <section className="panel-rentabilidad" aria-labelledby={`${id}-titulo`}>
-      <h3 id={`${id}-titulo`}>TWR de la cartera</h3>
+      <h2 id={`${id}-titulo`}>TWR de la cartera</h2>
       <dl className="indicadores">
         <Indicador nombre="TWR acumulada">
           <Tendencia proporcion={twr.twr_acumulada} texto={porcentaje(twr.twr_acumulada)} />

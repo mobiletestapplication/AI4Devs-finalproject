@@ -59,7 +59,7 @@ export function VistaBacktesting() {
 
   return (
     <section className="backtesting rentabilidad" aria-labelledby="titulo-backtesting">
-      <h2 id="titulo-backtesting">Backtesting</h2>
+      <h1 id="titulo-backtesting">Backtesting</h1>
       <p className="backtesting__aviso-legal">{AVISO_LEGAL}</p>
 
       <div className="backtesting__accion">

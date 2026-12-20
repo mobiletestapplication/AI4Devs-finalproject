@@ -7,14 +7,16 @@
   gap: calc(var(--paso) * 5);
 }
 
-.rentabilidad h2 {
+.rentabilidad h1 {
   font-family: var(--serif);
-  font-size: 1.75rem;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  text-wrap: balance;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.rentabilidad h3 {
+.rentabilidad h2 {
   padding-bottom: var(--paso);
   border-bottom: 1px solid var(--tinta);
   font-family: var(--serif);

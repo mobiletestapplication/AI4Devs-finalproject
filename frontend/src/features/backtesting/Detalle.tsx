@@ -4,7 +4,7 @@ import type { Backtest, Operacion } from './api';
 export function Mejoras({ mejoras }: { mejoras: string[] }) {
   return (
     <section aria-labelledby="titulo-mejoras">
-      <h3 id="titulo-mejoras">Propuestas de mejora</h3>
+      <h2 id="titulo-mejoras">Propuestas de mejora</h2>
       {mejoras.length === 0 ? (
         <p className="backtesting__nota">No hay propuestas de mejora para este resultado.</p>
       ) : (
@@ -21,7 +21,7 @@ export function Mejoras({ mejoras }: { mejoras: string[] }) {
 export function TablaOperaciones({ etiqueta, operaciones }: { etiqueta: string; operaciones: Operacion[] }) {
   return (
     <section aria-labelledby="titulo-operaciones">
-      <h3 id="titulo-operaciones">Operaciones simuladas de {etiqueta}</h3>
+      <h2 id="titulo-operaciones">Operaciones simuladas de {etiqueta}</h2>
       {operaciones.length === 0 ? (
         <p className="backtesting__nota">Esta estrategia no ha operado en el periodo.</p>
       ) : (

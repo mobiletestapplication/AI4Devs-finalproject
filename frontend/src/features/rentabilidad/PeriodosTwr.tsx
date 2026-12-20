@@ -51,7 +51,7 @@ export function PeriodosTwr({
   }));
   return (
     <section className="periodos" aria-labelledby={`${id}-titulo`}>
-      <h3 id={`${id}-titulo`}>TWR por periodo</h3>
+      <h2 id={`${id}-titulo`}>TWR por periodo</h2>
       <fieldset className="filtro">
         <legend className="solo-lector">Granularidad</legend>
         {(['mensual', 'semanal'] as const).map((g) => (

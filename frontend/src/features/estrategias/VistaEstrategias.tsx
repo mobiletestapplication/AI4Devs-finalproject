@@ -29,7 +29,7 @@ export function VistaEstrategias({ crearGrafico }: { crearGrafico?: CrearGrafico
 
   return (
     <section className="estrategias" aria-labelledby="titulo-estrategias">
-      <h2 id="titulo-estrategias">Estrategias</h2>
+      <h1 id="titulo-estrategias">Estrategias</h1>
 
       {catalogo.isError && (
         <p className="aviso-error" role="alert">

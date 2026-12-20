@@ -35,7 +35,7 @@ export function TablaRendimiento({ posiciones }: { posiciones: Posicion[] }) {
   const totales = totalizar(posiciones);
   return (
     <section className="rendimiento-posiciones" aria-labelledby={`${idTabla}-titulo`}>
-      <h3 id={`${idTabla}-titulo`}>Rendimiento por posición</h3>
+      <h2 id={`${idTabla}-titulo`}>Rendimiento por posición</h2>
       <div className="rentabilidad__desplazable">
         <table className="tabla tabla--rendimiento">
           <caption className="solo-lector">Rendimiento de cada posición y total</caption>

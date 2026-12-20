@@ -50,7 +50,7 @@ export function SelectorEstrategia({
 
   return (
     <section className="selector" aria-labelledby={`${id}-titulo`}>
-      <h3 id={`${id}-titulo`}>Estrategia seleccionada</h3>
+      <h2 id={`${id}-titulo`}>Estrategia seleccionada</h2>
       <div className="selector__campo">
         <label htmlFor={`${id}-estrategia`}>Estrategia</label>
         <select

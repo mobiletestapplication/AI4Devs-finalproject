@@ -37,7 +37,7 @@ test('navegacion-dashboard::Pestañas del dashboard::Una vista por pestaña', as
 
   await pestana(page, 'Rentabilidad').click();
 
-  await expect(page.getByRole('heading', { level: 2, name: 'Rentabilidad' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Rentabilidad' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Watchlist' })).toHaveCount(0);
   await expect(page.getByLabel('Seleccionar fichero')).toHaveCount(0);
   await expect(pestana(page, 'Rentabilidad')).toHaveAttribute('aria-selected', 'true');
@@ -61,7 +61,7 @@ test('navegacion-dashboard::Cambio de pestaña::Navegación con el teclado', asy
 test('navegacion-dashboard::Cambio de pestaña::Enlace directo y botón Atrás', async ({ page }) => {
   await page.goto('/#/estrategias');
   await expect(pestana(page, 'Estrategias')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { level: 2, name: 'Estrategias' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Estrategias' })).toBeVisible();
 
   await pestana(page, 'Backtesting').click();
   await expect(pestana(page, 'Backtesting')).toHaveAttribute('aria-selected', 'true');
@@ -78,7 +78,7 @@ test('navegacion-dashboard::Vista pendiente de Recomendaciones::Recomendaciones 
 
   await pestana(page, 'Recomendaciones').click();
 
-  await expect(page.getByRole('heading', { level: 2, name: 'Recomendaciones' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Recomendaciones' })).toBeVisible();
   await expect(page.getByText('Esta sección estará disponible próximamente.')).toBeVisible();
 });
 

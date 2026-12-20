@@ -20,7 +20,7 @@ export function VistaRentabilidad() {
 
   return (
     <section className="rentabilidad" aria-labelledby="titulo-rentabilidad">
-      <h2 id="titulo-rentabilidad">Rentabilidad</h2>
+      <h1 id="titulo-rentabilidad">Rentabilidad</h1>
 
       {sinCartera && (
         <p className="estado-vacio">

@@ -22,7 +22,7 @@ export function GraficoBacktest({ filas }: { filas: Fila[] }) {
     });
   return (
     <section className="grafico-curvas" aria-labelledby="titulo-curvas">
-      <h3 id="titulo-curvas">Curvas de valor (base 100)</h3>
+      <h2 id="titulo-curvas">Curvas de valor (base 100)</h2>
       <ul className="leyenda">
         {series.map((s) => (
           <li key={s.id}>

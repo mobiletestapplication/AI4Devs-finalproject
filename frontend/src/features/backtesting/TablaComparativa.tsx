@@ -80,7 +80,7 @@ export function TablaComparativa({
   const mejor = filas.find((f) => f.metricas !== null)?.id;
   return (
     <section aria-labelledby={`${base}-titulo`}>
-      <h3 id={`${base}-titulo`}>Comparativa</h3>
+      <h2 id={`${base}-titulo`}>Comparativa</h2>
       <p className="backtesting__orden">
         <label htmlFor={`${base}-orden`}>Ordenar por</label>{' '}
         <select id={`${base}-orden`} value={criterio} onChange={(e) => alCambiarCriterio(e.target.value as Criterio)}>

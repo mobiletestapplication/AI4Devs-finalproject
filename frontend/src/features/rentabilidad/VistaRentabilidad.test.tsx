@@ -52,7 +52,7 @@ describe('VistaRentabilidad', () => {
     expect(await screen.findByText('SPY: 10,00 %')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Curvas base 100/ })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Mensual' })).toBeChecked();
-    expect(screen.getByRole('heading', { level: 2, name: 'Rentabilidad' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Rentabilidad' })).toBeInTheDocument();
   });
 
   it('rentabilidad-twr::Rendimiento por posición con total en pantalla::Sin cartera en la vista de rentabilidad', async () => {
