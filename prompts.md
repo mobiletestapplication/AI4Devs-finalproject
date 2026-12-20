@@ -11,6 +11,8 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 5. [Historias de usuario](#5-historias-de-usuario)
 6. [Tickets de trabajo](#6-tickets-de-trabajo)
 7. [Pull requests](#7-pull-requests)
+8. [Contexto avanzado](#8-contexto-avanzado)
+9. [Criterio humano](#9-criterio-humano)
 
 ---
 
@@ -172,12 +174,16 @@ Entrevistame para cualquier duda de las vistas en las pestañas antes de escribi
 ## 7. Pull Requests
 
 **Prompt 1:**
+**Modelo:** Opus 5.5 xMedium
+**Herramienta:** Claude Code
  Para el PR de la Entrega 1 comprueba:
  * @readme.md y @propmpts.md incluyen ficha del proyecto, descripcion general (objetivo y funcionalidades), arquitectura (diagrama y componentes), modelo de datos, especificacion de la API, historias de usuario y tickets de trabajo (frontend, backend y base de datos), stack tecnologico y registro inicial de prompts.
  * Si no encuentras algo, preguntame antes de escribirlo ya que la entrega 1 no incluye codigo fuente, solo documentacion.
  Finalmente, si todo esta en verde, no hagas commit ya que quiero revisar minuciosamente antes de hacer un PR.
 
 **Prompt 2:**
+**Modelo:** Opus 5.5 xMedium
+**Herramienta:** Claude Code
  Para la Entrega 2 comprueba:
  * Mi repositorio remoto en GitHub contiene los fichero Readme.md y Prompts.md actualizados (y lo que ya empuje en la Entrega 1).
  * El código incluye los scaffolds principales (Frontend, Backend y BD conectados o su equivalente).
@@ -190,6 +196,8 @@ Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al
 
 
 **Prompt 3:**
+**Modelo:** Opus 5.5 xHigh
+**Herramienta:** Claude Code
  Para la Entrega 3 comprueba:
  * Existen tests unitarios que cuentan como suite basica sobre la logica clave de las funcionalidades;
  * existen tests de integracion sobre la conexion entre componentes (por ejemplo, OpenAPI y la base de datos);
@@ -198,3 +206,94 @@ Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al
  Ademas, revisa una vez mas que toda la documentacion y el codigo final esten en el repositorio, si no es asi, preguntame y usa el skill /commit para subirlo.
  Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al repo remoto con la nomenclatura mencionada para la rama final-project-sg (no es necesario PR porque la rama ya contiene todo).
  
+
+---
+
+## 8. Contexto avanzado
+
+Además de los prompts, el proyecto configura a Claude Code con piezas que se cargan solas en cada sesión: un `CLAUDE.md` con las reglas del repositorio, los skills de OpenSpec y de Impeccable, los subagentes de Impeccable y un hook. Se documentan en este orden: el hook (que une el skill de Impeccable con el flujo de las pull requests), el `CLAUDE.md`, los skills y comandos de OpenSpec y los subagentes de Impeccable.
+
+### 8.1. Hook `PreToolUse`: revisión del diseño del frontend antes de abrir una PR
+
+**Prompt 1:**
+**Modelo:** Sonnet 5.5
+**Herramienta:** Claude Code
+Acabo de editar localmente la seccion §7 "Pull Requests" del readme.md desde Visual Studio Code, solo inclui el segundo PR, haz un commit de ese fichero que he actualizado. Despues, crea un PreToolHook a modo de revisor de los PR si y solo si se toca el codigo del frontend para mantener el formato del proyecto con github/agents/impeccable-*.
+
+**Qué se construyó** (commit `1004e9d`):
+
+| Pieza | Fichero | Función |
+|---|---|---|
+| Registro del hook | `.claude/settings.json` | Evento `PreToolUse` con `matcher: "Bash"`: Claude Code ejecuta el script antes de cada orden de shell (10 s de límite). |
+| Registro para Copilot | `.github/hooks/pr-review.json` | La misma regla para el agente de Copilot, que usa el formato de `.github/agents/`. |
+| Script | `.github/hooks/revisor-pr-frontend.sh` | Decide si bloquear la orden. |
+| Revisor | `.claude/agents/impeccable-finish-reviewer.md` (y su copia `.github/agents/impeccable-finish-reviewer.agent.md`) | Subagente del skill de Impeccable, de solo lectura: no puede escribir ni editar. |
+
+**Cómo funciona.**
+1. El hook solo actúa si la orden es de verdad `gh pr create`. Citarla en un mensaje de commit o en un `echo` no lo dispara.
+2. Compara la rama con `main`. Si no hay ficheros en `frontend/`, deja pasar la PR sin más.
+3. Si el frontend cambia, busca la marca `.git/pr-frontend-revisado`. Si contiene el SHA de `HEAD`, la revisión ya está hecha y deja pasar.
+4. Si no, termina con código 2 y explica el motivo por stderr: la orden se bloquea y Claude recibe los pasos a seguir.
+
+**Cómo entra el skill de Impeccable.** El mensaje de bloqueo obliga a pasar el subagente `impeccable-finish-reviewer`. Este revisa la interfaz terminada con ojos nuevos, fuera del hilo donde se construyó: recibe capturas de escritorio y móvil (`.impeccable/review/`), el contrato de diseño (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`) y devuelve una lista ordenada de correcciones materiales. El agente que programa las aplica y registra el commit revisado con `git rev-parse HEAD > .git/pr-frontend-revisado`.
+
+**Criterio de diseño.** La marca guarda el SHA y no un simple "revisado": cualquier commit posterior la invalida y se vuelve a pedir la revisión. Así una PR no puede llevar cambios de interfaz que nadie haya mirado.
+
+**Resultado real.** En el cierre de BE-06 y FE-05 (panel de Recomendaciones), el revisor dio primero `fix` con 8 puntos (barra de intensidad verde nativa, icono de aviso como glifo de texto, estado vacío engañoso, una petición por cada tecla, h1 distinto en móvil, entre otros). Se aplicaron todos y una segunda pasada dio `ship`. Después se registró la marca y la PR #3 se creó sin bloqueo.
+
+### 8.2. `CLAUDE.md`: reglas del repositorio que se cargan en cada sesión
+
+Fichero en la raíz del repositorio que Claude Code lee al empezar. Es corto a propósito: solo recoge lo que **no se deduce del código** y que, si faltara, haría que el asistente rompiera reglas del proyecto.
+
+| Bloque | Qué fija | Para qué |
+|---|---|---|
+| Flujo OpenSpec | Las specs son la fuente de verdad; cada ticket es un change; el readme se actualiza tras `apply` y se comprueba antes de `archive`; castellano en todo | Evitar que el asistente invente requisitos o amplíe el MVP |
+| Alcance del MVP | Una cartera, solo USD, sin dividendos ni cortos, importes en tipos decimales exactos (nunca `float`) | Restricciones que no se ven leyendo el código |
+| Arquitectura | Monolito hexagonal, dominio puro, siete puertos y fronteras comprobadas en el CI | Que el dominio no importe frameworks ni I/O |
+| Comandos y tests | Cómo ejecutar cada suite y que todo test cite su escenario `capability::Requirement::Scenario` | Que el asistente verifique su trabajo igual que el CI |
+| Seguridad | Límites del XLSX, `defusedxml`, datos del proveedor como entrada no confiable | Regla de la spec `seguridad-api` |
+| Ramas y revisión | Qué ramas no se tocan y cuándo se exige la revisión del frontend | Que no se modifique una entrega cerrada |
+
+### 8.3. Skills y comandos de OpenSpec
+
+El flujo spec-driven se invoca con comandos propios, definidos en `.claude/commands/opsx/` (`explore`, `propose`, `apply`, `archive`, `sync`, `update`). Cada uno tiene un skill gemelo en `.claude/skills/openspec-*`.
+
+| Comando | Qué hace | Ejemplo real |
+|---|---|---|
+| `/opsx:explore` | Pensar y analizar sin escribir código | `/opsx:explore BE-06`: analizó los 31 escenarios y planteó el alcance |
+| `/opsx:propose` | Crear el change con propuesta, specs, diseño y tareas; no toca el código | `/opsx:propose BE-06 y FE-05 en un solo change` |
+| `/opsx:apply` | Implementar las tareas del change y marcarlas | `/opsx:apply be-06-fe-05-recomendaciones` (21 tareas) |
+| `/opsx:archive` | Archivar el change terminado y aplicar sus deltas a las specs | Usado en los tickets de la Entrega 2 |
+
+Su regla clave es la separación de permisos: `explore` y `propose` solo escriben artefactos de planificación y `apply` es el único que escribe código. Así el asistente no implementa nada que no se haya revisado antes.
+
+El skill **Impeccable** (`.claude/skills/impeccable`) es el de diseño del frontend: fija el contrato visual (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`) que luego usa el revisor de 8.1.
+
+### 8.4. Subagentes de Impeccable
+
+Definidos en `.claude/agents/`. Un subagente trabaja en un contexto aparte y devuelve solo su informe, de modo que no contamina la conversación principal y revisa "con ojos nuevos".
+
+| Subagente | Función | Herramientas |
+|---|---|---|
+| `impeccable-finish-reviewer` | Revisa una interfaz terminada contra el contrato de diseño y devuelve las correcciones materiales, con veredicto `ship` o `fix` | Todas menos `Write`, `Edit` y `NotebookEdit`: solo lee |
+| `impeccable-documenter` | Registra `DESIGN.md` a partir de lo construido | Todas |
+| `impeccable-asset-producer`, `impeccable-manual-edit-applier`, `impeccable-motion-reviewer` | Activos gráficos, ediciones manuales y revisión del movimiento | Según definición |
+
+El revisor no puede editar a propósito: quien lo invoca aplica las correcciones y decide cuáles lo son. En este proyecto se usó dos veces sobre el panel de Recomendaciones (primero `fix`, después `ship`).
+
+---
+
+## 9. Criterio humano
+
+Casos en los que la propuesta del asistente se corrigió, se limitó o se rechazó por una decisión propia, con el motivo.
+
+### 9.1. Limitar el alcance: implementar la spec tal cual
+
+**Prompt 1:**
+**Modelo:** Sonnet 5.5
+**Herramienta:** Claude Code
+/opsx:explore BE-06 aborda los 31 escenarios pendientes para establecer un rate de Recomendacion de Compra/Venta/Mantener por cada stock.
+
+**Qué propuso la IA:** tras leer la spec, advirtió que "Mantener" no existe en ella (solo hay Comprar y Vender) y ofreció ampliar el alcance con una lista de Mantener.
+**Criterio humano:** respondí "Opción 1, un solo change": implementar la spec tal cual, sin ampliar el MVP, porque `CLAUDE.md` prohíbe ampliar el alcance sin un change explícito.
+**Corrección posterior:** exigí llevar a la spec el caso del ATR en cero, que solo cubría un test, para que la spec siga siendo la fuente de verdad.
