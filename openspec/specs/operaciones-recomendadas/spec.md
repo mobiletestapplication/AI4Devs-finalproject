@@ -6,7 +6,7 @@ Proponer hasta 10 operaciones de trading sobre los tickers con posición abierta
 ## Requirements
 
 ### Requirement: Selección de las operaciones recomendadas
-El sistema SHALL tomar como candidatas las señales de Compra y Venta de la estrategia indicada para los tickers con posición abierta, excluyendo las Compra de tickers sin histórico suficiente para el ATR(14), con como máximo una operación por ticker, ordenarlas por intensidad descendente y, en caso de empate, por ticker en orden alfabético, y devolver las 10 primeras.
+El sistema SHALL tomar como candidatas las señales de Compra y Venta de la estrategia indicada para los tickers con posición abierta, excluyendo las Compra de tickers sin histórico suficiente para el ATR(14) o cuyo ATR(14) sea cero, con como máximo una operación por ticker, ordenarlas por intensidad descendente y, en caso de empate, por ticker en orden alfabético, y devolver las 10 primeras.
 
 #### Scenario: Más de 10 candidatas
 - **WHEN** 15 tickers con posición abierta tienen señal de Compra o Venta
@@ -31,6 +31,10 @@ El sistema SHALL tomar como candidatas las señales de Compra y Venta de la estr
 #### Scenario: Venta sin ATR suficiente
 - **WHEN** un ticker tiene señal de Venta y menos de 114 sesiones de histórico
 - **THEN** la operación Vender se recomienda con normalidad, porque las ventas no llevan stop-loss ni objetivo
+
+#### Scenario: Compra con ATR igual a cero
+- **WHEN** un ticker tiene señal de Compra, histórico suficiente y un ATR(14) igual a 0 porque su precio no se ha movido en las últimas 114 sesiones
+- **THEN** ese ticker no aparece entre las operaciones recomendadas, porque el stop-loss quedaría a la misma distancia que el precio y no se podría calcular la cantidad sugerida
 
 ### Requirement: Contenido de cada operación recomendada
 El sistema SHALL describir cada operación con el ticker, el tipo de operación (Comprar o Vender), la intensidad, el precio de referencia igual al último cierre disponible, el motivo expresado con el valor del indicador y los umbrales o medias de la estrategia, y la fecha de la sesión usada; las operaciones Vender SHALL incluir además la cantidad total con posición abierta en ese ticker.
