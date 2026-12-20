@@ -34,7 +34,7 @@ test('backtesting::Sección de backtesting en pantalla::Comparativa de métricas
   expect(await violacionesDeCsp(page, consola)).toEqual([]);
 });
 
-test('ninguna pestaña desborda la pantalla en móvil, tampoco Backtesting con resultado', async ({
+test('ninguna pestaña desborda la pantalla en móvil, tampoco Backtesting con resultado ni Recomendaciones', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -43,7 +43,7 @@ test('ninguna pestaña desborda la pantalla en móvil, tampoco Backtesting con r
   await page.getByRole('button', { name: 'Ejecutar backtest' }).click();
   await expect(page.getByRole('table', { name: /Métricas de la cartera real/ })).toBeVisible();
 
-  for (const hash of ['backtesting', 'rentabilidad', 'estrategias', 'cartera']) {
+  for (const hash of ['backtesting', 'rentabilidad', 'estrategias', 'recomendaciones', 'cartera']) {
     await page.goto(`/#/${hash}`);
     await page.waitForLoadState('networkidle');
     const ancho = await page.evaluate(() => document.documentElement.scrollWidth);

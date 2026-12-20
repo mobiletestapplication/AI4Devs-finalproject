@@ -71,17 +71,6 @@ test('navegacion-dashboard::Cambio de pestaña::Enlace directo y botón Atrás',
   expect(page.url()).toContain('#/estrategias');
 });
 
-test('navegacion-dashboard::Vista pendiente de Recomendaciones::Recomendaciones sin construir', async ({
-  page,
-}) => {
-  await page.goto('/');
-
-  await pestana(page, 'Recomendaciones').click();
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Recomendaciones' })).toBeVisible();
-  await expect(page.getByText('Esta sección estará disponible próximamente.')).toBeVisible();
-});
-
 test('estrategias-indicador::Tabla y gráfico de señales en pantalla::Detalle de un ticker', async ({
   page,
 }) => {

@@ -133,17 +133,6 @@ describe('App', () => {
     }
   });
 
-  it('navegacion-dashboard::Vista pendiente de Recomendaciones::Recomendaciones sin construir', async () => {
-    const usuario = userEvent.setup();
-    await abrir();
-
-    await usuario.click(pestana('Recomendaciones'));
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Recomendaciones' })).toBeInTheDocument();
-    expect(screen.getByText('Esta sección estará disponible próximamente.')).toBeInTheDocument();
-    expect(within(screen.getByRole('tabpanel')).queryByRole('button')).not.toBeInTheDocument();
-  });
-
   it('rentabilidad-twr::Panel de rentabilidad en pantalla::Actualización tras importar — desde la pestaña Cartera', async () => {
     const usuario = userEvent.setup({ applyAccept: false });
     let acumulada = 0.21;

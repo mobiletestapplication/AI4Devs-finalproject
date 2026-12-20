@@ -27,9 +27,3 @@ escenarios = [
   "importacion-cartera::Cabecera de resumen en pantalla::*",
   "importacion-cartera::Descarga del ejemplo en pantalla::*",
 ]
-
-[FE-05]
-escenarios = [
-  "operaciones-recomendadas::Panel de operaciones recomendadas en pantalla::*",
-  "operaciones-recomendadas::Cantidad, antigüedad y avisos en pantalla::*",
-]

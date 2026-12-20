@@ -4,7 +4,6 @@ import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { PantallaCartera } from '../features/cartera/PantallaCartera';
 import { EstrategiaSeleccionadaProvider } from '../shared/estrategia/EstrategiaSeleccionada';
 import { AvisoLegal } from '../shared/ui/AvisoLegal';
-import { VistaPendiente } from '../shared/ui/VistaPendiente';
 import { crearClienteConsultas } from './consultas';
 import { Pestanas } from './Pestanas';
 import { useVista } from './useVista';
@@ -18,17 +17,22 @@ const VistaEstrategias = lazy(() =>
 const VistaBacktesting = lazy(() =>
   import('../features/backtesting/VistaBacktesting').then((m) => ({ default: m.VistaBacktesting })),
 );
+const VistaRecomendaciones = lazy(() =>
+  import('../features/recomendaciones/VistaRecomendaciones').then((m) => ({
+    default: m.VistaRecomendaciones,
+  })),
+);
 const VistaRentabilidad = lazy(() =>
   import('../features/rentabilidad/VistaRentabilidad').then((m) => ({ default: m.VistaRentabilidad })),
 );
 
-/** Qué se ve en cada vista; las pendientes las sustituyen sus tickets (design F6). */
+/** Qué se ve en cada vista (design F6 de fe-03-estrategias). */
 const VISTAS_DE_LA_APP: Record<Vista, () => ReactNode> = {
   cartera: () => <PantallaCartera />,
   rentabilidad: () => <VistaRentabilidad />,
   estrategias: () => <VistaEstrategias />,
   backtesting: () => <VistaBacktesting />,
-  recomendaciones: () => <VistaPendiente titulo="Recomendaciones" />,
+  recomendaciones: () => <VistaRecomendaciones />,
 };
 
 export function App({ cliente }: { cliente?: QueryClient }) {
