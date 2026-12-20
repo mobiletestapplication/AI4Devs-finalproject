@@ -18,12 +18,6 @@ export function entero(n: number): string {
   return formatoEntero.format(n);
 }
 
-// Formato de USD y % de la Watchlist, compartido con la tabla de Rentabilidad (fe-03-estrategias).
-export {
-  cantidad,
-  porcentajeConSigno,
-  type Tendencia,
-  tendencia,
-  usd,
-  usdConSigno,
-} from '../../shared/ui/formato';
+// Formato de USD y % de la Watchlist (español, como la tabla de Rentabilidad) (fe-03-estrategias).
+export { cantidad, type Tendencia, tendencia } from '../../shared/ui/formato';
+export { porcentajeConSigno, usd, usdConSigno } from '../../shared/ui/formatoEs';

@@ -58,19 +58,19 @@ describe('WatchlistTable', () => {
   it('importacion-cartera::Tabla Watchlist::Colores del rendimiento', () => {
     render(<WatchlistTable posiciones={CARTERA} />);
 
-    const ganancia = within(fila('AAPL')).getByText('+$200.00');
-    const perdida = within(fila('NVDA')).getByText(`${MENOS}$100.00`);
+    const ganancia = within(fila('AAPL')).getByText('+200,00 USD');
+    const perdida = within(fila('NVDA')).getByText(`${MENOS}100,00 USD`);
     expect(ganancia).toHaveClass('rendimiento--positivo');
     expect(perdida).toHaveClass('rendimiento--negativo');
-    expect(within(fila('AAPL')).getByText('+20.00 %')).toHaveClass('rendimiento--positivo');
-    expect(within(fila('NVDA')).getByText(`${MENOS}25.00 %`)).toHaveClass('rendimiento--negativo');
+    expect(within(fila('AAPL')).getByText('+20,00 %')).toHaveClass('rendimiento--positivo');
+    expect(within(fila('NVDA')).getByText(`${MENOS}25,00 %`)).toHaveClass('rendimiento--negativo');
   });
 
   it('un rendimiento cero va sin signo ni color', () => {
     render(<WatchlistTable posiciones={[posicion({ rendimiento_usd: 0, rendimiento_pct: 0 })]} />);
 
-    expect(screen.getByText('$0.00')).toHaveClass('rendimiento--neutro');
-    expect(screen.getByText('0.00 %')).toHaveClass('rendimiento--neutro');
+    expect(screen.getByText('0,00 USD')).toHaveClass('rendimiento--neutro');
+    expect(screen.getByText('0,00 %')).toHaveClass('rendimiento--neutro');
   });
 
   it('importacion-cartera::Tabla Watchlist::Etiqueta de plusvalía', () => {

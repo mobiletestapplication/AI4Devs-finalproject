@@ -84,7 +84,7 @@ test('importacion-cartera::Carga del fichero en pantalla::Carga correcta', async
   await expect(page.getByText(/2 abiertas y 1 cerrada/)).toBeVisible();
   await expect(filas(page)).toHaveCount(4); // cabecera + 3 posiciones
   const aapl = page.getByRole('row', { name: /^AAPL/ });
-  await expect(aapl).toContainText('+$1,901.00');
+  await expect(aapl).toContainText('+1.901,00 USD');
   await expect(aapl).toContainText('Long-Term');
   await expect(page.getByRole('row', { name: /^MSFT/ })).toContainText('Short-Term');
   await expect(page.getByText('Carga tu fichero de posiciones')).toHaveCount(0);
@@ -126,7 +126,7 @@ test('importacion-cartera::Carga del fichero en pantalla::Confirmación de susti
 
   await expect(page.getByText('posición importada')).toBeVisible();
   await expect(filas(page)).toHaveCount(2); // cabecera + MSFT
-  await expect(page.getByRole('row', { name: /^MSFT/ })).toContainText(`+$275.00`);
+  await expect(page.getByRole('row', { name: /^MSFT/ })).toContainText(`+275,00 USD`);
 });
 
 test('Teclado: la carga y la Watchlist se manejan sin ratón', async ({
