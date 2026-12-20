@@ -6,10 +6,12 @@ Long-Term. Las reutilizan la Watchlist (BE-07), el resumen (BE-08) y la TWR (BE-
 
 import datetime
 from decimal import Decimal
+from typing import Final
 
 from app.domain.modelos import LONG_TERM, SHORT_TERM, NuevaPosicion, Plusvalia, PosicionValorada
 
 CIEN = Decimal(100)
+DIAS_HASTA_LONG_TERM: Final = 30
 
 
 def aniversario(compra: datetime.date) -> datetime.date:
@@ -22,6 +24,22 @@ def aniversario(compra: datetime.date) -> datetime.date:
 def plusvalia(compra: datetime.date, fin: datetime.date) -> Plusvalia:
     """Long-Term si ``fin`` es posterior al aniversario de la compra; si no, Short-Term."""
     return LONG_TERM if fin > aniversario(compra) else SHORT_TERM
+
+
+def primer_dia_long_term(compra: datetime.date) -> datetime.date:
+    """El día siguiente al aniversario: el primero en que la posición ya es Long-Term."""
+    return aniversario(compra) + datetime.timedelta(days=1)
+
+
+def proxima_a_long_term(compra: datetime.date, fecha: datetime.date) -> datetime.date | None:
+    """Primer día Long-Term si a ``fecha`` es Short-Term y faltan 30 días o menos; si no, ``None``.
+
+    La comparten la mejora fiscal del backtest y el aviso fiscal de las recomendaciones
+    (be-06-fe-05-recomendaciones, design R7).
+    """
+    primero = primer_dia_long_term(compra)
+    cerca = (primero - fecha).days <= DIAS_HASTA_LONG_TERM
+    return primero if plusvalia(compra, fecha) == SHORT_TERM and cerca else None
 
 
 def fecha_fin(posicion: NuevaPosicion, hoy: datetime.date) -> datetime.date:

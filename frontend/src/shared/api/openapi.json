@@ -1084,10 +1084,293 @@
           }
         }
       }
+    },
+    "/api/recomendaciones": {
+      "get": {
+        "tags": [
+          "recomendaciones"
+        ],
+        "summary": "Hasta 10 operaciones Comprar/Vender sobre los tickers con posición abierta",
+        "operationId": "recomendaciones_api_recomendaciones_get",
+        "parameters": [
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "sobreventa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobreventa"
+            }
+          },
+          {
+            "name": "sobrecompra",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobrecompra"
+            }
+          },
+          {
+            "name": "media_corta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Corta"
+            }
+          },
+          {
+            "name": "media_larga",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Larga"
+            }
+          },
+          {
+            "name": "estrategia",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "title": "Estrategia"
+            }
+          },
+          {
+            "name": "riesgo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Riesgo"
+            }
+          },
+          {
+            "name": "antiguedad_max",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Antiguedad Max"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecomendacionesRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La estrategia no existe",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AvisoFiscalRespuesta": {
+        "properties": {
+          "pasa_a_long_term_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Pasa A Long Term Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pasa_a_long_term_desde"
+        ],
+        "title": "AvisoFiscalRespuesta"
+      },
       "AvisoSesgoRespuesta": {
         "properties": {
           "mensaje": {
@@ -1108,6 +1391,26 @@
           "tickers"
         ],
         "title": "AvisoSesgoRespuesta"
+      },
+      "AvisoWashSaleRespuesta": {
+        "properties": {
+          "fecha_venta": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Venta"
+          },
+          "sin_efecto_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Sin Efecto Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha_venta",
+          "sin_efecto_desde"
+        ],
+        "title": "AvisoWashSaleRespuesta"
       },
       "BacktestRespuesta": {
         "properties": {
@@ -1599,6 +1902,161 @@
         ],
         "title": "MetricasRespuesta"
       },
+      "OperacionRecomendadaRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          },
+          "precio_referencia": {
+            "type": "number",
+            "title": "Precio Referencia"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "fecha_sesion": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Sesion"
+          },
+          "antiguedad_sesiones": {
+            "type": "integer",
+            "title": "Antiguedad Sesiones"
+          },
+          "nueva": {
+            "type": "boolean",
+            "title": "Nueva"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad"
+          },
+          "stop_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Loss"
+          },
+          "objetivo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objetivo"
+          },
+          "cantidad_sugerida": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Sugerida"
+          },
+          "capital_necesario": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capital Necesario"
+          },
+          "peso_cartera": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peso Cartera"
+          },
+          "motivo_cantidad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Cantidad"
+          },
+          "aviso_wash_sale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvisoWashSaleRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aviso_fiscal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvisoFiscalRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "tipo",
+          "intensidad",
+          "precio_referencia",
+          "motivo",
+          "fecha_sesion",
+          "antiguedad_sesiones",
+          "nueva",
+          "cantidad",
+          "stop_loss",
+          "objetivo",
+          "cantidad_sugerida",
+          "capital_necesario",
+          "peso_cartera",
+          "motivo_cantidad",
+          "aviso_wash_sale",
+          "aviso_fiscal"
+        ],
+        "title": "OperacionRecomendadaRespuesta"
+      },
       "OperacionRespuesta": {
         "properties": {
           "ticker": {
@@ -2015,6 +2473,65 @@
           "intensidad"
         ],
         "title": "PuntoSenalRespuesta"
+      },
+      "RecomendacionesRespuesta": {
+        "properties": {
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "riesgo": {
+            "type": "number",
+            "title": "Riesgo"
+          },
+          "antiguedad_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antiguedad Max"
+          },
+          "fecha_sesion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Sesion"
+          },
+          "operaciones": {
+            "items": {
+              "$ref": "#/components/schemas/OperacionRecomendadaRespuesta"
+            },
+            "type": "array",
+            "title": "Operaciones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estrategia",
+          "parametros",
+          "riesgo",
+          "antiguedad_max",
+          "fecha_sesion",
+          "operaciones"
+        ],
+        "title": "RecomendacionesRespuesta"
       },
       "RespuestaImportacion": {
         "properties": {

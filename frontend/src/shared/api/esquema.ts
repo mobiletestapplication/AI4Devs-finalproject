@@ -123,16 +123,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recomendaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hasta 10 operaciones Comprar/Vender sobre los tickers con posición abierta */
+        get: operations["recomendaciones_api_recomendaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AvisoFiscalRespuesta */
+        AvisoFiscalRespuesta: {
+            /**
+             * Pasa A Long Term Desde
+             * Format: date
+             */
+            pasa_a_long_term_desde: string;
+        };
         /** AvisoSesgoRespuesta */
         AvisoSesgoRespuesta: {
             /** Mensaje */
             mensaje: string;
             /** Tickers */
             tickers: components["schemas"]["TickerSesgoRespuesta"][];
+        };
+        /** AvisoWashSaleRespuesta */
+        AvisoWashSaleRespuesta: {
+            /**
+             * Fecha Venta
+             * Format: date
+             */
+            fecha_venta: string;
+            /**
+             * Sin Efecto Desde
+             * Format: date
+             */
+            sin_efecto_desde: string;
         };
         /** BacktestRespuesta */
         BacktestRespuesta: {
@@ -281,6 +319,44 @@ export interface components {
             motivos: {
                 [key: string]: string;
             };
+        };
+        /** OperacionRecomendadaRespuesta */
+        OperacionRecomendadaRespuesta: {
+            /** Ticker */
+            ticker: string;
+            /** Tipo */
+            tipo: string;
+            /** Intensidad */
+            intensidad: number;
+            /** Precio Referencia */
+            precio_referencia: number;
+            /** Motivo */
+            motivo: string;
+            /**
+             * Fecha Sesion
+             * Format: date
+             */
+            fecha_sesion: string;
+            /** Antiguedad Sesiones */
+            antiguedad_sesiones: number;
+            /** Nueva */
+            nueva: boolean;
+            /** Cantidad */
+            cantidad: number | null;
+            /** Stop Loss */
+            stop_loss: number | null;
+            /** Objetivo */
+            objetivo: number | null;
+            /** Cantidad Sugerida */
+            cantidad_sugerida: number | null;
+            /** Capital Necesario */
+            capital_necesario: number | null;
+            /** Peso Cartera */
+            peso_cartera: number | null;
+            /** Motivo Cantidad */
+            motivo_cantidad: string | null;
+            aviso_wash_sale: components["schemas"]["AvisoWashSaleRespuesta"] | null;
+            aviso_fiscal: components["schemas"]["AvisoFiscalRespuesta"] | null;
         };
         /** OperacionRespuesta */
         OperacionRespuesta: {
@@ -437,6 +513,23 @@ export interface components {
             senal: string;
             /** Intensidad */
             intensidad: number;
+        };
+        /** RecomendacionesRespuesta */
+        RecomendacionesRespuesta: {
+            /** Estrategia */
+            estrategia: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: number;
+            };
+            /** Riesgo */
+            riesgo: number;
+            /** Antiguedad Max */
+            antiguedad_max: number | null;
+            /** Fecha Sesion */
+            fecha_sesion: string | null;
+            /** Operaciones */
+            operaciones: components["schemas"]["OperacionRecomendadaRespuesta"][];
         };
         /**
          * RespuestaImportacion
@@ -1050,6 +1143,92 @@ export interface operations {
             429: {
                 headers: {
                     "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description Datos de mercado no disponibles; reintentar tras `Retry-After` */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+        };
+    };
+    recomendaciones_api_recomendaciones_get: {
+        parameters: {
+            query: {
+                periodo?: number | null;
+                sobreventa?: number | null;
+                sobrecompra?: number | null;
+                media_corta?: number | null;
+                media_larga?: number | null;
+                estrategia: string;
+                riesgo?: number | null;
+                antiguedad_max?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecomendacionesRespuesta"];
+                };
+            };
+            /** @description Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description La estrategia no existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        detail?: string;
+                    };
+                };
+            };
+            /** @description No hay cartera importada */
+            409: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

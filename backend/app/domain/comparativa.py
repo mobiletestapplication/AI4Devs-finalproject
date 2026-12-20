@@ -13,8 +13,8 @@ from typing import Final, Literal
 from app.domain.errores import ParametrosNoValidos
 from app.domain.estrategias.modelo import VENTA
 from app.domain.estrategias.senales import PuntoSenal
-from app.domain.modelos import SHORT_TERM, Metricas, NuevaPosicion
-from app.domain.posiciones import aniversario, plusvalia
+from app.domain.modelos import Metricas, NuevaPosicion
+from app.domain.posiciones import proxima_a_long_term
 
 CRITERIOS: Final = ("twr", "sharpe", "calmar", "drawdown")
 MOTIVO_ORDEN: Final = "debe ser uno de: " + ", ".join(CRITERIOS)
@@ -22,7 +22,6 @@ MENSAJE_SESGO: Final = (
     "Las estrategias se simulan sobre los tickers que ya elegiste; "
     "ese conocimiento a posteriori puede favorecer sus resultados"
 )
-DIAS_HASTA_LONG_TERM: Final = 30
 MENOS: Final = chr(0x2212)  # signo menos de Unicode
 CENTESIMA: Final = Decimal("0.01")
 CIEN: Final = Decimal(100)
@@ -163,9 +162,8 @@ def mejoras_fiscales(posiciones: Sequence[NuevaPosicion]) -> list[str]:
         venta, precio = p.fecha_venta, p.precio_venta
         if venta is None or precio is None or precio <= p.precio_compra:
             continue
-        primer_dia_long_term = aniversario(p.fecha_compra) + datetime.timedelta(days=1)
-        cerca = (primer_dia_long_term - venta).days <= DIAS_HASTA_LONG_TERM
-        if plusvalia(p.fecha_compra, venta) == SHORT_TERM and cerca:
+        primer_dia_long_term = proxima_a_long_term(p.fecha_compra, venta)
+        if primer_dia_long_term is not None:
             ganancia = p.cantidad * (precio - p.precio_compra)
             textos.append(
                 f"{p.ticker} se vendió con ganancia el {venta.isoformat()} como Short-Term; "

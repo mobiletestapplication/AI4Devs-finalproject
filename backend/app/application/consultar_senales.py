@@ -6,7 +6,7 @@ y evalúa cada uno; un ticker sin ninguna barra queda en "Sin datos suficientes"
 """
 
 import datetime
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from app.application.consultar_posiciones import DatosDeMercado
@@ -14,8 +14,14 @@ from app.application.puertos import Reloj, RepositorioCartera
 from app.domain.errores import CarteraNoImportada
 from app.domain.estrategias.catalogo import Estrategia, obtener, validar_parametros
 from app.domain.estrategias.modelo import SIN_DATOS
-from app.domain.estrategias.senales import desde_cuando, evaluar_serie, minimo_sesiones
+from app.domain.estrategias.senales import (
+    PuntoSenal,
+    desde_cuando,
+    evaluar_serie,
+    minimo_sesiones,
+)
 from app.domain.indicadores.puerto import IndicadoresTecnicos
+from app.domain.modelos import BarraDiaria
 
 DIAS_DE_VENTANA = 365
 
@@ -39,6 +45,32 @@ class ResultadoSenales:
     senales: list[SenalActual]
 
 
+def barras_de_tickers(
+    mercado: DatosDeMercado,
+    reloj: Reloj,
+    tickers: Sequence[str],
+    sesiones_calentamiento: int,
+) -> Mapping[str, Sequence[BarraDiaria]]:
+    """Barras del último año más el calentamiento; la comparten señales y recomendaciones."""
+    base = reloj.hoy() - datetime.timedelta(days=DIAS_DE_VENTANA)
+    return mercado.obtener(tickers, base, sesiones_calentamiento).series
+
+
+def senal_de(ticker: str, puntos: Sequence[PuntoSenal]) -> SenalActual:
+    """Señal de la última sesión; sin puntos, "Sin datos suficientes"."""
+    if not puntos:
+        return SenalActual(ticker, SIN_DATOS, 0.0, None, None, None)
+    ultimo = puntos[-1]
+    return SenalActual(
+        ticker,
+        ultimo.senal,
+        ultimo.intensidad,
+        ultimo.valores,
+        ultimo.fecha,
+        desde_cuando(puntos),
+    )
+
+
 def consultar_senales(
     repositorio: RepositorioCartera,
     mercado: DatosDeMercado,
@@ -56,23 +88,9 @@ def consultar_senales(
     if not tickers:
         return ResultadoSenales(estrategia, parametros, [])
 
-    base = reloj.hoy() - datetime.timedelta(days=DIAS_DE_VENTANA)
-    datos = mercado.obtener(tickers, base, minimo_sesiones(estrategia, parametros))
-    senales = []
-    for ticker in tickers:
-        puntos = evaluar_serie(estrategia, parametros, datos.series.get(ticker, ()), indicadores)
-        if not puntos:
-            senales.append(SenalActual(ticker, SIN_DATOS, 0.0, None, None, None))
-            continue
-        ultimo = puntos[-1]
-        senales.append(
-            SenalActual(
-                ticker,
-                ultimo.senal,
-                ultimo.intensidad,
-                ultimo.valores,
-                ultimo.fecha,
-                desde_cuando(puntos),
-            )
-        )
+    series = barras_de_tickers(mercado, reloj, tickers, minimo_sesiones(estrategia, parametros))
+    senales = [
+        senal_de(t, evaluar_serie(estrategia, parametros, series.get(t, ()), indicadores))
+        for t in tickers
+    ]
     return ResultadoSenales(estrategia, parametros, senales)
