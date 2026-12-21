@@ -210,3 +210,19 @@ def test_errores_ordenados_por_fila_y_columna() -> None:
         (5, "Ticker"),
         (5, "Precio de compra"),
     ]
+
+
+@pytest.mark.escenario("importacion-cartera::Importes máximos admitidos::Cantidad enorme")
+@pytest.mark.parametrize("cantidad", [Decimal("1E+12"), Decimal("1E+25"), Decimal("1E+40")])
+def test_cantidad_enorme_se_rechaza_sin_excepcion(cantidad: Decimal) -> None:
+    assert errores_de(fila(3, cantidad=cantidad)) == [
+        (3, "Cantidad", "El valor supera el máximo admitido")
+    ]
+
+
+@pytest.mark.escenario("importacion-cartera::Importes máximos admitidos::Precio de compra enorme")
+@pytest.mark.parametrize("precio", [Decimal("1E+12"), Decimal("1E+25"), Decimal("1E+40")])
+def test_precio_enorme_se_rechaza_sin_excepcion(precio: Decimal) -> None:
+    assert errores_de(fila(4, precio_compra=precio)) == [
+        (4, "Precio de compra", "El valor supera el máximo admitido")
+    ]

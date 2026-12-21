@@ -83,6 +83,14 @@ def test_precio_fuera_del_rango_del_esquema() -> None:
     assert _descartes(fila(D07, maximo=Decimal("1e12"))) == [Descarte(D07, PRECIO_FUERA_DE_RANGO)]
 
 
+@pytest.mark.escenario(
+    "seguridad-api::Datos del proveedor de mercado como entrada no confiable::Precio enorme"
+)
+@pytest.mark.parametrize("valor", [1e25, 1e40, Decimal("1E+25")])
+def test_precio_enorme_se_descarta_sin_excepcion(valor: Any) -> None:
+    assert _descartes(fila(D07, cierre=valor)) == [Descarte(D07, PRECIO_FUERA_DE_RANGO)]
+
+
 def test_maximo_menor_que_el_minimo() -> None:
     assert _descartes(fila(D07, maximo=400, minimo=405)) == [Descarte(D07, MAXIMO_MENOR_QUE_MINIMO)]
 

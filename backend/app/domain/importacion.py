@@ -96,12 +96,14 @@ def _validar_fila(
         error(COLUMNA_TICKER, f"Ticker no válido: «{extracto(fila.ticker)}»")
 
     if fila.cantidad is not None:
+        # El máximo se comprueba antes de cuantizar: con 22 o más cifras enteras,
+        # quantize desborda la precisión del contexto y lanzaría InvalidOperation.
         if fila.cantidad <= 0:
             error(COLUMNA_CANTIDAD, CANTIDAD_NO_POSITIVA)
-        elif fila.cantidad != fila.cantidad.quantize(SEIS_DECIMALES):
-            error(COLUMNA_CANTIDAD, CANTIDAD_DECIMALES)
         elif fila.cantidad >= VALOR_MAXIMO:
             error(COLUMNA_CANTIDAD, VALOR_FUERA_DE_RANGO)
+        elif fila.cantidad != fila.cantidad.quantize(SEIS_DECIMALES):
+            error(COLUMNA_CANTIDAD, CANTIDAD_DECIMALES)
 
     precio_compra = _precio(fila.precio_compra, COLUMNA_PRECIO_COMPRA, "compra", error)
     precio_venta = _precio(fila.precio_venta, COLUMNA_PRECIO_VENTA, "venta", error)
@@ -151,11 +153,12 @@ def _precio(valor: Decimal | None, columna: str, nombre: str, error: _Error) -> 
     """Redondea a 6 decimales (mitades hacia arriba) y comprueba que sea positivo."""
     if valor is None:
         return None
+    if valor >= VALOR_MAXIMO:
+        # Antes de cuantizar: un valor enorme desbordaría la precisión (InvalidOperation).
+        error(columna, VALOR_FUERA_DE_RANGO)
+        return None
     redondeado = valor.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
     if redondeado <= 0:
         error(columna, f"El precio de {nombre} debe ser mayor que 0")
-        return None
-    if redondeado >= VALOR_MAXIMO:
-        error(columna, VALOR_FUERA_DE_RANGO)
         return None
     return redondeado

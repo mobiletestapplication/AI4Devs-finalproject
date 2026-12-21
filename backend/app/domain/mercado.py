@@ -77,6 +77,10 @@ def a_decimal(valor: object) -> Decimal | None:
         decimal = valor
     else:
         return None
+    if abs(decimal) >= PRECIO_MAXIMO:
+        # Cuantizar un valor enorme desborda la precisión del contexto (InvalidOperation).
+        # Se devuelve tal cual para que validar_barras lo descarte como «fuera de rango».
+        return decimal
     return decimal.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
 
 
@@ -180,6 +184,8 @@ def _escalar(valor: object, factor: Decimal, *, dividir: bool = False) -> object
     if isinstance(valor, bool) or not isinstance(valor, Decimal) or not valor.is_finite():
         return valor
     resultado = valor / factor if dividir else valor * factor
+    if abs(resultado) >= PRECIO_MAXIMO:
+        return resultado  # sin cuantizar (desbordaría); validar_barras lo descarta
     return resultado.quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
 
 

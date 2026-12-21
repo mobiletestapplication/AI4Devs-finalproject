@@ -32,7 +32,7 @@ from app.domain.errores import (
     PROVEEDOR_TIEMPO_AGOTADO,
     ProveedorNoDisponible,
 )
-from app.domain.mercado import a_decimal
+from app.domain.mercado import PRECIO_MAXIMO, a_decimal
 from app.domain.modelos import AJUSTE_SPLITS, RespuestaTicker, Split
 
 TIMEOUT_S = 10.0
@@ -134,7 +134,7 @@ def convertir(datos: pd.DataFrame, ticker: str) -> RespuestaTicker:
             and proporcion > 0
         ):
             decimal = a_decimal(proporcion)
-            if decimal is not None and decimal > 0:
+            if decimal is not None and 0 < decimal < PRECIO_MAXIMO:
                 splits.append(Split(fecha, decimal))
     return RespuestaTicker(filas=tuple(filas), ajuste=AJUSTE_SPLITS, splits=tuple(splits))
 

@@ -316,6 +316,14 @@ def test_precio_no_finito(cliente: TestClient, proveedor: ProveedorDoble) -> Non
     assert (msft["precio_referencia"], msft["fecha_referencia"]) == (410.25, "2025-03-06")
 
 
+@pytest.mark.escenario(FUENTE + "Precio enorme")
+def test_precio_enorme(cliente: TestClient, proveedor: ProveedorDoble) -> None:
+    _msft_con(proveedor, fila("2025-03-07", Decimal("1E+25")))
+    importar(cliente, MSFT_ABIERTA)
+    (msft,) = posiciones(cliente)
+    assert (msft["precio_referencia"], msft["fecha_referencia"]) == (410.25, "2025-03-06")
+
+
 @pytest.mark.escenario(FUENTE + "Máximo menor que el mínimo")
 def test_maximo_menor_que_el_minimo(cliente: TestClient, proveedor: ProveedorDoble) -> None:
     _msft_con(

@@ -31,6 +31,7 @@ PRECISION = "importacion-cartera::Precisión de los precios::"
 TICKER = "importacion-cartera::Formato del ticker y de los precios::"
 ECO = "importacion-cartera::Mensajes de error sin eco del contenido::"
 CANTIDADES = "importacion-cartera::Cantidades fraccionarias::"
+IMPORTES = "importacion-cartera::Importes máximos admitidos::"
 VACIO = "importacion-cartera::Fichero sin filas de datos::"
 LIMITES = "importacion-cartera::Límites de filas y de tiempo de análisis::"
 ORIGEN = "seguridad-api::Origen de las peticiones que envían datos::"
@@ -281,6 +282,24 @@ def test_demasiados_decimales(cliente: TestClient, cartera: Callable[[], Foto]) 
 
     assert _rechazado(cliente, cartera, datos) == [
         (6, "Cantidad", "La cantidad admite como máximo 6 decimales")
+    ]
+
+
+@pytest.mark.escenario(IMPORTES + "Cantidad enorme")
+def test_cantidad_enorme(cliente: TestClient, cartera: Callable[[], Foto]) -> None:
+    datos = generar.xlsx_con(_filas(f3=("AAPL", "2024-03-15", 1e25, 100)))
+
+    assert _rechazado(cliente, cartera, datos) == [
+        (3, "Cantidad", "El valor supera el máximo admitido")
+    ]
+
+
+@pytest.mark.escenario(IMPORTES + "Precio de compra enorme")
+def test_precio_de_compra_enorme(cliente: TestClient, cartera: Callable[[], Foto]) -> None:
+    datos = generar.xlsx_con(_filas(f4=("AAPL", "2024-03-15", 10, 1e25)))
+
+    assert _rechazado(cliente, cartera, datos) == [
+        (4, "Precio de compra", "El valor supera el máximo admitido")
     ]
 
 
