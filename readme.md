@@ -26,7 +26,7 @@ Aplicación web que importa una cartera de inversión simulada desde un fichero 
 
 ### **0.4. URL del proyecto:**
 
-Sin despliegue público: la aplicación se ejecuta solo en local con `docker compose` (sección 2.4) y se abre en `http://localhost:8080`. Evidencia prevista para la Entrega Final: vídeo de 2-3 min + ejecución local con las imágenes publicadas en GHCR o compilando con `--build`.
+Sin despliegue público: la aplicación se ejecuta solo en local con `docker compose` (sección 2.4) y se abre en `http://localhost:8080`. Evidencia de funcionamiento: [vídeo demo en YouTube](https://www.youtube.com/watch?v=v1yGQmj67ec) (2:54, recorrido real de los 5 actos) y ejecución local con las imágenes publicadas en GHCR o compilando con `--build`.
 > Puede ser pública o privada, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/).
 
 ### 0.5. URL o archivo comprimido del repositorio
