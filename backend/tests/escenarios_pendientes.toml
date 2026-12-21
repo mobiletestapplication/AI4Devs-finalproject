@@ -1,0 +1,29 @@
+# Escenarios de las specs vivas que aún no tienen test, agrupados por el ticket que los
+# cubrirá (backlog de la sección 6 del readme; design T3 y T5 de qa-01-trazabilidad).
+#
+# El script tests/trazabilidad.py falla si un escenario no tiene test ni está aquí, si un
+# escenario de esta lista ya tiene test o si una entrada no coincide con ningún escenario.
+# Cada ticket quita sus escenarios en el mismo commit en el que añade sus tests; si solo
+# cubre parte de un patrón con "*", lo sustituye por los escenarios que siguen pendientes.
+#
+# Formatos: "capability::Requirement::Scenario", "capability::Requirement::*" y
+# "capability::*".
+
+# --- Entrega 2: backtesting ----------------------------------------------------------
+
+# --- Entrega 3 -----------------------------------------------------------------------
+
+[BE-08]
+escenarios = [
+  "importacion-cartera::Resumen de la cartera::*",
+  "importacion-cartera::Ganancias realizadas por año fiscal::*",
+  "importacion-cartera::Fecha de los datos de mercado::*",
+  "importacion-cartera::Consulta del resumen por HTTP::*",
+  "importacion-cartera::Cartera de ejemplo descargable::*",
+]
+
+[FE-06]
+escenarios = [
+  "importacion-cartera::Cabecera de resumen en pantalla::*",
+  "importacion-cartera::Descarga del ejemplo en pantalla::*",
+]
