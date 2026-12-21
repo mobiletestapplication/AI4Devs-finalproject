@@ -31,7 +31,7 @@ Sin despliegue público: la aplicación se ejecuta solo en local con `docker com
 
 ### 0.5. URL o archivo comprimido del repositorio
 
-https://github.com/mobiletestapplication/AI4Devs-finalproject — rama `feature/entrega-1-sg`
+https://github.com/mobiletestapplication/AI4Devs-finalproject — rama `final-project-sg` (Entrega final). Las entregas anteriores siguen en `feature/entrega-1-sg` y `feature/entrega-2-sg`; el CI de la Entrega final se ejecuta en `feature/final-project-sg` y en la PR #3, porque el workflow solo se dispara en `main`, `feature/**` y PRs a `main`.
 
 Modalidad: **Opción A** (código y documentación en el mismo repositorio). Repositorio público.
 
@@ -160,6 +160,18 @@ npm run lint && npm run typecheck && npx vitest run && npm run build
 - **Seed:** `docker compose exec api python -m app.scripts.seed` (con `-f compose.yaml` en el modo demo) carga una cartera mínima de 3 posiciones (`AAPL` y `NVDA` abiertas, `MSFT` cerrada). Si ya hay una cartera vigente no hace nada, para no sustituirla; para volver a cargarlo hay que borrar el volumen con `down -v`. Desde BE-08 cargará `cartera-ejemplo.xlsx`.
 - **XLSX de prueba manual:** se dejan en `datos-locales/`, en la raíz del repositorio, que git ignora. Desde BE-01b se pueden importar con Swagger o curl y desde FE-01 con el control de carga.
 - **Tests de integración:** arrancan su propio PostgreSQL (`postgres:16.16`) con Testcontainers, así que solo necesitan Docker; no usan la BD de compose.
+
+**Verificación paso a paso:**
+
+*Credenciales de prueba.* La aplicación no tiene usuarios ni autenticación (cartera única). La única credencial es la contraseña de PostgreSQL, que no se versiona: `.env.example` la deja vacía y `.env` está en `.gitignore`. Para probar en local vale cualquier valor, p. ej. `POSTGRES_PASSWORD=prueba`. El CI ejecuta gitleaks para comprobar que no hay secretos.
+
+1. **Arrancar:** `cp .env.example .env`, escribir un valor en `POSTGRES_PASSWORD` y `docker compose -f compose.yaml up -d --build`. Esperado: `db` y `api` en `healthy`, `migrate` terminado con código 0 y `http://localhost:8080` responde.
+2. **Flujo principal a mano:** con `PROVEEDOR_PRECIOS=ficheros` (sin conexión) cargar la cartera mínima con `docker compose -f compose.yaml exec api python -m app.scripts.seed`, o importar un XLSX propio desde la pestaña Cartera (el repositorio no incluye ninguno de ejemplo; los de prueba se generan con `python -m tests.fixtures.e2e`). Esperado: Watchlist con rendimiento y ST/LT; en Rentabilidad, TWR frente a SPY; en Estrategias, señales; en Backtesting, tabla comparativa tras "Ejecutar backtest"; en Recomendaciones, hasta 10 operaciones Comprar/Vender.
+3. **Backend:** `cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run lint-imports && uv run pytest --cov=app`. Esperado: sin errores y cobertura ≥ 95 % en `domain/`. Necesita Docker para los tests de integración (Testcontainers).
+4. **Frontend:** `cd frontend && npm ci && npm run lint && npm run typecheck && npx vitest run && npm run build`.
+5. **E2E (flujo principal con Playwright):** `POSTGRES_PASSWORD=e2e docker compose -p traide-e2e -f compose.yaml -f compose.e2e.yaml up -d --build --wait`, y después `cd frontend && npx playwright install chromium && npm run e2e` (detalles en la sección 2.6).
+6. **Trazabilidad escenario → test:** `cd frontend && npx vitest list --json=/tmp/vitest.json && npx playwright test --list --reporter=json > /tmp/playwright.json && cd ../backend && uv run python tests/trazabilidad.py --vitest /tmp/vitest.json --playwright /tmp/playwright.json`. Esperado: sin escenarios sin test, salvo los pendientes de BE-08 y FE-06 en `backend/tests/escenarios_pendientes.toml`.
+7. **CI:** los mismos pasos corren en GitHub Actions (jobs `openspec`, `backend-calidad`, `backend-tests`, `frontend`, `seguridad` y `e2e`); la PR #3 los pasa en verde.
 
 **Pendiente en tickets posteriores:**
 - **Imágenes publicadas:** `docker compose -f compose.yaml pull` con las imágenes de GHCR llega con REL-01.
@@ -1612,11 +1624,22 @@ flowchart LR
 
 > Documenta 3 de las Pull Requests realizadas durante la ejecución del proyecto
 
-**Pull Request 1**
+Las tres PRs van de la rama de cada entrega a `main` y se abrieron con `gh pr create`. Siguen abiertas: el repositorio se entrega por rama y Typeform, y la PR sirve para revisar cada entrega y para disparar el CI.
 
-**Pull Request 2**
+**Pull Request 1** — [#1 `feature/entrega-1-sg` → `main`](https://github.com/mobiletestapplication/AI4Devs-finalproject/pull/1) (25/11/2026)
 
-**Pull Request 3**
+- **Alcance:** Entrega 1, solo documentación técnica: 77 ficheros (+8.466 / −54) y 33 commits. No hay código.
+- **Contenido:** 6 specs vivas de OpenSpec (81 requisitos, válidas con `openspec validate --specs --strict`), `readme.md` con ficha, descripción, arquitectura, modelo de datos, API, historias de usuario y tickets, y `prompts.md` inicial.
+- **Revisión:** antes de abrirla se comprobó con un prompt que el readme y los prompts tenían todas las secciones de la entrega (prompt 1 de la §7 de `prompts.md`). No se hizo commit hasta revisarlo a mano.
 
-> No requerido en la Entrega 1. La entrega se hace con rama + Typeform, sin PR al repositorio oficial. Si en entregas posteriores se usan PRs internas (p. ej. una por *change* de OpenSpec), se documentarán aquí.
+**Pull Request 2** — [#2 `feature/entrega-2-sg` → `main`](https://github.com/mobiletestapplication/AI4Devs-finalproject/pull/2) (30/11/2026)
 
+- **Alcance:** Entrega 2, flujo principal operativo de extremo a extremo: 569 ficheros (+97.317 / −50) y 79 commits.
+- **Contenido:** frontend (React + Vite tras nginx), backend (FastAPI) y PostgreSQL arrancan juntos con `docker compose`. Subir el XLSX, validarlo, persistirlo y ver la Watchlist con rendimiento y ST/LT, más TWR, señales de estrategias y backtesting. Cinco funcionalidades cerradas con el ciclo OpenSpec (`explore` → `propose` → `apply` → `archive`): FE-01, BE-03, BE-04, BE-05 y FE-03/FE-04.
+- **Revisión:** checklist de la entrega (scaffolds conectados, flujo operativo, sin secretos y `.env.example`, nombre exacto de rama) comprobado con el prompt 2 de la §7 de `prompts.md`.
+
+**Pull Request 3** — [#3 `feature/final-project-sg` → `main`](https://github.com/mobiletestapplication/AI4Devs-finalproject/pull/3) (20/12/2026)
+
+- **Alcance:** Entrega final, 591 ficheros (+101.219 / −42) y 100 commits.
+- **Contenido:** BE-06 y FE-05 en un solo change de OpenSpec, `be-06-fe-05-recomendaciones` (31 + 9 escenarios, ya archivado): `GET /api/recomendaciones` con hasta 10 operaciones Comprar/Vender, stop-loss y objetivo por ATR(14), cantidad sugerida por riesgo, antigüedad de la señal y avisos fiscales y de wash sale; y el panel de Recomendaciones del frontend. Añade además `CLAUDE.md` y el hook de revisión del frontend (`prompts.md` §8).
+- **Revisión:** el hook `PreToolUse` exige pasar el subagente `impeccable-finish-reviewer` antes de `gh pr create` cuando se toca `frontend/`. Primera pasada `fix` con 8 puntos, aplicados todos; segunda `ship`; después se registró la marca y la PR se abrió sin bloqueo. El CI (openspec, backend-calidad, backend-tests, frontend, seguridad y e2e) pasa en verde; un fallo previo de `npm audit` se corrigió actualizando `cross-spawn` y `minimatch` en `package-lock.json`.
