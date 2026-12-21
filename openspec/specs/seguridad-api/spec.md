@@ -91,7 +91,7 @@ El sistema SHALL incluir en todas las respuestas de la API, también cuando se a
 - **THEN** la respuesta `404` incluye las mismas cabeceras de seguridad
 
 ### Requirement: Datos del proveedor de mercado como entrada no confiable
-El sistema SHALL validar cada barra diaria que recibe del proveedor de mercado antes de guardarla o usarla, y SHALL descartar las barras con algún precio no numérico, no finito o no positivo, con el máximo menor que el mínimo, con una fecha posterior a la fecha actual o repetida, o de un ticker distinto del pedido. SHALL registrar cada descarte con el ticker, la fecha y el motivo, sin los valores recibidos, y SHALL no incluir nunca en sus respuestas texto procedente del proveedor.
+El sistema SHALL validar cada barra diaria del proveedor de mercado antes de guardarla o usarla y SHALL descartar las de precio no numérico, no finito, no positivo o de 10^12 USD o más, con el máximo menor que el mínimo, de fecha futura o repetida, o de otro ticker. SHALL registrar cada descarte con el ticker, la fecha y el motivo, sin los valores recibidos, y SHALL no incluir nunca texto del proveedor en sus respuestas.
 
 #### Scenario: Cierre no positivo
 - **WHEN** existe una posición abierta de `MSFT`, el proveedor devuelve para `MSFT` un cierre sin ajustar de 410,25 USD el 2025-03-06 y de −5 USD el 2025-03-07, y el cliente envía `GET /api/cartera/posiciones`
@@ -116,3 +116,7 @@ El sistema SHALL validar cada barra diaria que recibe del proveedor de mercado a
 #### Scenario: Mensaje del proveedor con marcado
 - **WHEN** no hay datos de mercado en caché, el proveedor falla con el mensaje `<script>alert(1)</script> limit exceeded` y el cliente envía `GET /api/estrategias/rsi/senales`
 - **THEN** el sistema responde `503 Service Unavailable` indicando que los datos de mercado no están disponibles, y el cuerpo no contiene ningún fragmento del mensaje del proveedor
+
+#### Scenario: Precio enorme
+- **WHEN** existe una posición abierta de `MSFT`, el proveedor devuelve un cierre de 410,25 USD el 2025-03-06 y un cierre de 1E+25 USD el 2025-03-07, y el cliente envía `GET /api/cartera/posiciones`
+- **THEN** el sistema responde `200 OK` y la posición de `MSFT` tiene como precio de referencia 410,25 USD con la fecha 2025-03-06
