@@ -211,7 +211,7 @@ Finalmente, si todo esta en verde, procede con un commit y empuja los cambios al
 
 ## 8. Contexto avanzado
 
-Además de los prompts, el proyecto configura a Claude Code con piezas que se cargan solas en cada sesión: un `CLAUDE.md` con las reglas del repositorio, los skills de OpenSpec y de Impeccable, los subagentes de Impeccable y un hook. Se documentan en este orden: el hook (que une el skill de Impeccable con el flujo de las pull requests), el `CLAUDE.md`, los skills y comandos de OpenSpec y los subagentes de Impeccable.
+Además de los prompts, el proyecto configura a Claude Code con piezas que se cargan solas en cada sesión: un `CLAUDE.md` con las reglas del repositorio, los skills de OpenSpec y de Impeccable, los subagentes de Impeccable y un hook. Se documentan en este orden: el hook (que une el skill de Impeccable con el flujo de las pull requests), el `CLAUDE.md`, los skills y comandos de OpenSpec, los subagentes de Impeccable y la demo en vídeo generada con Playwright y FFmpeg.
 
 ### 8.1. Hook `PreToolUse`: revisión del diseño del frontend antes de abrir una PR
 
@@ -281,6 +281,67 @@ Definidos en `.claude/agents/`. Un subagente trabaja en un contexto aparte y dev
 
 El revisor no puede editar a propósito: quien lo invoca aplica las correcciones y decide cuáles lo son. En este proyecto se usó dos veces sobre el panel de Recomendaciones (primero `fix`, después `ship`).
 
+### 8.5. Demo en vídeo con Playwright y FFmpeg
+
+**Prompt 1:**
+**Modelo:** Sonnet 5.5
+**Herramienta:** Claude Code
+Crea una demo en video (2-3 min, 1080p, 30fps, H.264 MP4) del flujo real de **trAIde** para YouTube. El proyecto usa Playwright/Chromium para automatizar el UI real y FFmpeg para overlays, cursor, highlights, subtítulos inferiores y outro.
+
+## Reglas estrictas
+- Ejecuta contra la app real (levanta servidor si no está activo). No simules datos ni mockees pantallas.
+- Resuelve rutas relativas desde la raíz del repo (`./datos-locales/cartera-ejemplo.xlsx`).
+- Si un selector/texto exacto varía, usa locator resiliente y registra el fallback en log; no abortes por un label menor.
+- Subtítulos abajo (barra semitransparente, legible, sincronizada con cada paso). Cursor visible con suavizado y pausas naturales.
+- Salida final: `demo-traide.mp4` (y limpia temporales si quedan).
+
+## Flujo (5 actos + outro)
+
+1. **CARTERA** — Subtítulo: *"1. Cartera: importación XLSX, watchlist y ordenación"*
+   - Ir a **Importar la cartera** -> subir `./datos-locales/cartera-ejemplo.xlsx` -> clic **Importar**.
+   - Mostrar Watchlist con rectángulo rojo semitransparente (`rgba(255,0,0,0.22)`, borde rojo) sobre **Plusvalía**.
+   - Clic **TICKER** (A-Z) -> radio **Abiertas** -> clic **Rendimiento %** (descendente).
+
+2. **RENTABILIDAD** — Subtítulo: *"2. Rentabilidad: rendimiento %, TWR vs SPY y desglose"*
+   - Destacar **Rendimiento %** en **Rendimiento por posición**.
+   - Scroll a **TWR de la cartera** -> clic **¿Qué mide la TWR?** -> hover breve por la línea temporal de **Cartera Vs. SPY**.
+   - Scroll a **TWR por periodo** -> hover 3 barras (izq->der) -> radio **Semana** (mismo barrido más lento) -> radio **Mensual** -> revisar con cursor tabla **PERIODO / TWR / SPY / DIFERENCIA** hasta el fondo.
+
+3. **ESTRATEGIAS** — Subtítulo: *"3. Estrategias: cruce de medias y señales dinámicas"*
+   - Seleccionar **Cruce de medias** -> scroll al final de la tabla.
+   - Cambiar **MEDIA LARGA** `200` -> `100` -> enfocar cambios en **Señal** (Compra/Venta).
+
+4. **BACKTESTING** — Subtítulo: *"4. Backtesting: comparativa, drawdown y métricas"*
+   - Clic **Ejecutar backtest**.
+   - **Comparativa** con **Ordenar por** = TWR (3s) -> cambiar a **Maximo drawdown** (3s).
+   - Desplegar **¿Qué significa cada métrica?** -> scroll lento hasta el final.
+
+5. **RECOMENDACIONES** — Subtítulo: *"5. Recomendaciones: gestión de riesgo y señales recientes"*
+   - **RIESGO POR OPERACION (% DE LA CARTERA)** -> `2` -> scroll lento al final.
+   - Subir -> marcar **Solo señales recientes**.
+
+6. **Outro (4-5s)** — Fondo negro `#000`, texto blanco centrado exacto:
+   ```text
+   Master: AI4Devs 2026/08 @ Lidr
+   Alumno: SG
+   Proyecto: TrAIde
+   Codigo escrito por LLMs: 99.999%
+   ```
+
+**Anotación sobre el prompt.** Se copia íntegro. El prompt original termina sin la valla de cierre (` ``` `) del bloque del outro, una errata de formato. Aquí se ha añadido solo esa línea para que el Markdown se renderice bien; el texto no cambia. No afectó al resultado: el outro salió con el texto exacto, incluido «Proyecto: TrAIde».
+
+**Qué se construyó.** El vídeo `demo-traide.mp4` (2:54, 1080p, 30 fps, H.264, sin audio). No se sube a git: vive en `datos-locales/sample/`, que `.gitignore` excluye.
+
+| Pieza | Función |
+|---|---|
+| Guion de Playwright (Chromium) | Recorre la app real durante los 5 actos: importa `./datos-locales/cartera-ejemplo.xlsx` y usa precios reales de yfinance. No hay datos simulados |
+| Capa visual en la página | Cursor suavizado, ondas al hacer clic, rectángulos rojos `rgba(255,0,0,.22)` y barra de subtítulos inferior, inyectados como elementos del DOM para que vayan sincronizados con cada paso |
+| Captura | Screencast de Chromium por CDP, en lugar del `recordVideo` de Playwright, que sale a ~1 Mbps y deja borroso el texto a 1080p |
+| FFmpeg | Codifica en H.264, concatena los actos y genera el outro de 5 s en negro con el texto exacto |
+| Calentamiento y limpieza | Un pase previo sin grabar llena la caché de precios; al terminar se borran los fotogramas temporales (~600 MB) y la cartera de la base de desarrollo |
+
+**Reglas del prompt que condicionan el diseño.** «Ejecuta contra la app real» descarta los mocks, y «locator resiliente y registra el fallback» hace que un texto distinto no aborte la grabación. Cada fallback queda en el log de la ejecución.
+
 ---
 
 ## 9. Criterio humano
@@ -297,3 +358,9 @@ Casos en los que la propuesta del asistente se corrigió, se limitó o se rechaz
 **Qué propuso la IA:** tras leer la spec, advirtió que "Mantener" no existe en ella (solo hay Comprar y Vender) y ofreció ampliar el alcance con una lista de Mantener.
 **Criterio humano:** respondí "Opción 1, un solo change": implementar la spec tal cual, sin ampliar el MVP, porque `CLAUDE.md` prohíbe ampliar el alcance sin un change explícito.
 **Corrección posterior:** exigí llevar a la spec el caso del ATR en cero, que solo cubría un test, para que la spec siga siendo la fuente de verdad.
+
+### 9.2. No abortar por un detalle menor: el fallback queda registrado
+
+**Qué ocurrió:** el prompt del vídeo (8.5) pedía pulsar el radio **Semana**, pero la interfaz lo llama **Semanal**.
+**Qué hizo la IA:** el localizador de rol buscaba `semana` sin distinguir mayúsculas, lo encontró igualmente y dejó en el log «el radio se llama «Semanal» en la interfaz (la guía decía «Semana»)».
+**Criterio humano:** había escrito en el prompt «usa locator resiliente y registra el fallback; no abortes por un label menor». Evita rehacer una grabación de casi 3 minutos por una palabra, pero sin ocultar la diferencia: el log la deja a la vista y se revisa al final. Un fallo grave, como un dato o un flujo distinto del esperado, sí debe parar la grabación.
