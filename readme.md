@@ -173,8 +173,10 @@ npm run lint && npm run typecheck && npx vitest run && npm run build
 6. **Trazabilidad escenario → test:** `cd frontend && npx vitest list --json=/tmp/vitest.json && npx playwright test --list --reporter=json > /tmp/playwright.json && cd ../backend && uv run python tests/trazabilidad.py --vitest /tmp/vitest.json --playwright /tmp/playwright.json`. Esperado: sin escenarios sin test, salvo los pendientes de BE-08 y FE-06 en `backend/tests/escenarios_pendientes.toml`.
 7. **CI:** los mismos pasos corren en GitHub Actions (jobs `openspec`, `backend-calidad`, `backend-tests`, `frontend`, `seguridad` y `e2e`); la PR #3 los pasa en verde.
 
-**Pendiente en tickets posteriores:**
-- **Imágenes publicadas:** `docker compose -f compose.yaml pull` con las imágenes de GHCR llega con REL-01.
+**Alcance excluido de la Entrega final (por falta de tiempo):** no se han implementado BE-08, FE-06 ni REL-01. Sus requisitos siguen especificados en `openspec/specs/` y sus escenarios figuran como pendientes en `backend/tests/escenarios_pendientes.toml`.
+- **BE-08** (backend): `GET /api/cartera/resumen` y `GET /api/cartera/ejemplo`, es decir, resumen de la cartera, ganancias realizadas por año fiscal, fecha de los datos de mercado y descarga del ejemplo (13 escenarios).
+- **FE-06** (frontend): cabecera de resumen y enlace «Descargar cartera de ejemplo» en pantalla (5 escenarios).
+- **REL-01** (DevOps): publicación multiarquitectura de las imágenes en GHCR. Sin ella, `docker compose -f compose.yaml pull` no está disponible y la aplicación se ejecuta con `--build`.
 
 ---
 
@@ -1595,7 +1597,7 @@ Cada ticket añade solo su DoD específica.
 | REL-01 | DevOps | Job de release multiarquitectura a GHCR | — | 2 | OPS-01 | Final |
 
 - **Entrega 2:** flujo principal (OPS-01 + DB-01 + SEC-01 + BE-01a + BE-01b + BE-02 + BE-07 + FE-01 = 39 SP) y backtesting completo con lo que necesita (BE-03 + BE-04 + BE-05 + FE-03 + FE-04 = 28 SP), en total **67 SP**. El backtesting entra en esta entrega para que no quede bloqueado por dependencias: BE-05 necesita la TWR (BE-03) y los indicadores (BE-04), y FE-04 el selector de estrategia compartido (FE-03). Orden de trabajo: el flujo principal hasta FE-01, que es el punto de corte seguro si falta tiempo, y después BE-03, BE-04, BE-05, FE-03 y FE-04; QA-01 es incremental.
-- **Entrega 3:** BE-08, FE-06, FE-02, BE-06 y FE-05 (21 SP); REL-01 al final. FE-02 se adelantó y se hizo dentro de fe-03-estrategias por decisión del usuario. **BE-06 y FE-05 están hechos** en el change `be-06-fe-05-recomendaciones` (31 y 9 escenarios, más uno nuevo, "Compra con ATR igual a cero"). **Para FE-05:** la vista Recomendaciones mostrará el top 10 de operaciones, de Compra y Venta mezcladas (10 en total, ordenadas por intensidad), con un breve resumen del indicador técnico que respalda cada una (el `motivo`, por ejemplo "RSI(14) = 22, por debajo de 30").
+- **Entrega 3:** BE-08, FE-06, FE-02, BE-06 y FE-05 (21 SP); REL-01 al final. **BE-08, FE-06 y REL-01 quedan fuera del alcance de la Entrega final por falta de tiempo** (ver sección 1.4). FE-02 se adelantó y se hizo dentro de fe-03-estrategias por decisión del usuario. **BE-06 y FE-05 están hechos** en el change `be-06-fe-05-recomendaciones` (31 y 9 escenarios, más uno nuevo, "Compra con ATR igual a cero"). **Para FE-05:** la vista Recomendaciones mostrará el top 10 de operaciones, de Compra y Venta mezcladas (10 en total, ordenadas por intensidad), con un breve resumen del indicador técnico que respalda cada una (el `motivo`, por ejemplo "RSI(14) = 22, por debajo de 30").
 - **Estimaciones:** escala de Fibonacci. BE-02 y BE-05 se quedan en 8 porque dividirlos dejaría piezas que no se pueden probar por separado (normalización sin proveedor; métricas sin simulación).
 
 ```mermaid
