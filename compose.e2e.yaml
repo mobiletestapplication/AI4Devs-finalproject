@@ -1,0 +1,30 @@
+# Pila de los E2E de Playwright (fe-01-watchlist, design W8). Se usa sobre compose.yaml:
+#   POSTGRES_PASSWORD=e2e docker compose -p traide-e2e -f compose.yaml -f compose.e2e.yaml up -d --build --wait
+# Proveedor de ficheros (sin Yahoo) y fecha fija, para que los precios y los rendimientos
+# sean siempre los mismos. Proyecto, BD y puerto propios (127.0.0.1:8090): no toca la pila
+# de desarrollo. FECHA_ACTUAL_FIJA solo existe aquí; ni compose.yaml ni .env.example la
+# mencionan.
+
+x-entorno-e2e: &entorno-e2e
+  PROVEEDOR_PRECIOS: ficheros
+  FECHA_ACTUAL_FIJA: "2026-11-27"
+  ORIGENES_ADMITIDOS: http://localhost:8090,http://127.0.0.1:8090
+
+services:
+  db:
+    # La BD de los E2E no se conserva entre ejecuciones.
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  migrate:
+    environment:
+      <<: *entorno-e2e
+
+  api:
+    environment:
+      <<: *entorno-e2e
+
+  web:
+    ports: !override
+      - "127.0.0.1:8090:8080"

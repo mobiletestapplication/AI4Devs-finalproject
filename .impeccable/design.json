@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T20:02:22+00:00",
+  "title": "Design System: trAIde",
+  "extensions": {
+    "colorMeta": {
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel salmón",
+        "canonical": "#f4dccb",
+        "oklch": "oklch(91.0% 0.035 57.6)",
+        "tonalRamp": [
+          "#110905",
+          "#2e221a",
+          "#4e3f34",
+          "#705d4f",
+          "#927e70",
+          "#b3a195",
+          "#d5c6bb",
+          "#f8ece4"
+        ]
+      },
+      "papel-hondo": {
+        "role": "neutral",
+        "displayName": "Papel hondo",
+        "canonical": "#ecccb7",
+        "oklch": "oklch(86.7% 0.046 55.3)",
+        "tonalRamp": [
+          "#120903",
+          "#302117",
+          "#513d30",
+          "#755b4a",
+          "#977c6a",
+          "#b8a090",
+          "#d9c5b7",
+          "#fbebe0"
+        ]
+      },
+      "papel-claro": {
+        "role": "neutral",
+        "displayName": "Papel claro",
+        "canonical": "#f9ebe1",
+        "oklch": "oklch(94.8% 0.020 58.1)",
+        "tonalRamp": [
+          "#0e0a07",
+          "#2a241f",
+          "#49403a",
+          "#6a5f57",
+          "#8b8078",
+          "#ada39c",
+          "#d0c7c1",
+          "#f4ede8"
+        ]
+      },
+      "tinta": {
+        "role": "primary",
+        "displayName": "Tinta de imprenta",
+        "canonical": "#1f1a17",
+        "oklch": "oklch(22.3% 0.010 53.0)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#282422",
+          "#45413e",
+          "#66605c",
+          "#87817d",
+          "#a9a4a1",
+          "#cdc8c5",
+          "#f1eeeb"
+        ]
+      },
+      "tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#5c4638",
+        "oklch": "oklch(41.4% 0.038 53.9)",
+        "tonalRamp": [
+          "#110905",
+          "#2e221a",
+          "#4f3e33",
+          "#725c4f",
+          "#947d6f",
+          "#b5a194",
+          "#d6c5bb",
+          "#f9ebe3"
+        ]
+      },
+      "filete": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#a8876f",
+        "oklch": "oklch(64.8% 0.053 57.7)",
+        "tonalRamp": [
+          "#130802",
+          "#322114",
+          "#533d2c",
+          "#775a45",
+          "#997b66",
+          "#ba9f8c",
+          "#dbc4b4",
+          "#fdebde"
+        ]
+      },
+      "filete-fino": {
+        "role": "neutral",
+        "displayName": "Filete fino",
+        "canonical": "#cfac95",
+        "oklch": "oklch(76.9% 0.052 55.1)",
+        "tonalRamp": [
+          "#130803",
+          "#322115",
+          "#533c2d",
+          "#775a47",
+          "#9a7b67",
+          "#ba9f8d",
+          "#dbc4b5",
+          "#fdeadf"
+        ]
+      },
+      "baja": {
+        "role": "secondary",
+        "displayName": "Rojo a la baja",
+        "canonical": "#9c2a1d",
+        "oklch": "oklch(46.3% 0.152 30.2)",
+        "tonalRamp": [
+          "#220000",
+          "#4a0803",
+          "#742016",
+          "#a2392c",
+          "#c95d4d",
+          "#e68778",
+          "#ffb2a4",
+          "#ffddd1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Cifra titular del resultado."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de pantalla (h1)."
+      },
+      "brand": {
+        "displayName": "Marca",
+        "purpose": "Logotipo tipográfico «trAIde» en la cabecera."
+      },
+      "headline-result": {
+        "displayName": "Headline resultado",
+        "purpose": "Etiqueta bajo la cifra titular."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de columna (h2) sobre filete de tinta."
+      },
+      "lead": {
+        "displayName": "Entradilla",
+        "purpose": "Entradilla en cursiva bajo el título, máx. 46ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto base con cifras tabulares."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Celdas de tabla y línea del fichero."
+      },
+      "label-button": {
+        "displayName": "Botón",
+        "purpose": "Texto de botones."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Caption de tablas."
+      },
+      "label-nav": {
+        "displayName": "Navegación",
+        "purpose": "Secciones de la cabecera, mayúsculas 0.08em."
+      },
+      "label-column": {
+        "displayName": "Cabecera de columna",
+        "purpose": "Cabeceras de tabla, mayúsculas 0.08em."
+      }
+    },
+    "shadows": [],
+    "rules": [
+      {
+        "name": "doble-filete",
+        "value": "3px double var(--tinta)",
+        "purpose": "Bajo la cabecera y entre columnas apiladas en móvil."
+      },
+      {
+        "name": "filete-tinta",
+        "value": "1px solid var(--tinta)",
+        "purpose": "Bajo títulos de columna y cabeceras de tabla."
+      },
+      {
+        "name": "filete",
+        "value": "1px solid var(--filete)",
+        "purpose": "Entre columnas y bajo el aviso legal."
+      },
+      {
+        "name": "filete-fino",
+        "value": "1px solid var(--filete-fino)",
+        "purpose": "Entre filas de tabla y sobre el resultado."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--tinta); outline-offset: 3px",
+      "purpose": "Foco visible global."
+    },
+    "motion": [
+      {
+        "name": "cambio-de-estado",
+        "value": "160ms ease-out",
+        "purpose": "Fondo y color de botones; none con prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "columnas",
+        "value": "900px"
+      },
+      {
+        "name": "cabecera",
+        "value": "720px"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Source Serif 4",
+        "style": "normal",
+        "weight": "600 700",
+        "src": "frontend/src/shared/ui/fuentes/source-serif-4-latin(-ext).woff2"
+      },
+      {
+        "family": "Source Serif 4",
+        "style": "italic",
+        "weight": "400",
+        "src": "frontend/src/shared/ui/fuentes/source-serif-4-400-italic-latin(-ext).woff2"
+      }
+    ],
+    "constraints": [
+      "CSP de nginx: style-src 'self' y font-src 'self'; sin estilos en línea ni recursos de otro origen.",
+      "Contenido de la API y del fichero siempre como texto, nunca como HTML.",
+      "Solo modo claro (color-scheme: light)."
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-principal",
+      "description": "Acción principal de la pantalla («Importar»).",
+      "html": "<button class=\"ds-boton-principal\">Importar</button>",
+      "css": ".ds-boton-principal{font:600 0.9375rem/1 var(--sans, system-ui, sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--tinta, #1f1a17);border-radius:2px;cursor:pointer;transition:background-color 160ms ease-out,color 160ms ease-out;background:var(--tinta, #1f1a17);color:var(--papel-claro, #f9ebe1);} .ds-boton-principal:hover{background:#3a302a;} .ds-boton-principal:focus-visible{outline:2px solid var(--tinta, #1f1a17);outline-offset:3px;} .ds-boton-principal:disabled{border-color:var(--filete, #a8876f);background:transparent;color:var(--tinta-suave, #5c4638);cursor:not-allowed;}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secundario",
+      "description": "Acción secundaria con icono, p. ej. el selector de fichero.",
+      "html": "<button class=\"ds-boton\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M1.5 3.5h4.5l1.5 1.5h7v8.5h-13v-10Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg>Seleccionar fichero</button>",
+      "css": ".ds-boton{font:600 0.9375rem/1 var(--sans, system-ui, sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--tinta, #1f1a17);border-radius:2px;cursor:pointer;transition:background-color 160ms ease-out,color 160ms ease-out;background:var(--papel-claro, #f9ebe1);color:var(--tinta, #1f1a17);} .ds-boton:hover{background:var(--papel-hondo, #ecccb7);} .ds-boton:focus-visible{outline:2px solid var(--tinta, #1f1a17);outline-offset:3px;} .ds-boton svg{width:16px;height:16px;flex:none;}"
+    },
+    {
+      "name": "Navegación de secciones",
+      "kind": "nav",
+      "refersTo": "nav-seccion",
+      "description": "Cabecera con marca serif y secciones sobre doble filete.",
+      "html": "<header class=\"ds-cabecera\"><span class=\"ds-marca\">trAIde</span><ul class=\"ds-secciones\"><li aria-current=\"page\">Cartera</li><li>Rentabilidad</li><li>Estrategias</li></ul></header>",
+      "css": ".ds-cabecera{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:24px 0 12px;border-bottom:3px double var(--tinta, #1f1a17);background:var(--papel, #f4dccb);color:var(--tinta, #1f1a17);} .ds-marca{font:700 2rem/1 var(--serif, \"Source Serif 4\", Georgia, serif);letter-spacing:-0.01em;} .ds-secciones{display:flex;flex-wrap:wrap;gap:24px;margin:0;padding:0;list-style:none;font:400 0.8125rem/1.5 var(--sans, system-ui, sans-serif);letter-spacing:0.08em;text-transform:uppercase;} .ds-secciones li{color:var(--tinta-suave, #5c4638);} .ds-secciones li[aria-current=\"page\"]{color:var(--tinta, #1f1a17);font-weight:700;}"
+    },
+    {
+      "name": "Aviso legal",
+      "kind": "custom",
+      "refersTo": "aviso-legal",
+      "description": "Línea de aviso legal siempre visible bajo la cabecera.",
+      "html": "<p class=\"ds-aviso-legal\" role=\"note\">Las señales son orientativas y no constituyen asesoramiento financiero.</p>",
+      "css": ".ds-aviso-legal{margin:0;padding:8px 0;border-bottom:1px solid var(--filete, #a8876f);color:var(--tinta-suave, #5c4638);font:400 0.8125rem/1.5 var(--sans, system-ui, sans-serif);}"
+    },
+    {
+      "name": "Tabla de cotizaciones",
+      "kind": "custom",
+      "refersTo": "tabla-celda",
+      "description": "Tabla de errores por fila y columna con el ritmo de una página de cotizaciones.",
+      "html": "<table class=\"ds-tabla\"><caption>Localízalos en tu Excel por fila y columna.</caption><thead><tr><th class=\"ds-fila\">Fila</th><th>Columna</th><th>Motivo</th></tr></thead><tbody><tr><td class=\"ds-fila\">2</td><td>Cantidad</td><td class=\"ds-motivo\">La cantidad debe ser mayor que 0</td></tr><tr><td class=\"ds-fila\">3</td><td>Precio de compra</td><td class=\"ds-motivo\">El decimal se escribe con punto, no con coma</td></tr></tbody></table>",
+      "css": ".ds-tabla{width:100%;border-collapse:collapse;font:400 0.9375rem/1.5 var(--sans, system-ui, sans-serif);font-variant-numeric:tabular-nums;color:var(--tinta, #1f1a17);} .ds-tabla caption{padding-bottom:8px;color:var(--tinta-suave, #5c4638);font-size:0.875rem;text-align:left;} .ds-tabla th{padding:8px 12px 8px 0;border-bottom:1px solid var(--tinta, #1f1a17);color:var(--tinta-suave, #5c4638);font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-align:left;text-transform:uppercase;} .ds-tabla td{padding:10px 12px 10px 0;border-bottom:1px solid var(--filete-fino, #cfac95);vertical-align:top;} .ds-tabla .ds-fila{width:4rem;padding-right:24px;font-weight:700;text-align:right;white-space:nowrap;} .ds-tabla .ds-motivo{color:var(--baja, #9c2a1d);}"
+    },
+    {
+      "name": "Aviso de error",
+      "kind": "custom",
+      "refersTo": "aviso-error",
+      "description": "Mensaje de error en rojo a la baja con icono de triángulo.",
+      "html": "<p class=\"ds-aviso-error\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8 1.5 15 14H1L8 1.5Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M8 6v3.5M8 11.25v.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg><span>El fichero tiene 4 errores; no se ha importado ninguna posición.</span></p>",
+      "css": ".ds-aviso-error{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--baja, #9c2a1d);font:600 1rem/1.5 var(--sans, system-ui, sans-serif);} .ds-aviso-error svg{width:18px;height:18px;flex:none;margin-top:2px;}"
+    },
+    {
+      "name": "Cifra titular",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Resultado correcto anunciado como cifra de portada.",
+      "html": "<div class=\"ds-resultado\"><p class=\"ds-titular\"><span class=\"ds-cifra\">3</span>posiciones importadas</p><p class=\"ds-pie\">2 abiertas y 1 cerrada. La cartera anterior se ha sustituido.</p></div>",
+      "css": ".ds-resultado{padding-top:16px;border-top:1px solid var(--filete-fino, #cfac95);color:var(--tinta, #1f1a17);} .ds-titular{margin:0;font:700 1.75rem/1.15 var(--serif, \"Source Serif 4\", Georgia, serif);letter-spacing:-0.01em;} .ds-cifra{display:block;font-size:4.5rem;line-height:1;letter-spacing:-0.03em;} .ds-pie{margin:8px 0 0;color:var(--tinta-suave, #5c4638);font:400 1rem/1.5 var(--sans, system-ui, sans-serif);font-variant-numeric:tabular-nums;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La página de cotizaciones del día",
+    "overview": "**Creative North Star: \"La página de cotizaciones del día\"**\n\ntrAIde se lee como el cuaderno salmón de un diario económico: papel tintado, tinta casi negra, titulares serif y columnas de datos separadas por filetes. La cartera de una persona se trata como una página de mercado, no como un panel de software: el resultado se anuncia con una cifra titular y los fallos se listan como una tabla de cotizaciones, por fila y columna. El mundo se eligió en la ronda de decisión como «Páginas salmón» (prensa económica).\n\nLa densidad es la de un periódico: poco adorno, mucho dato, jerarquía por tipografía y filetes en lugar de cajas, sombras o color. El único color con intención es el rojo de cotización a la baja, y está reservado a los errores. Todo es plano y cuadrado; la profundidad la ponen las líneas.\n\nEl sistema vive bajo una CSP estricta de nginx (`style-src 'self'`, `font-src 'self'`): solo CSS empaquetado por Vite, ningún estilo en línea, fuentes autoalojadas y ningún recurso de otro origen. El modo es solo claro (`color-scheme: light`); el papel salmón es la identidad.",
+    "keyCharacteristics": [
+      "Fondo de papel salmón y tinta casi negra; sin blanco puro.",
+      "Serif de periódico solo en marca, títulos, entradilla y cifra titular; todo lo demás en sans del sistema con cifras tabulares.",
+      "Separación por filetes (doble bajo la cabecera, finos entre columnas y filas), nunca por tarjetas o sombras.",
+      "Rojo solo para errores, siempre con texto e icono.",
+      "Esquinas casi rectas (2px) solo en botones."
+    ],
+    "rules": [
+      {
+        "name": "La regla del rojo a la baja",
+        "body": "`baja` solo marca errores (mensaje de rechazo, motivo de fila, comprobación local del fichero). Nunca para decorar, enlazar ni enfatizar, y nunca como única señal: siempre acompaña a un texto explícito y, en los avisos, al icono de triángulo.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del papel sin blanco",
+        "body": "No hay `#fff` en el sistema. La superficie más clara es `papel-claro` y solo vive en controles; las secciones se asientan directamente sobre el papel.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la tinta serif",
+        "body": "La serif solo aparece en marca, títulos, entradilla y cifra titular. Datos, controles, tablas, avisos y navegación van en la sans del sistema con cifras tabulares (`font-variant-numeric: tabular-nums` en `body`). La serif redonda solo existe en 600–700 y la cursiva solo en 400: no se usa serif redonda por debajo de 600.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la cifra titular",
+        "body": "El resultado de una operación se anuncia con un número en Display sobre su etiqueta en Headline-result, seguido de un pie en `tinta-suave`. Una cifra titular por pantalla.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la cabecera de columna",
+        "body": "Las mayúsculas espaciadas (0.08em) son exclusivas de la navegación de secciones y de las cabeceras de tabla, como en una página de cotizaciones. No se usan como antetítulo ni etiqueta sobre títulos.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la columna de diario",
+        "body": "Las zonas se separan con calles y filetes, no con contenedores: ninguna sección lleva fondo, borde perimetral ni radio.",
+        "section": "layout"
+      },
+      {
+        "name": "La regla del filete",
+        "body": "Cada separación tiene su peso: doble filete de tinta de 3px bajo la cabecera (y entre columnas apiladas en móvil); 1px de tinta bajo los títulos de columna y bajo la cabecera de tabla; 1px de `filete` entre columnas y bajo el aviso legal; 1px de `filete-fino` entre filas y sobre el resultado. Nunca `box-shadow`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do asentar cada pantalla sobre el papel salmón (`papel`) con texto en `tinta`, y reservar `papel-claro` para controles.",
+      "Do separar zonas con la jerarquía de filetes (doble de 3px, 1px de tinta, 1px de `filete`, 1px de `filete-fino`) y calles en múltiplos de 8px.",
+      "Do escribir datos, controles y tablas en la sans del sistema con cifras tabulares, y la serif solo en marca, títulos, entradilla y cifra titular.",
+      "Do acompañar cada error de texto explícito y del icono de triángulo; el estado nunca se comunica solo con color.",
+      "Do pintar todo el contenido que llega de la API o del fichero como texto de React, nunca como HTML.",
+      "Do poner los estilos en ficheros CSS empaquetados por Vite y las fuentes autoalojadas en `frontend/src/shared/ui/fuentes/`, para cumplir `style-src 'self'` y `font-src 'self'`.",
+      "Do dibujar los iconos como SVG en línea de trazo 1.5 en `currentColor` y `aria-hidden`.",
+      "Do mantener el aviso legal visible bajo la cabecera en todas las pantallas."
+    ],
+    "donts": [
+      "Don't usar `baja` (el rojo) para nada que no sea un error.",
+      "Don't usar estilos en línea (`style=`), fuentes, scripts ni imágenes de otro origen.",
+      "Don't usar la serif en datos, tablas, botones o avisos, ni en redonda por debajo de 600.",
+      "Don't introducir tarjetas, sombras, fondos de sección, radios mayores de 2px ni blanco puro.",
+      "Don't usar mayúsculas espaciadas como antetítulo o etiqueta sobre un título; quedan para la navegación y las cabeceras de tabla.",
+      "Don't usar `filete` o `filete-fino` como color de texto."
+    ]
+  }
+}

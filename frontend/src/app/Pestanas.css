@@ -1,0 +1,41 @@
+/* Pestañas bajo el aviso legal (fe-03-estrategias, design F1 y F7). Sin estilos en línea. */
+
+.pestanas {
+  border-bottom: 3px double var(--tinta);
+}
+
+.pestanas__lista {
+  display: flex;
+  gap: calc(var(--paso) * 3);
+  overflow-x: auto;
+}
+
+.pestanas__pestana {
+  flex: none;
+  padding: calc(var(--paso) * 1.5) 0 var(--paso);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--tinta-suave);
+  font: 600 0.8125rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease-out;
+}
+
+.pestanas__pestana:hover {
+  color: var(--tinta);
+}
+
+.pestanas__pestana[aria-selected="true"] {
+  border-bottom-color: var(--tinta);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pestanas__pestana {
+    transition: none;
+  }
+}

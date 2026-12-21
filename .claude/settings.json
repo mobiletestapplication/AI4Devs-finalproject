@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.github/hooks/revisor-pr-frontend.sh\"",
+            "timeout": 10,
+            "statusMessage": "Revisor de PR: comprobando si toca el frontend"
+          }
+        ]
+      }
+    ]
+  },
+  "description": "Revisor de PR: bloquea 'gh pr create' si la rama toca frontend/ y falta la revisión de impeccable-finish-reviewer."
+}

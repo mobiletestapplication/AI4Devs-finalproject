@@ -1,0 +1,2329 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "trAIde API",
+    "description": "API educativa sobre una cartera simulada. Las señales son orientativas y no constituyen asesoramiento financiero.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/cartera/importacion": {
+      "post": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Importa la cartera desde un XLSX y sustituye la anterior",
+        "operationId": "importar_api_cartera_importacion_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "fichero": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "fichero"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaImportacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición sin el campo fichero o no multipart",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Fichero de más de 5 MB o contenedor ZIP peligroso",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "No es una hoja .xlsx estándar según su contenido",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Faltan columnas obligatorias, hay filas no válidas, más de 10.000 filas o el análisis supera 10 s; no se importa ninguna posición",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                },
+                "example": {
+                  "type": "urn:traide:error:fichero-no-valido",
+                  "title": "Contenido no válido",
+                  "status": 422,
+                  "detail": "El fichero tiene 2 errores; no se ha importado ninguna posición",
+                  "errores": [
+                    {
+                      "fila": 4,
+                      "columna": "Cantidad",
+                      "mensaje": "La cantidad debe ser mayor que 0"
+                    },
+                    {
+                      "fila": 7,
+                      "columna": "Fecha de venta",
+                      "mensaje": "La fecha de venta es anterior a la fecha de compra"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartera/posiciones": {
+      "get": {
+        "tags": [
+          "cartera"
+        ],
+        "summary": "Posiciones de la cartera con precio de referencia, rendimiento y plusvalía",
+        "operationId": "posiciones_api_cartera_posiciones_get",
+        "responses": {
+          "200": {
+            "description": "Una entrada por posición, en el orden del fichero; lista vacía sin cartera. Una posición abierta sin cotización va sin precio ni rendimiento y con el motivo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PosicionRespuesta"
+                  },
+                  "type": "array",
+                  "title": "Response Posiciones Api Cartera Posiciones Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartera/rentabilidad/twr": {
+      "get": {
+        "tags": [
+          "rentabilidad"
+        ],
+        "summary": "TWR acumulada, anualizada, mensual y semanal de la cartera y del índice",
+        "operationId": "twr_api_cartera_rentabilidad_twr_get",
+        "responses": {
+          "200": {
+            "description": "Rentabilidades como proporciones decimales (0.21 es un 21 %). Sin datos del índice, `indice` y `curva_indice` van vacíos y `motivo_indice` explica por qué.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwrRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada, o ninguna compra tiene una sesión cerrada que valorar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "El proveedor no tiene precios históricos de algún ticker",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estrategias": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Catálogo de estrategias con sus parámetros, valores por defecto y rangos",
+        "operationId": "catalogo_api_estrategias_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstrategiaCatalogoRespuesta"
+                  },
+                  "type": "array",
+                  "title": "Response Catalogo Api Estrategias Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estrategias/{estrategia_id}/senales": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Señal actual de cada ticker con posición abierta",
+        "operationId": "senales_api_estrategias__estrategia_id__senales_get",
+        "parameters": [
+          {
+            "name": "estrategia_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Estrategia Id"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "sobreventa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobreventa"
+            }
+          },
+          {
+            "name": "sobrecompra",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobrecompra"
+            }
+          },
+          {
+            "name": "media_corta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Corta"
+            }
+          },
+          {
+            "name": "media_larga",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Larga"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenalesRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La estrategia no existe",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estrategias/{estrategia_id}/senales/{ticker}/historico": {
+      "get": {
+        "tags": [
+          "estrategias"
+        ],
+        "summary": "Cierre, indicador y señal diarios de un ticker, con los cambios de señal",
+        "operationId": "historico_api_estrategias__estrategia_id__senales__ticker__historico_get",
+        "parameters": [
+          {
+            "name": "estrategia_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Estrategia Id"
+            }
+          },
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z.\\-]{1,10}$",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "sobreventa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobreventa"
+            }
+          },
+          {
+            "name": "sobrecompra",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sobrecompra"
+            }
+          },
+          {
+            "name": "media_corta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Corta"
+            }
+          },
+          {
+            "name": "media_larga",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Larga"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro no válido: de otro tipo, fuera de rango, incoherente o ajeno",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La estrategia no existe o el ticker no tiene posición abierta",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backtests": {
+      "post": {
+        "tags": [
+          "backtesting"
+        ],
+        "summary": "Compara la cartera real con las estrategias del catálogo y con las líneas base",
+        "operationId": "backtest_api_backtests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PeticionBacktest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Peticion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestRespuesta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros fuera de rango o incoherentes, campo no admitido en el cuerpo o criterio de orden no válido (indica los admitidos)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Estrategia inexistente, incluida buy-hold (es una línea base)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No hay cartera importada o ninguna compra tiene una sesión cerrada",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "El proveedor no tiene precios históricos de algún ticker",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Más de 10 backtests por minuto",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos de mercado no disponibles; reintentar tras `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AvisoSesgoRespuesta": {
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "tickers": {
+            "items": {
+              "$ref": "#/components/schemas/TickerSesgoRespuesta"
+            },
+            "type": "array",
+            "title": "Tickers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mensaje",
+          "tickers"
+        ],
+        "title": "AvisoSesgoRespuesta"
+      },
+      "BacktestRespuesta": {
+        "properties": {
+          "cartera_real": {
+            "$ref": "#/components/schemas/CarteraRealRespuesta"
+          },
+          "estrategias": {
+            "items": {
+              "$ref": "#/components/schemas/EstrategiaSimuladaRespuesta"
+            },
+            "type": "array",
+            "title": "Estrategias"
+          },
+          "lineas_base": {
+            "items": {
+              "$ref": "#/components/schemas/LineaBaseRespuesta"
+            },
+            "type": "array",
+            "title": "Lineas Base"
+          },
+          "comparativa": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparativa"
+          },
+          "orden_aplicado": {
+            "type": "string",
+            "enum": [
+              "twr",
+              "sharpe",
+              "calmar",
+              "drawdown"
+            ],
+            "title": "Orden Aplicado"
+          },
+          "aviso_sesgo": {
+            "$ref": "#/components/schemas/AvisoSesgoRespuesta"
+          },
+          "mejoras": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mejoras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cartera_real",
+          "estrategias",
+          "lineas_base",
+          "comparativa",
+          "orden_aplicado",
+          "aviso_sesgo",
+          "mejoras"
+        ],
+        "title": "BacktestRespuesta"
+      },
+      "CambioRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "senal"
+        ],
+        "title": "CambioRespuesta"
+      },
+      "CarteraRealRespuesta": {
+        "properties": {
+          "metricas": {
+            "$ref": "#/components/schemas/MetricasRespuesta"
+          },
+          "curva": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoCurvaRespuesta"
+            },
+            "type": "array",
+            "title": "Curva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metricas",
+          "curva"
+        ],
+        "title": "CarteraRealRespuesta"
+      },
+      "EstrategiaCatalogoRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "indicador": {
+            "type": "string",
+            "title": "Indicador"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "parametros": {
+            "items": {
+              "$ref": "#/components/schemas/ParametroRespuesta"
+            },
+            "type": "array",
+            "title": "Parametros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "indicador",
+          "descripcion",
+          "parametros"
+        ],
+        "title": "EstrategiaCatalogoRespuesta"
+      },
+      "EstrategiaSimuladaRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "seleccionada": {
+            "type": "boolean",
+            "title": "Seleccionada"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "metricas": {
+            "$ref": "#/components/schemas/MetricasRespuesta"
+          },
+          "curva": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoCurvaRespuesta"
+            },
+            "type": "array",
+            "title": "Curva"
+          },
+          "operaciones": {
+            "items": {
+              "$ref": "#/components/schemas/OperacionRespuesta"
+            },
+            "type": "array",
+            "title": "Operaciones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seleccionada",
+          "parametros",
+          "metricas",
+          "curva",
+          "operaciones"
+        ],
+        "title": "EstrategiaSimuladaRespuesta"
+      },
+      "HistoricoRespuesta": {
+        "properties": {
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "serie": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoSenalRespuesta"
+            },
+            "type": "array",
+            "title": "Serie"
+          },
+          "cambios": {
+            "items": {
+              "$ref": "#/components/schemas/CambioRespuesta"
+            },
+            "type": "array",
+            "title": "Cambios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estrategia",
+          "ticker",
+          "parametros",
+          "serie",
+          "cambios"
+        ],
+        "title": "HistoricoRespuesta"
+      },
+      "IndiceRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "twr_acumulada": {
+            "type": "number",
+            "title": "Twr Acumulada"
+          },
+          "twr_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Anualizada"
+          },
+          "diferencia_acumulada": {
+            "type": "number",
+            "title": "Diferencia Acumulada"
+          },
+          "diferencia_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferencia Anualizada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "twr_acumulada",
+          "twr_anualizada",
+          "diferencia_acumulada",
+          "diferencia_anualizada"
+        ],
+        "title": "IndiceRespuesta"
+      },
+      "LineaBaseRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "linea_base",
+            "title": "Tipo",
+            "default": "linea_base"
+          },
+          "disponible": {
+            "type": "boolean",
+            "title": "Disponible"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "metricas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricasRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curva": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PuntoCurvaRespuesta"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "disponible",
+          "motivo",
+          "metricas",
+          "curva"
+        ],
+        "title": "LineaBaseRespuesta"
+      },
+      "MetricasRespuesta": {
+        "properties": {
+          "twr_acumulada": {
+            "type": "number",
+            "title": "Twr Acumulada"
+          },
+          "twr_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Anualizada"
+          },
+          "max_drawdown": {
+            "type": "number",
+            "title": "Max Drawdown"
+          },
+          "posiciones_cerradas": {
+            "type": "integer",
+            "title": "Posiciones Cerradas"
+          },
+          "pct_ganadoras": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Ganadoras"
+          },
+          "ganancia_media": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ganancia Media"
+          },
+          "perdida_media": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perdida Media"
+          },
+          "factor_beneficio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Beneficio"
+          },
+          "duracion_media_dias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Media Dias"
+          },
+          "volatilidad_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatilidad Anualizada"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpe"
+          },
+          "calmar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calmar"
+          },
+          "exposicion": {
+            "type": "number",
+            "title": "Exposicion"
+          },
+          "compras": {
+            "type": "integer",
+            "title": "Compras"
+          },
+          "ventas": {
+            "type": "integer",
+            "title": "Ventas"
+          },
+          "operaciones": {
+            "type": "integer",
+            "title": "Operaciones"
+          },
+          "motivos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Motivos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "twr_acumulada",
+          "twr_anualizada",
+          "max_drawdown",
+          "posiciones_cerradas",
+          "pct_ganadoras",
+          "ganancia_media",
+          "perdida_media",
+          "factor_beneficio",
+          "duracion_media_dias",
+          "volatilidad_anualizada",
+          "sharpe",
+          "calmar",
+          "exposicion",
+          "compras",
+          "ventas",
+          "operaciones",
+          "motivos"
+        ],
+        "title": "MetricasRespuesta"
+      },
+      "OperacionRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "fecha_entrada": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Entrada"
+          },
+          "precio_entrada": {
+            "type": "number",
+            "title": "Precio Entrada"
+          },
+          "fecha_salida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Salida"
+          },
+          "precio_salida": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Salida"
+          },
+          "resultado": {
+            "type": "number",
+            "title": "Resultado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "fecha_entrada",
+          "precio_entrada",
+          "fecha_salida",
+          "precio_salida",
+          "resultado"
+        ],
+        "title": "OperacionRespuesta"
+      },
+      "ParametroRespuesta": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "etiqueta": {
+            "type": "string",
+            "title": "Etiqueta"
+          },
+          "defecto": {
+            "type": "integer",
+            "title": "Defecto"
+          },
+          "minimo": {
+            "type": "integer",
+            "title": "Minimo"
+          },
+          "maximo": {
+            "type": "integer",
+            "title": "Maximo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "etiqueta",
+          "defecto",
+          "minimo",
+          "maximo"
+        ],
+        "title": "ParametroRespuesta"
+      },
+      "PeriodoRespuesta": {
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "twr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr"
+          },
+          "twr_indice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Indice"
+          },
+          "diferencia": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferencia"
+          },
+          "parcial": {
+            "type": "boolean",
+            "title": "Parcial"
+          },
+          "sin_inversion": {
+            "type": "boolean",
+            "title": "Sin Inversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "twr",
+          "twr_indice",
+          "diferencia",
+          "parcial",
+          "sin_inversion"
+        ],
+        "title": "PeriodoRespuesta"
+      },
+      "PeticionBacktest": {
+        "properties": {
+          "estrategia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estrategia"
+          },
+          "parametros": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parametros"
+          },
+          "orden": {
+            "type": "string",
+            "title": "Orden",
+            "default": "twr"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PeticionBacktest",
+        "description": "Cuerpo opcional: sin él se simulan todas las estrategias con sus valores por defecto."
+      },
+      "PosicionRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "abierta",
+              "cerrada"
+            ],
+            "title": "Estado"
+          },
+          "cantidad": {
+            "type": "number",
+            "title": "Cantidad"
+          },
+          "fecha_compra": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Compra"
+          },
+          "precio_compra": {
+            "type": "number",
+            "title": "Precio Compra"
+          },
+          "fecha_venta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Venta"
+          },
+          "precio_venta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Venta"
+          },
+          "precio_referencia": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Referencia"
+          },
+          "fecha_referencia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Referencia"
+          },
+          "dias_tenencia": {
+            "type": "integer",
+            "title": "Dias Tenencia"
+          },
+          "rendimiento_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Usd"
+          },
+          "rendimiento_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Pct"
+          },
+          "plusvalia": {
+            "type": "string",
+            "enum": [
+              "Short-Term",
+              "Long-Term"
+            ],
+            "title": "Plusvalia"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "estado",
+          "cantidad",
+          "fecha_compra",
+          "precio_compra",
+          "fecha_venta",
+          "precio_venta",
+          "precio_referencia",
+          "fecha_referencia",
+          "dias_tenencia",
+          "rendimiento_usd",
+          "rendimiento_pct",
+          "plusvalia",
+          "motivo"
+        ],
+        "title": "PosicionRespuesta",
+        "example": {
+          "cantidad": 10,
+          "dias_tenencia": 357,
+          "estado": "abierta",
+          "fecha_compra": "2024-03-15",
+          "fecha_referencia": "2025-03-07",
+          "plusvalia": "Short-Term",
+          "precio_compra": 172.5,
+          "precio_referencia": 185.2,
+          "rendimiento_pct": 7.36,
+          "rendimiento_usd": 127.0,
+          "ticker": "AAPL"
+        }
+      },
+      "PuntoCurvaRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "valor"
+        ],
+        "title": "PuntoCurvaRespuesta"
+      },
+      "PuntoCurvaTwrRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "valor"
+        ],
+        "title": "PuntoCurvaTwrRespuesta"
+      },
+      "PuntoSenalRespuesta": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "cierre": {
+            "type": "number",
+            "title": "Cierre"
+          },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "cierre",
+          "valores",
+          "senal",
+          "intensidad"
+        ],
+        "title": "PuntoSenalRespuesta"
+      },
+      "RespuestaImportacion": {
+        "properties": {
+          "posiciones_importadas": {
+            "type": "integer",
+            "title": "Posiciones Importadas"
+          },
+          "abiertas": {
+            "type": "integer",
+            "title": "Abiertas"
+          },
+          "cerradas": {
+            "type": "integer",
+            "title": "Cerradas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "posiciones_importadas",
+          "abiertas",
+          "cerradas"
+        ],
+        "title": "RespuestaImportacion",
+        "example": {
+          "abiertas": 2,
+          "cerradas": 1,
+          "posiciones_importadas": 3
+        }
+      },
+      "SenalRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "senal": {
+            "type": "string",
+            "title": "Senal"
+          },
+          "intensidad": {
+            "type": "number",
+            "title": "Intensidad"
+          },
+          "valores": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valores"
+          },
+          "fecha_sesion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Sesion"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "senal",
+          "intensidad",
+          "valores",
+          "fecha_sesion",
+          "desde"
+        ],
+        "title": "SenalRespuesta"
+      },
+      "SenalesRespuesta": {
+        "properties": {
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "parametros": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Parametros"
+          },
+          "senales": {
+            "items": {
+              "$ref": "#/components/schemas/SenalRespuesta"
+            },
+            "type": "array",
+            "title": "Senales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estrategia",
+          "parametros",
+          "senales"
+        ],
+        "title": "SenalesRespuesta"
+      },
+      "TickerSesgoRespuesta": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "inicio_simulacion": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio Simulacion"
+          },
+          "primera_compra": {
+            "type": "string",
+            "format": "date",
+            "title": "Primera Compra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "inicio_simulacion",
+          "primera_compra"
+        ],
+        "title": "TickerSesgoRespuesta"
+      },
+      "TwrRespuesta": {
+        "properties": {
+          "fecha_inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Inicio"
+          },
+          "fecha_fin": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Fin"
+          },
+          "twr_acumulada": {
+            "type": "number",
+            "title": "Twr Acumulada"
+          },
+          "twr_anualizada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr Anualizada"
+          },
+          "motivo_no_aplicable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo No Aplicable"
+          },
+          "indice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndiceRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivo_indice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Indice"
+          },
+          "curva": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoCurvaTwrRespuesta"
+            },
+            "type": "array",
+            "title": "Curva"
+          },
+          "curva_indice": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PuntoCurvaTwrRespuesta"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curva Indice"
+          },
+          "mensual": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoRespuesta"
+            },
+            "type": "array",
+            "title": "Mensual"
+          },
+          "semanal": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoRespuesta"
+            },
+            "type": "array",
+            "title": "Semanal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha_inicio",
+          "fecha_fin",
+          "twr_acumulada",
+          "twr_anualizada",
+          "motivo_no_aplicable",
+          "indice",
+          "motivo_indice",
+          "curva",
+          "curva_indice",
+          "mensual",
+          "semanal"
+        ],
+        "title": "TwrRespuesta",
+        "example": {
+          "curva": [
+            {
+              "fecha": "2025-03-03",
+              "valor": 110.0
+            },
+            {
+              "fecha": "2025-03-04",
+              "valor": 121.0
+            }
+          ],
+          "curva_indice": [
+            {
+              "fecha": "2025-03-03",
+              "valor": 105.0
+            },
+            {
+              "fecha": "2025-03-04",
+              "valor": 110.0
+            }
+          ],
+          "fecha_fin": "2025-03-04",
+          "fecha_inicio": "2025-03-03",
+          "indice": {
+            "diferencia_acumulada": 0.11,
+            "ticker": "SPY",
+            "twr_acumulada": 0.1
+          },
+          "mensual": [
+            {
+              "diferencia": 0.11,
+              "parcial": true,
+              "periodo": "2025-03",
+              "sin_inversion": false,
+              "twr": 0.21,
+              "twr_indice": 0.1
+            }
+          ],
+          "motivo_no_aplicable": "periodo inferior a un año",
+          "semanal": [
+            {
+              "diferencia": 0.11,
+              "parcial": true,
+              "periodo": "2025-W10",
+              "sin_inversion": false,
+              "twr": 0.21,
+              "twr_indice": 0.1
+            }
+          ],
+          "twr_acumulada": 0.21
+        }
+      }
+    }
+  }
+}
