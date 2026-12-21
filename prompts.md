@@ -161,7 +161,7 @@ Al terminar, dime que features necesitan mas informacion y entrevistame para cua
 Tras consultarme los cambios relevantes del ticket, continua con /opsx:apply sec-01-seguridad-api
 
 
-**Prompt 2:**
+**Prompt 3:**
 **Modelo:**  Sonnet 5.5 xMedium
 **Herramienta:** Claude Code
 /opsx:propose fe-03-estrategias Ademas habilita las pestaña "Cartera" para la funcionalidad actual, y en las pestañas "Rentabilidad", "Estrategias, "Backtesting" y "Recomendaciones" utiliza diferentes vistas dentro de la misma pagina de en '@frontend/index.html' para poder visualizar como usuario final cada una de las vistas por separado y no en el mismo dashboard. Muestra estas 4 pestañas tras el etiqueta de cierre de elemento de parrafo HTML del "aviso-legal". Por ejemplo, lo siguiente va en la pestana "Rentabilidad": Para las posiciones cerradas y abiertas quiero ver el rendimiento por filas con una fila indicando el total de Rendimiento USD y Rendimiento %. 
