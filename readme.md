@@ -178,6 +178,25 @@ npm run lint && npm run typecheck && npx vitest run && npm run build
 - **FE-06** (frontend): cabecera de resumen y enlace «Descargar cartera de ejemplo» en pantalla (5 escenarios).
 - **REL-01** (DevOps): publicación multiarquitectura de las imágenes en GHCR. Sin ella, `docker compose -f compose.yaml pull` no está disponible y la aplicación se ejecuta con `--build`.
 
+### **1.5. Revisión de código final: limitaciones conocidas y riesgos asumidos**
+
+Antes de cerrar la Entrega final se pasó `/code-review` sobre el código y se contrastó cada hallazgo con las specs, el readme y la lista de escenarios pendientes. Seis defectos no estaban documentados. Dos se han corregido y cuatro se dejan como riesgos asumidos, sin cambiar el código.
+
+**Corregidos** en el change `fix-valores-enormes` (2 escenarios nuevos en `importacion-cartera` y 1 en `seguridad-api`; el máximo de 1.000.000.000.000 pasa a la spec):
+- **Importes enormes en el XLSX:** una cantidad o un precio como `1E+25` provocaba un `500` porque `quantize` desbordaba la precisión antes de comprobar el máximo. Ahora devuelve `422` con la fila.
+- **Precios enormes del proveedor:** un precio finito de ese tamaño lanzaba `InvalidOperation` y rompía la petición entera. Ahora se descarta solo esa barra con el motivo «precio fuera de rango». La corrección también cubre el reescalado por splits, que tenía el mismo defecto y la revisión no señaló.
+
+**Riesgos asumidos** (no se corrigen en esta entrega):
+
+| # | Dónde | Limitación | Por qué se asume |
+|---|---|---|---|
+| 1 | `api/seguridad.py` | El límite de frecuencia (5 importaciones y 10 backtests por minuto) se indexa por la IP del cliente. Detrás de nginx esa IP es siempre la del contenedor `web`, así que el cupo es **global** y no por persona. | Producto educativo de una sola persona, sin autenticación y solo en local. Corregirlo exige `--proxy-headers` y definir en qué proxies se confía. |
+| 2 | `domain/recomendaciones.py` | El stop-loss `precio − 2 × ATR` puede salir cero o negativo en un ticker volátil de precio bajo, y la cantidad sugerida se calcula igualmente sobre él. | Necesita un ATR mayor que la mitad del precio, algo que no ocurre en las carteras de acciones y ETF del alcance. |
+| 3 | `domain/metricas.py` | `max_drawdown` divide entre el máximo sin proteger un valor 0, con riesgo de error en una curva degenerada (capital inicial 0). | El capital inicial sale de posiciones con precio y cantidad positivos, así que el caso no se da con carteras válidas. |
+| 4 | `adapters/xlsx/lector_xlsx.py` | El límite de 10 s del análisis solo se comprueba entre filas y el cronómetro arranca después de abrir el libro. Un libro caro de abrir no queda cubierto. | Ya limitan el caso el tamaño máximo de 5 MB, las 10.000 filas, los límites del ZIP y las 5 importaciones por minuto. |
+
+Cada limitación queda para un ticket posterior si el producto sale del uso educativo local.
+
 ---
 
 ## 2. Arquitectura del Sistema
